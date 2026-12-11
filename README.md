@@ -1,59 +1,40 @@
 # Outlastle
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+A daily guessing game for The Outlast Trials, in the style of Wordle and Loldle. Every player gets the same four puzzles each day (Character, Trials map, Rig, Amp), resetting at midnight Europe/Skopje time.
 
-## Development server
+**Live site:** _TODO: add the Netlify URL_
 
-To start a local development server, run:
+## Tech stack
+
+- **Frontend:** Angular 22 + TypeScript, signals for state
+- **Backend:** Supabase (hosted Postgres, auth, row-level security), called directly with `@supabase/supabase-js`
+- **Hosting:** Netlify, deployed automatically from `main`
+- **Tests:** Vitest through `ng test`
+
+## Running locally
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Then open `http://localhost:4200/`.
 
-## Code scaffolding
+To build: `ng build`. To run the unit tests: `ng test`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Routes
 
-```bash
-ng generate component component-name
-```
+| Path | Page | Access |
+| --- | --- | --- |
+| `/` | Home: today's four modes | Everyone |
+| `/play/:mode` | One puzzle (`character`, `map`, `rig`, `amp`) | Everyone |
+| `/login`, `/register` | Log in, sign up | Guests |
+| `/stats` | My streaks and guesses per mode | Logged in |
+| `/admin` | User list with live search | Admin |
+| `/admin/users/:id` | One user's streaks and history | Admin |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Supabase
 
-```bash
-ng generate --help
-```
+The project URL and publishable (anon) key are in `src/environments/environment.ts`. That key is public by design; row-level security policies are what protect the data. The service-role key is never committed.
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Free plan note:** Supabase pauses free projects after one week without activity. If the live site can't load data, the project needs to be resumed from the Supabase dashboard.
