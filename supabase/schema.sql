@@ -1,0 +1,1 @@
+-- Tables, RLS policies, triggers. Run in the Supabase SQL editor.
