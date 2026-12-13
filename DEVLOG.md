@@ -115,3 +115,27 @@
 
 **AI use**
 - Claude Code wrote the schema change, the seed file and this entry.
+
+## 2026-12-13: Partial tiles show only "Partial"
+
+**What changed**
+- A partial tile now reads "~ Partial" instead of "~ Partly right", and the guess summary for screen readers says "partial" too.
+- The tile shows a Higher/Lower arrow only on a wrong verdict, so a partial tile never shows one, even if a mode's compare rule returns an arrow with it.
+- New test in `attribute-tile.spec.ts` checks this.
+
+**AI use**
+- Claude Code made the change, the test and this entry.
+
+## 2026-12-13: Rig mode shows Range and both cooldown values
+
+**What changed**
+- Rig guesses now have a Range column (from `rig_tiers.range_m`), after Uses.
+- Cooldown and Range keep every number from the database instead of only the first, so Barricade shows "72 s, 3.5 s" (cooldown, install time) and Blind shows "4.25 m, 1.5 m" (smoke range, trigger range).
+- New `compareNumberLists` rule for these columns: every number equal → correct; first number different → wrong with a Higher/Lower arrow for that first number; first number equal but the rest different (e.g. Barricade 72, 3.5 vs 72, 2.5, or Blind 180 vs 180, 30) → partial, with no arrow.
+- Tests for the new rule, the parsing and the Rig mode columns.
+
+**Why**
+- One arrow can only point one way, so it follows the main value (the cooldown or the main range). Partial tells the player the main value is right but the second one isn't.
+
+**AI use**
+- Claude Code made the change, the tests and this entry.

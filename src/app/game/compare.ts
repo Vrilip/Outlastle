@@ -66,9 +66,31 @@ export function formatValue(value: AttrValue): string {
 }
 
 /**
+ * Compares lists of numbers such as Barricade's cooldown '90, 3.5' (cooldown, install time).
+ * All equal → correct. First number differs → wrong, with an arrow toward the answer's first
+ * number. First number equal but the rest differ → partial (no arrow).
+ */
+export function compareNumberLists(guess: readonly number[], answer: readonly number[]): Verdict {
+  const same = guess.length === answer.length && guess.every((v, i) => v === answer[i]);
+  if (same) return { state: 'correct' };
+  if (guess[0] === answer[0]) return { state: 'partial' };
+  return { state: 'wrong', arrow: answer[0] > guess[0] ? 'up' : 'down' };
+}
+
+/** Parses the database's 'a' or 'a, b' text into numbers. */
+export function parseNumberList(text: string): number[] {
+  return text.split(',').map((part) => Number.parseFloat(part));
+}
+
+/** Shows a number list with a unit after each value, e.g. '90 s, 3.5 s'. */
+export function formatNumberList(values: readonly number[], unit: string): string {
+  return values.map((v) => `${v} ${unit}`).join(', ');
+}
+
+/**
  * Rig special case. Every (Rig, tier) pair is a separate answer, so for the Rig name:
  * same Rig and tier → correct; right Rig at the wrong tier → partial; another Rig → wrong.
- * (Cooldown and uses need no special case: each guess already carries its own tier's values.)
+ * (The other columns need no special case: each guess already carries its own tier's values.)
  */
 export function compareRig(guess: { rigId: string; tier: number }, answer: { rigId: string; tier: number }): Verdict {
   if (guess.rigId !== answer.rigId) return { state: 'wrong' };

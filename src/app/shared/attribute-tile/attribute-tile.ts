@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { TileView } from '../../game/attribute-types';
 
-const STATE_TEXT = { correct: 'Correct', partial: 'Partly right', wrong: 'Wrong' } as const;
+const STATE_TEXT = { correct: 'Correct', partial: 'Partial', wrong: 'Wrong' } as const;
 const STATE_ICON = { correct: '✓', partial: '~', wrong: '✗' } as const;
 const ARROW_TEXT = { up: 'Higher', down: 'Lower' } as const;
 const ARROW_ICON = { up: '↑', down: '↓' } as const;
@@ -17,7 +17,7 @@ const ARROW_ICON = { up: '↑', down: '↓' } as const;
     <span class="tile-verdict">
       <span aria-hidden="true">{{ icon() }}</span>
       {{ stateText() }}
-      @if (tile().verdict.arrow; as arrow) {
+      @if (tile().verdict.state === 'wrong' && tile().verdict.arrow; as arrow) {
         <span class="tile-arrow"><span aria-hidden="true">{{ arrowIcon[arrow] }}</span> {{ arrowText[arrow] }}</span>
       }
     </span>

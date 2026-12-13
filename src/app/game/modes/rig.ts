@@ -1,5 +1,5 @@
 import { GameItem } from '../attribute-types';
-import { compareRig } from '../compare';
+import { compareNumberLists, compareRig, formatNumberList } from '../compare';
 import { ModeConfig } from './mode';
 
 /** One possible Rig answer: a Rig at one upgrade tier. Each Rig gives 8 of these. */
@@ -8,8 +8,11 @@ export interface RigOption extends GameItem {
   rigName: string;
   tier: number;
   upgradeName: string;
-  cooldownSeconds: number;
+  /** One or two numbers, e.g. Barricade's [cooldown, install time]. */
+  cooldownSeconds: readonly number[];
   uses: number;
+  /** One or two numbers, e.g. Blind's [smoke range, trigger range]. */
+  rangeM: readonly number[];
 }
 
 export function rigOptionId(rigId: string, tier: number): string {
@@ -27,7 +30,20 @@ export const rigMode: ModeConfig<RigOption> = {
   attrs: [
     { key: 'rigName', label: 'Rig', type: 'exact', compare: compareRig },
     { key: 'tier', label: 'Tier', type: 'numeric' },
-    { key: 'cooldownSeconds', label: 'Cooldown', type: 'numeric', format: (v) => `${v} s` },
+    {
+      key: 'cooldownSeconds',
+      label: 'Cooldown',
+      type: 'numeric',
+      format: (v) => formatNumberList(v as readonly number[], 's'),
+      compare: (g, a) => compareNumberLists(g.cooldownSeconds, a.cooldownSeconds),
+    },
     { key: 'uses', label: 'Uses', type: 'numeric' },
+    {
+      key: 'rangeM',
+      label: 'Range',
+      type: 'numeric',
+      format: (v) => formatNumberList(v as readonly number[], 'm'),
+      compare: (g, a) => compareNumberLists(g.rangeM, a.rangeM),
+    },
   ],
 };

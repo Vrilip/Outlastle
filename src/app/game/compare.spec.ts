@@ -1,5 +1,5 @@
 import { AttrDef } from './attribute-types';
-import { compareRig, compareValues, evaluateGuess } from './compare';
+import { compareNumberLists, compareRig, compareValues, evaluateGuess, parseNumberList } from './compare';
 
 describe('compareValues', () => {
   describe('exact', () => {
@@ -56,6 +56,27 @@ describe('compareValues', () => {
   it('treats a missing value (null) as matching only another missing value', () => {
     expect(compareValues('exact', null, null)).toEqual({ state: 'correct' });
     expect(compareValues('numeric', null, 3)).toEqual({ state: 'wrong' });
+  });
+});
+
+describe('compareNumberLists', () => {
+  it('is correct when every number matches', () => {
+    expect(compareNumberLists([72, 3.5], [72, 3.5])).toEqual({ state: 'correct' });
+  });
+  it('is partial when the first number matches but the rest do not', () => {
+    expect(compareNumberLists([72, 3.5], [72, 2.5])).toEqual({ state: 'partial' });
+    expect(compareNumberLists([180], [180, 30])).toEqual({ state: 'partial' });
+  });
+  it('points toward the answer when the first number differs', () => {
+    expect(compareNumberLists([90, 3.5], [72, 2.5])).toEqual({ state: 'wrong', arrow: 'down' });
+    expect(compareNumberLists([60], [90, 3.5])).toEqual({ state: 'wrong', arrow: 'up' });
+  });
+});
+
+describe('parseNumberList', () => {
+  it('reads one or two numbers', () => {
+    expect(parseNumberList('15')).toEqual([15]);
+    expect(parseNumberList('2.25, 1.5')).toEqual([2.25, 1.5]);
   });
 });
 

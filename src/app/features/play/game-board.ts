@@ -70,7 +70,7 @@ export class GameBoard {
     if (!row) return '';
     if (row.correct) return `${row.name} is correct!`;
     const count = (state: string) => row.tiles.filter((t) => t.verdict.state === state).length;
-    return `${row.name}: ${count('correct')} correct, ${count('partial')} partly right, ${count('wrong')} wrong.`;
+    return `${row.name}: ${count('correct')} correct, ${count('partial')} partial, ${count('wrong')} wrong.`;
   });
 
   /** The logged-in user's saved result for today (null if none). Idle for guests. */

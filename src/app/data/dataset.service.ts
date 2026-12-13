@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { SUPABASE } from '../core/supabase.client';
 import { Character, characterMode } from '../game/modes/character';
+import { parseNumberList } from '../game/compare';
 import { buildPool, LoadedPool, ModeKey } from '../game/modes/mode';
 import { RigOption, rigMode, rigOptionId, rigOptionName } from '../game/modes/rig';
 
@@ -20,6 +21,8 @@ interface RigTierRow {
   /** One number, or two as 'a, b' (Barricade: 'cooldown, install time'). */
   cooldown_seconds: string;
   uses: number;
+  /** One number, or two as 'a, b' (Blind: 'smoke range, trigger range'). */
+  range_m: string;
   rigs: { name: string } | null;
 }
 
@@ -60,7 +63,7 @@ export class DatasetService {
   private async rigOptions(): Promise<RigOption[]> {
     const { data, error } = await this.db
       .from('rig_tiers')
-      .select('rig_id, tier, upgrade_name, cooldown_seconds, uses, rigs ( name )')
+      .select('rig_id, tier, upgrade_name, cooldown_seconds, uses, range_m, rigs ( name )')
       .overrideTypes<RigTierRow[], { merge: false }>();
     if (error) throw new Error(`Could not load Rigs: ${error.message}`);
     return data.map((row) => {
@@ -72,9 +75,9 @@ export class DatasetService {
         rigName,
         tier: row.tier,
         upgradeName: row.upgrade_name,
-        // The game compares the first number only: the cooldown itself.
-        cooldownSeconds: Number.parseFloat(row.cooldown_seconds),
+        cooldownSeconds: parseNumberList(row.cooldown_seconds),
         uses: row.uses,
+        rangeM: parseNumberList(row.range_m),
       };
     });
   }
