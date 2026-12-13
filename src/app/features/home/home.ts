@@ -1,10 +1,105 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, resource } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
+import { todaysPuzzle } from '../../core/puzzle-day';
+import { GuessStorageService } from '../../data/guess-storage.service';
+import { ResultsService } from '../../data/results.service';
+import { MODE_KEYS, ModeKey, MODES } from '../../game/modes/mode';
+import { plural, shownStreak } from '../../game/stats';
+import { ModeCard, ModeStatus } from '../../shared/mode-card/mode-card';
+import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 
+const DESCRIPTIONS: Record<ModeKey, string> = {
+  character: 'Guess the character from their affiliation, game, gender and career.',
+  map: 'Guess the Trials map.',
+  rig: 'Guess the Rig and its upgrade tier from cooldown, uses and range.',
+  amp: 'Guess the Amp.',
+};
+
+/** Today's four puzzles, each with whether the player has solved it yet. */
 @Component({
   selector: 'app-home',
+  imports: [ModeCard, RouterLink, StreakBadge],
   template: `
     <h1>Outlastle</h1>
-    <p>Today's four puzzles will appear here.</p>
+    <p class="lede">
+      A daily guessing game for The Outlast Trials. Four new puzzles every day at midnight, Skopje time. Today's
+      puzzles are for {{ today.date }}.
+    </p>
+
+    @if (auth.isLoggedIn()) {
+      @if (auth.profile()) {
+        <dl class="home-streak">
+          <div app-streak-badge label="Current streak" [days]="streak()"></div>
+        </dl>
+      }
+    } @else {
+      <p><a routerLink="/login">Log in</a> or <a routerLink="/register">register</a> to save your results and keep a streak.</p>
+    }
+
+    <ul class="mode-cards">
+      @for (card of cards(); track card.mode) {
+        <li
+          app-mode-card
+          [mode]="card.mode"
+          [title]="card.title"
+          [description]="card.description"
+          [status]="card.status"
+          [statusText]="card.statusText"
+        ></li>
+      }
+    </ul>
+  `,
+  styles: `
+    .home-streak {
+      display: flex;
+      margin: 0 0 1.5rem;
+    }
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
   `,
 })
-export class Home {}
+export class Home {
+  protected readonly auth = inject(AuthService);
+  private readonly results = inject(ResultsService);
+  private readonly storage = inject(GuessStorageService);
+
+  protected readonly today = todaysPuzzle();
+
+  /** Today's saved results, for a logged-in player. Idle for guests. */
+  private readonly savedToday = resource({
+    params: () => this.auth.user()?.id,
+    loader: ({ params }) => this.results.list(params, this.today.date),
+  });
+
+  protected readonly streak = computed(() => {
+    const p = this.auth.profile();
+    return p ? shownStreak(p.current_streak, p.last_solved_date, this.today.date) : 0;
+  });
+
+  protected readonly cards = computed(() => {
+    const saved = this.savedToday.hasValue() ? this.savedToday.value() : [];
+    return MODE_KEYS.map((mode) => {
+      const base = { mode, title: MODES[mode].title, description: DESCRIPTIONS[mode] };
+      return { ...base, ...this.status(mode, saved.find((r) => r.mode === mode)?.guesses) };
+    });
+  });
+
+  /** A saved result wins; otherwise this device's guesses (a guest, or not saved yet). */
+  private status(mode: ModeKey, savedGuesses: number | undefined): { status: ModeStatus; statusText: string } {
+    if (!MODES[mode].ready) return { status: 'soon', statusText: 'Coming soon' };
+    const date = this.today.date;
+    const guesses = savedGuesses ?? this.storage.load(mode, date).length;
+    if (savedGuesses !== undefined || this.storage.isSolved(mode, date)) {
+      return { status: 'solved', statusText: `Solved in ${plural(guesses, 'guess', 'guesses')}` };
+    }
+    if (guesses > 0) return { status: 'started', statusText: `In progress: ${plural(guesses, 'guess', 'guesses')}` };
+    return { status: 'new', statusText: 'Not played yet' };
+  }
+}

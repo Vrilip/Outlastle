@@ -2,7 +2,7 @@
 
 A daily guessing game for The Outlast Trials, in the style of Wordle and Loldle. Every player gets the same four puzzles each day (Character, Trials map, Rig, Amp), resetting at midnight Europe/Skopje time.
 
-**Live site:** _TODO: add the Netlify URL_
+**Live site:** https://outlastle.netlify.app/
 
 ## Tech stack
 

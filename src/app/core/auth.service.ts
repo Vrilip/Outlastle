@@ -57,6 +57,11 @@ export class AuthService {
     this.setSession(null);
   }
 
+  /** Reads the profile again, e.g. after a win, when the streak trigger has changed it. */
+  async refreshProfile(): Promise<void> {
+    await this.loadProfile(this.user()?.id);
+  }
+
   private setSession(session: Session | null): void {
     const previousId = this.user()?.id;
     this.session.set(session);

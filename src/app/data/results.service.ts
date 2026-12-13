@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { SUPABASE } from '../core/supabase.client';
-import { ModeKey } from '../game/modes/mode';
+import { isModeKey, ModeKey } from '../game/modes/mode';
+import { ResultRow } from '../game/stats';
 
 export interface SavedResult {
   guesses: number;
@@ -26,6 +27,17 @@ export class ResultsService {
       .maybeSingle<SavedResult>();
     if (error) throw new Error(`Could not check today's result: ${error.message}`);
     return data;
+  }
+
+  /** The user's saved results, oldest first. Pass `puzzleDate` for one day only. */
+  async list(userId: string, puzzleDate?: string): Promise<ResultRow[]> {
+    let query = this.db.from('game_results').select('mode, puzzle_date, guesses, solved').eq('user_id', userId);
+    if (puzzleDate) query = query.eq('puzzle_date', puzzleDate);
+    const { data, error } = await query
+      .order('puzzle_date', { ascending: true })
+      .overrideTypes<{ mode: string; puzzle_date: string; guesses: number; solved: boolean }[], { merge: false }>();
+    if (error) throw new Error(`Could not load your results: ${error.message}`);
+    return data.filter((row): row is ResultRow => isModeKey(row.mode));
   }
 
   /** Saves a win. Saving the same day and mode twice is refused by the database, and treated as done. */

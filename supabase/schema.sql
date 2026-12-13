@@ -2,8 +2,7 @@
 -- Run the whole file in the Supabase SQL editor. It is safe to run again:
 -- tables are only created if missing, and functions, triggers and policies are replaced.
 --
--- Still to come (see PLAN.md): the streak trigger on game_results (Dec 13),
--- is_admin() and the admin policies (Dec 17-19).
+-- Still to come (see PLAN.md): is_admin() and the admin policies (Dec 17-19).
 
 
 -- =====================================================================
@@ -160,6 +159,72 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+
+-- =====================================================================
+-- Streak trigger
+-- After a solved result is saved, update the player's streaks in profiles.
+-- security definer, because players have no update policy on profiles.
+--
+-- current_streak  days in a row with at least one solved puzzle (any mode).
+--                 Same day again → unchanged; the day after last_solved_date → +1;
+--                 later than that → back to 1.
+-- longest_streak  the highest current_streak ever reached.
+-- perfect_streak  days in a row with all four modes solved, counted the same way.
+-- A result for a day before last_solved_date (e.g. yesterday's puzzle saved
+-- just after midnight, after today's) doesn't change the streaks.
+-- The app shows a streak as 0 when its last date is older than yesterday.
+-- =====================================================================
+
+create or replace function public.update_streaks()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  p            public.profiles%rowtype;
+  modes_solved integer;
+begin
+  -- Lock the row, so two results saved at the same moment can't both read the old streak.
+  select * into p from public.profiles where id = new.user_id for update;
+  if not found then
+    return new;
+  end if;
+
+  if p.last_solved_date is null or new.puzzle_date > p.last_solved_date then
+    p.current_streak := case when new.puzzle_date = p.last_solved_date + 1 then p.current_streak + 1 else 1 end;
+    p.longest_streak := greatest(p.longest_streak, p.current_streak);
+    p.last_solved_date := new.puzzle_date;
+  end if;
+
+  select count(distinct mode) into modes_solved
+  from public.game_results
+  where user_id = new.user_id and puzzle_date = new.puzzle_date and solved;
+
+  if modes_solved = 4 and (p.last_perfect_date is null or new.puzzle_date > p.last_perfect_date) then
+    p.perfect_streak := case when new.puzzle_date = p.last_perfect_date + 1 then p.perfect_streak + 1 else 1 end;
+    p.last_perfect_date := new.puzzle_date;
+  end if;
+
+  update public.profiles set
+    current_streak    = p.current_streak,
+    longest_streak    = p.longest_streak,
+    last_solved_date  = p.last_solved_date,
+    perfect_streak    = p.perfect_streak,
+    last_perfect_date = p.last_perfect_date
+  where id = new.user_id;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_game_result_saved on public.game_results;
+create trigger on_game_result_saved
+  after insert on public.game_results
+  for each row
+  when (new.solved)
+  execute function public.update_streaks();
 
 
 -- =====================================================================

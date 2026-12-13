@@ -16,6 +16,22 @@ export class GuessStorageService {
     }
   }
 
+  markSolved(mode: ModeKey, puzzleDate: string): void {
+    try {
+      localStorage.setItem(solvedKey(mode, puzzleDate), '1');
+    } catch {
+      // See save().
+    }
+  }
+
+  isSolved(mode: ModeKey, puzzleDate: string): boolean {
+    try {
+      return localStorage.getItem(solvedKey(mode, puzzleDate)) === '1';
+    } catch {
+      return false;
+    }
+  }
+
   save(mode: ModeKey, puzzleDate: string, guessIds: readonly string[]): void {
     try {
       localStorage.setItem(key(mode, puzzleDate), JSON.stringify(guessIds));
@@ -23,6 +39,11 @@ export class GuessStorageService {
       // Storage full or blocked (private mode): the game still works, it just won't survive a refresh.
     }
   }
+}
+
+/** Whether today's puzzle was solved on this device. Lets the home page show it without loading the pool. */
+export function solvedKey(mode: ModeKey, puzzleDate: string): string {
+  return `${key(mode, puzzleDate)}:solved`;
 }
 
 function key(mode: ModeKey, puzzleDate: string): string {

@@ -108,6 +108,11 @@ export class GameBoard {
       untracked(() => void this.save(user.id));
     });
 
+    // Remember the win on this device, so the home page can show it.
+    effect(() => {
+      if (this.solved()) this.storage.markSolved(this.pool().key, this.date());
+    });
+
     // The guess box disappears on a win, so move focus to the result instead of losing it.
     effect(() => {
       const heading = this.resultHeading();
@@ -131,6 +136,8 @@ export class GameBoard {
     try {
       await this.results.saveWin(userId, this.pool().key, this.date(), this.guessIds().length);
       this.saveState.set('saved');
+      // The streak trigger has just updated the profile.
+      void this.auth.refreshProfile();
     } catch (e) {
       this.saveError.set(e instanceof Error ? e.message : 'Could not save your result.');
       this.saveState.set('error');

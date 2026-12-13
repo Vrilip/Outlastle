@@ -6,7 +6,7 @@
 
 **What changed**
 - The proposal planned a Node.js + Express API in front of a MySQL database. That is replaced by Supabase: hosted Postgres, built-in auth, and an API the Angular app calls directly with `@supabase/supabase-js`.
-- Created the Supabase project (region: TODO, e.g. Frankfurt). The project URL and publishable key are in `src/environments/environment.ts`.
+- Created the Supabase project (region: Frankfurt). The project URL and publishable key are in `src/environments/environment.ts`.
 
 **Why**
 - No Express server to write, host and keep running. The backend isn't graded, so it should be as thin as possible.
@@ -22,8 +22,7 @@
 
 **Trade-offs and to-dos**
 - Free Supabase projects pause after a week of no activity. Open the app every few days until grades are out (noted in the README).
-- The proposal promised a MySQL schema shared with the Databases course. TODO: say how this is handled now (the Postgres schema in `supabase/schema.sql`, or keep a MySQL version for that course).
-- TODO: send the professor a one-line note about the switch.
+- The proposal promised a MySQL schema. All database handling is now done through Supabase: the Postgres schema is in `supabase/schema.sql`, and there is no separate MySQL version.
 
 ## 2026-12-11: Project layout set up
 
@@ -47,7 +46,7 @@
 - `app.routes.ts`: all routes, each lazy-loaded with `loadComponent` and given a page title. `/stats` uses `authGuard`; `/admin` and `/admin/users/:id` use `adminGuard`. Both guards still return `true` until auth is built (Dec 10).
 - `app.config.ts`: added `withComponentInputBinding()`, so `:mode` and `:id` arrive as component `input()`s instead of being read from `ActivatedRoute`.
 - Replaced the Angular welcome page in `app.html` with a minimal shell: a nav bar of links and a `<main>` around the `<router-outlet>`. Updated `app.spec.ts` to match.
-- Rewrote `README.md` for the project (stack, running locally, routes, Supabase key note, free-plan pause note). The live URL is still a TODO.
+- Rewrote `README.md` for the project (stack, running locally, routes, Supabase key note, free-plan pause note). The live URL was added on Dec 14: https://outlastle.netlify.app/
 
 **Why**
 - These are the Dec 9 "skeleton + deploy" tasks from PLAN.md. Lazy loading keeps each page in its own small chunk, so the first load stays small.
@@ -191,3 +190,43 @@
 
 **AI use**
 - Claude Code made the change, the tests and this entry.
+
+## 2026-12-14: Streaks, stats page and home page (PLAN tasks for Dec 13)
+
+**What changed**
+- `schema.sql`: the `update_streaks` trigger runs after a solved result is saved. It updates `current_streak` (+1 the day after `last_solved_date`, unchanged on the same day, back to 1 after a gap), `longest_streak`, and `perfect_streak` (days with all four modes solved). It is `security definer` because players can't update `profiles` themselves, and it locks the profile row so two results saved at once can't both read the old streak.
+- `game/stats.ts`: `shownStreak` shows a stored streak as 0 once its last day is older than yesterday (the database only updates streaks on a win, so after a missed day the number is stale). `summarizeByMode` counts solved puzzles, average and best guesses per mode. Both have unit tests.
+- `/stats`: current, longest and perfect streak, and a per-mode table (solved, average guesses, best). It re-reads the profile when it opens, so the streaks are current.
+- `/` (home): four mode cards (new `mode-card` component) with today's status: solved in N guesses, in progress, not played yet, or coming soon for Map and Amp. A logged-in player sees their current streak (new `streak-badge` component); a guest sees a prompt to log in.
+- The status comes from the saved result when logged in, otherwise from this device: the game board now stores a "solved" flag in localStorage next to the guesses.
+- After a win is saved, the app re-reads the profile, so the new streak shows without a reload.
+
+**Checked**
+- `ng test`: 81 tests pass. `ng build` passes.
+- Not checked yet: the trigger against the real database. Run `schema.sql` again, win a puzzle, and check `profiles` in the table editor.
+
+**Open decisions**
+- The initial bundle is now 500.47 kB, 470 bytes over the 500 kB warning budget (a warning, not an error). Either raise the warning budget in `angular.json` or find what to trim.
+- A result saved for yesterday after one for today (the midnight case) doesn't change the streak.
+
+**AI use**
+- Claude Code wrote the trigger, the helpers, the components, the tests and this entry.
+
+## 2026-12-14: What broke this week and how it was fixed
+
+> Draft written by Claude Code from the entries above and the git history. Rewrite it in your own words before you submit.
+
+- **Character database.** The first columns (role, games, first appearance) didn't describe the characters well, so they were replaced by affiliation, game origin, gender and career. The first edit of the seed file didn't run: a column name had a space in it (`game origin`), it listed columns the table didn't have, and a semicolon in the middle cut the statement short. The table and the seed were changed together, and `schema.sql` now updates an existing table itself. Career and then affiliation became lists, because some characters have more than one, so sharing one counts as partial.
+- **Rigs database.** Some Rigs have two values where the table had room for one: Blind has a smoke range and a trigger range, Barricade has a cooldown and an install time. Separate nullable columns were tried first and dropped; the values are now text holding one or two numbers (e.g. '90, 3.5'), with a check constraint on the format.
+- **How the game shows database attributes.** The game first kept only the first number of a cooldown and didn't load range at all, so Barricade's install time and every Rig's range were missing from the guesses. Rig guesses now show both numbers and have a Range column. One arrow can't describe two numbers, so the arrow follows the first value, and a match on the first value but not the second shows partial. Partial tiles never show Higher or Lower, Game origin lost its arrows, and text comparisons now ignore case ('Murkoff' and 'murkoff' were counted as different).
+- **The Supabase client couldn't be tested.** It was a plain export, so tests would have hit the network. Fixed by making it an injection token (`SUPABASE`) and adding a fake client for tests.
+- **Repo contents.** `RIGS_DATA.md` was left untracked and `PLAN.md` was tracked by mistake; fixed, and `PLAN.md` is now in `.gitignore`.
+
+## 2026-12-14: Live site URL
+
+**What changed**
+- `README.md` now links the live site: https://outlastle.netlify.app/
+- Filled in the open to-dos in earlier entries: the Supabase region (Frankfurt), and how the database is handled (all through Supabase, no MySQL version).
+
+**AI use**
+- Claude Code made these edits.
