@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.combo {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+}
+
+ul {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+li {
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+
+  &:hover,
+  &.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}

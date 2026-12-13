@@ -1,0 +1,54 @@
+:host {
+  padding: 0.5rem;
+  border-radius: var(--radius);
+  text-align: center;
+  vertical-align: middle;
+  min-width: 6.5rem;
+  animation: tile-in 0.35s ease-out both;
+}
+
+// Text colours on each background meet WCAG AA (4.5:1).
+:host(.tile--correct) {
+  background: var(--correct);
+  color: #fff;
+}
+
+:host(.tile--partial) {
+  background: var(--partial);
+  color: #1a1a1a;
+}
+
+:host(.tile--wrong) {
+  background: var(--wrong);
+  color: #fff;
+}
+
+.tile-value {
+  display: block;
+  font-weight: 700;
+}
+
+.tile-verdict {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.tile-arrow {
+  display: block;
+  font-weight: 700;
+}
+
+@keyframes tile-in {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}
