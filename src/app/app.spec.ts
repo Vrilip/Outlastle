@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { fakeSupabase } from '../testing/fake-supabase';
 import { App } from './app';
+import { SUPABASE } from './core/supabase.client';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), { provide: SUPABASE, useValue: fakeSupabase() }],
     }).compileComponents();
   });
 
@@ -20,5 +22,13 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('nav[aria-label="Main"]')).toBeTruthy();
+  });
+
+  it('shows Log in and Register to a guest', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.nav-account')?.textContent ?? '';
+    expect(text).toContain('Log in');
+    expect(text).toContain('Register');
   });
 });

@@ -1,10 +1,25 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './core/auth.service';
 
 @Component({
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  protected readonly logoutError = signal<string | null>(null);
+
+  protected async logOut(): Promise<void> {
+    this.logoutError.set(null);
+    try {
+      await this.auth.signOut();
+      await this.router.navigateByUrl('/');
+    } catch {
+      this.logoutError.set('Could not log out. Check your connection and try again.');
+    }
+  }
+}

@@ -1,15 +1,32 @@
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
+import { fakeSupabase } from '../../testing/fake-supabase';
+import { AuthService, friendlyAuthError } from './auth.service';
+import { SUPABASE } from './supabase.client';
 
 describe('AuthService', () => {
-  let service: AuthService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(AuthService);
+  it('starts logged out when no session is stored', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: fakeSupabase() }] });
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    expect(auth.isLoggedIn()).toBe(false);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  it('picks up a stored session', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: SUPABASE, useValue: fakeSupabase({ user: { id: 'u1' } }) }],
+    });
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    expect(auth.user()?.id).toBe('u1');
+  });
+});
+
+describe('friendlyAuthError', () => {
+  it('explains a taken username', () => {
+    expect(friendlyAuthError('Database error saving new user')).toBe('That username is already taken.');
+  });
+
+  it('passes unknown messages through', () => {
+    expect(friendlyAuthError('Something else')).toBe('Something else');
   });
 });
