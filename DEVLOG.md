@@ -139,3 +139,12 @@
 
 **AI use**
 - Claude Code made the change, the tests and this entry.
+
+## 2026-12-13: Repo contents
+
+**What changed**
+- `RIGS_DATA.md` (where the Rig numbers come from) is now in the repo.
+- `PLAN.md` is no longer tracked and is listed in `.gitignore`. The file stays on disk as personal notes.
+
+**AI use**
+- Claude Code made the change and this entry.
