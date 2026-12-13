@@ -176,3 +176,18 @@
 
 **AI use**
 - Claude Code made the change, the tests and this entry.
+
+## 2026-12-13: Affiliation is a list, with partial matches
+
+**What changed**
+- `characters.affiliation` is now a list (`text[]`), like `career`. A character can belong to more than one group, e.g. `'{"Ex-Pop", "Murkoff"}'`.
+- The Affiliation tile works like Career: all groups the same → correct, at least one shared → partial, none shared → wrong.
+- `schema.sql` turns an existing text `affiliation` into a one-item list, so a table that already has rows keeps them.
+- The 51 rows in `supabase/seed/characters.sql` now write affiliation as a list.
+- Tests for the Affiliation partial.
+
+**Why**
+- Some characters belong to more than one group, and sharing one of them should count as partly right.
+
+**AI use**
+- Claude Code made the change, the tests and this entry.

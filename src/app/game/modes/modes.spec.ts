@@ -50,7 +50,7 @@ describe('Rig mode', () => {
 });
 
 describe('Character mode', () => {
-  const character = (id: string, affiliation: string, gameOrigin: string, gender: string, career: string[]): Character => ({
+  const character = (id: string, affiliation: string[], gameOrigin: string, gender: string, career: string[]): Character => ({
     id,
     name: id,
     affiliation,
@@ -59,16 +59,16 @@ describe('Character mode', () => {
     career,
   });
   const pool = buildPool(characterMode, [
-    character('a', 'Murkoff', 'The Outlast Trials', 'Male', ['Reagent', 'Doctor']),
-    character('b', 'Murkoff', 'Outlast', 'Female', ['Reagent']),
-    character('c', 'Other', 'Outlast 2', 'Male', ['Priest']),
+    character('a', ['Murkoff', 'Ex-Pop'], 'The Outlast Trials', 'Male', ['Reagent', 'Doctor']),
+    character('b', ['Murkoff'], 'Outlast', 'Female', ['Reagent']),
+    character('c', ['Other'], 'Outlast 2', 'Male', ['Priest']),
   ]);
   const states = (guessId: string, answerId: string) =>
     pool.evaluate(guessId, answerId).map((t) => [t.label, t.verdict.state, t.verdict.arrow]);
 
   it('compares affiliation, game origin, gender and career', () => {
     expect(states('a', 'b')).toEqual([
-      ['Affiliation', 'correct', undefined],
+      ['Affiliation', 'partial', undefined],
       ['Game origin', 'wrong', undefined],
       ['Gender', 'wrong', undefined],
       ['Career', 'partial', undefined],
@@ -77,6 +77,12 @@ describe('Character mode', () => {
 
   it('game origin never gets a Higher/Lower arrow', () => {
     expect(states('c', 'a')[1]).toEqual(['Game origin', 'wrong', undefined]);
+  });
+
+  it('affiliation is partial when at least one group is shared', () => {
+    expect(states('b', 'a')[0]).toEqual(['Affiliation', 'partial', undefined]);
+    expect(states('c', 'a')[0]).toEqual(['Affiliation', 'wrong', undefined]);
+    expect(states('a', 'a')[0]).toEqual(['Affiliation', 'correct', undefined]);
   });
 
   it('career is partial when at least one career is shared, wrong when none is', () => {

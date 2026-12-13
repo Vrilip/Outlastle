@@ -2,7 +2,8 @@ import { GameItem } from '../attribute-types';
 import { ModeConfig } from './mode';
 
 export interface Character extends GameItem {
-  affiliation: string;
+  /** Every group the character belongs to, e.g. ['Ex-Pop']. */
+  affiliation: readonly string[];
   gameOrigin: string;
   gender: string;
   /** Every career the character has, e.g. ['Reagent']. */
@@ -20,10 +21,10 @@ export const characterMode: ModeConfig<Character> = {
   seed: 0x0c4a2a01,
   nameLabel: 'Character',
   attrs: [
-    { key: 'affiliation', label: 'Affiliation', type: 'exact' },
+    // Lists: all the same → correct; at least one shared → partial; none shared → wrong.
+    { key: 'affiliation', label: 'Affiliation', type: 'partial' },
     { key: 'gameOrigin', label: 'Game origin', type: 'exact' },
     { key: 'gender', label: 'Gender', type: 'exact' },
-    // Same careers → correct; at least one shared → partial; none shared → wrong.
     { key: 'career', label: 'Career', type: 'partial' },
   ],
 };

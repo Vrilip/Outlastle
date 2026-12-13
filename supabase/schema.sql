@@ -45,7 +45,7 @@ create table if not exists public.game_results (
 create table if not exists public.characters (
   id          text primary key check (id ~ '^[a-z0-9-]+$'),
   name        text not null unique,
-  affiliation text not null,
+  affiliation text[] not null check (cardinality(affiliation) > 0),  -- every group, e.g. '{"Ex-Pop"}'
   game_origin text not null check (game_origin in
                 ('Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials')),
   gender      text not null,
@@ -63,6 +63,18 @@ alter table public.characters
     ('Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials')),
   add column if not exists gender text not null,
   add column if not exists career text[] not null check (cardinality(career) > 0);
+
+-- affiliation used to be one text value: turn each existing value into a one-item list.
+do $$
+begin
+  if (select data_type from information_schema.columns
+      where table_schema = 'public' and table_name = 'characters' and column_name = 'affiliation') = 'text' then
+    alter table public.characters
+      alter column affiliation type text[] using array[affiliation],
+      add constraint characters_affiliation_check check (cardinality(affiliation) > 0);
+  end if;
+end;
+$$;
 
 create table if not exists public.maps (
   id             text primary key check (id ~ '^[a-z0-9-]+$'),

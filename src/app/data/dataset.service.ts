@@ -8,7 +8,7 @@ import { RigOption, rigMode, rigOptionId, rigOptionName } from '../game/modes/ri
 interface CharacterRow {
   id: string;
   name: string;
-  affiliation: string;
+  affiliation: string[];
   game_origin: string;
   gender: string;
   career: string[];
