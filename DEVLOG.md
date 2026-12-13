@@ -148,3 +148,31 @@
 
 **AI use**
 - Claude Code made the change and this entry.
+
+## 2026-12-13: Character mode switched to affiliation, game origin, gender and career
+
+**What changed**
+- The `characters` table now has `affiliation`, `game_origin`, `gender` and `career` (a list). `role`, `games` and `first_appearance` are dropped. `schema.sql` drops and adds the columns itself when it is run again, which works because the table has no rows yet.
+- `game_origin` only accepts the four game names (a check constraint), and `career` must hold at least one career.
+- Character mode compares: Affiliation, Game origin and Gender exactly (correct or wrong, no Higher/Lower arrow); Career as a list, so all careers the same → correct, at least one shared → partial, none shared → wrong.
+- `supabase/seed/characters.sql` template rewritten for the new columns, with notes on how to fill it in.
+- Tests for the new Character columns.
+
+**Why**
+- These columns were chosen to describe the characters better. Game origin is just which game a character comes from, so an arrow toward an older or newer game wasn't wanted.
+
+**AI use**
+- Claude Code made the change, the tests and this entry.
+
+## 2026-12-13: Text comparisons ignore case
+
+**What changed**
+- Exact and list comparisons now ignore upper/lower case and spaces at the start or end, so 'Murkoff' matches 'murkoff' and 'REAGENT' counts as a shared career with 'Reagent'.
+- This is in the shared comparison engine (`compare.ts`), so the Map and Amp modes get it too.
+- Tests for the new rule.
+
+**Why**
+- A capital letter typed differently in the dataset shouldn't turn a right answer into a wrong tile.
+
+**AI use**
+- Claude Code made the change, the tests and this entry.

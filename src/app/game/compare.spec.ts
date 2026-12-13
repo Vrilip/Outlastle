@@ -59,6 +59,16 @@ describe('compareValues', () => {
   });
 });
 
+describe('text matching', () => {
+  it('ignores case and surrounding spaces for exact values', () => {
+    expect(compareValues('exact', 'Murkoff', 'murkoff ')).toEqual({ state: 'correct' });
+  });
+  it('ignores case for list items', () => {
+    expect(compareValues('partial', ['reagent', 'Doctor'], ['Reagent', 'doctor'])).toEqual({ state: 'correct' });
+    expect(compareValues('partial', ['REAGENT'], ['Reagent', 'Doctor'])).toEqual({ state: 'partial' });
+  });
+});
+
 describe('compareNumberLists', () => {
   it('is correct when every number matches', () => {
     expect(compareNumberLists([72, 3.5], [72, 3.5])).toEqual({ state: 'correct' });

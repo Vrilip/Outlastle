@@ -2,8 +2,8 @@
 
 /**
  * How an attribute is compared:
- * - exact:   equal → correct, else wrong
- * - partial: lists; equal → correct, some overlap → partial, none → wrong
+ * - exact:   equal → correct, else wrong (text ignores case and surrounding spaces)
+ * - partial: lists; equal → correct, some overlap → partial, none → wrong (same text rule)
  * - numeric: equal → correct, else wrong with an arrow toward the answer
  * - ordered: like numeric, but uses each value's position in `order`
  */

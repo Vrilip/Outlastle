@@ -2,26 +2,28 @@ import { GameItem } from '../attribute-types';
 import { ModeConfig } from './mode';
 
 export interface Character extends GameItem {
-  role: string;
   affiliation: string;
-  games: readonly string[];
-  firstAppearance: string;
+  gameOrigin: string;
+  gender: string;
+  /** Every career the character has, e.g. ['Reagent']. */
+  career: readonly string[];
 }
 
 /**
- * The games, oldest release first. `games` and `firstAppearance` in the
- * characters table must use exactly these names, or the arrows won't work.
+ * The games a character can come from. The characters table only accepts
+ * these names in game_origin (a check constraint in schema.sql).
  */
-export const GAME_ORDER = ['Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials'] as const;
+export const GAMES = ['Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials'] as const;
 
 export const characterMode: ModeConfig<Character> = {
   key: 'character',
   seed: 0x0c4a2a01,
   nameLabel: 'Character',
   attrs: [
-    { key: 'role', label: 'Role', type: 'exact' },
     { key: 'affiliation', label: 'Affiliation', type: 'exact' },
-    { key: 'games', label: 'Games', type: 'partial' },
-    { key: 'firstAppearance', label: 'First appearance', type: 'ordered', order: GAME_ORDER },
+    { key: 'gameOrigin', label: 'Game origin', type: 'exact' },
+    { key: 'gender', label: 'Gender', type: 'exact' },
+    // Same careers → correct; at least one shared → partial; none shared → wrong.
+    { key: 'career', label: 'Career', type: 'partial' },
   ],
 };

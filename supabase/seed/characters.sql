@@ -1,14 +1,20 @@
 -- Characters. Run after schema.sql.
 -- Re-runnable: existing rows are updated in place, so ids never change.
--- games and first_appearance must use the game names listed in
--- src/app/game/modes/character.ts (GAME_ORDER).
--- Rows still to be added.
+--
+-- id          lowercase slug, e.g. 'example-character'. Never change it once added.
+-- game_origin one of: 'Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials'
+--             (see GAMES in src/app/game/modes/character.ts)
+-- career      a list, even with one career: '{"Reagent"}' or '{"Reagent", "Doctor"}'
+-- Case doesn't matter when comparing ('Murkoff' matches 'murkoff'),
+-- but spell affiliation, gender and careers the same way in every row so the tiles read alike.
+-- Rows are separated by commas; only the last line of the statement ends with ;
+-- Rows still to be added. Remove the -- in front of the statement to run it.
 
--- insert into public.characters (id, name, role, affiliation, games, first_appearance) values
---   ('example-character', 'Example Character', 'Reagent', 'Murkoff', '{"The Outlast Trials"}', 'The Outlast Trials')
+-- insert into public.characters (id, name, affiliation, game_origin, gender, career) values
+--   ('example-character', 'Example Character', 'Murkoff', 'The Outlast Trials', 'Male', '{"Reagent"}')
 -- on conflict (id) do update set
---   name             = excluded.name,
---   role             = excluded.role,
---   affiliation      = excluded.affiliation,
---   games            = excluded.games,
---   first_appearance = excluded.first_appearance;
+--   name        = excluded.name,
+--   affiliation = excluded.affiliation,
+--   game_origin = excluded.game_origin,
+--   gender      = excluded.gender,
+--   career      = excluded.career;

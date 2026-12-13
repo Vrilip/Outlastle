@@ -1,3 +1,4 @@
+import { Character, characterMode } from './character';
 import { buildPool } from './mode';
 import { RigOption, rigMode, rigOptionId } from './rig';
 
@@ -45,5 +46,46 @@ describe('Rig mode', () => {
 
   it('same cooldown but different install time is partial', () => {
     expect(states('barricade-t3', 'barricade-t4')[2]).toEqual(['Cooldown', 'partial', undefined]);
+  });
+});
+
+describe('Character mode', () => {
+  const character = (id: string, affiliation: string, gameOrigin: string, gender: string, career: string[]): Character => ({
+    id,
+    name: id,
+    affiliation,
+    gameOrigin,
+    gender,
+    career,
+  });
+  const pool = buildPool(characterMode, [
+    character('a', 'Murkoff', 'The Outlast Trials', 'Male', ['Reagent', 'Doctor']),
+    character('b', 'Murkoff', 'Outlast', 'Female', ['Reagent']),
+    character('c', 'Other', 'Outlast 2', 'Male', ['Priest']),
+  ]);
+  const states = (guessId: string, answerId: string) =>
+    pool.evaluate(guessId, answerId).map((t) => [t.label, t.verdict.state, t.verdict.arrow]);
+
+  it('compares affiliation, game origin, gender and career', () => {
+    expect(states('a', 'b')).toEqual([
+      ['Affiliation', 'correct', undefined],
+      ['Game origin', 'wrong', undefined],
+      ['Gender', 'wrong', undefined],
+      ['Career', 'partial', undefined],
+    ]);
+  });
+
+  it('game origin never gets a Higher/Lower arrow', () => {
+    expect(states('c', 'a')[1]).toEqual(['Game origin', 'wrong', undefined]);
+  });
+
+  it('career is partial when at least one career is shared, wrong when none is', () => {
+    expect(states('b', 'a')[3]).toEqual(['Career', 'partial', undefined]);
+    expect(states('c', 'a')[3]).toEqual(['Career', 'wrong', undefined]);
+    expect(states('a', 'a')[3]).toEqual(['Career', 'correct', undefined]);
+  });
+
+  it('lists every career in the tile', () => {
+    expect(pool.evaluate('a', 'b')[3].text).toBe('Reagent, Doctor');
   });
 });

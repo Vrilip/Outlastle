@@ -43,13 +43,26 @@ create table if not exists public.game_results (
 -- =====================================================================
 
 create table if not exists public.characters (
-  id               text primary key check (id ~ '^[a-z0-9-]+$'),
-  name             text not null unique,
-  role             text not null,                 -- e.g. Reagent, Prime Asset, other
-  affiliation      text not null,
-  games            text[] not null default '{}',  -- every game the character appears in
-  first_appearance text not null                  -- the game they first appear in
+  id          text primary key check (id ~ '^[a-z0-9-]+$'),
+  name        text not null unique,
+  affiliation text not null,
+  game_origin text not null check (game_origin in
+                ('Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials')),
+  gender      text not null,
+  career      text[] not null check (cardinality(career) > 0)  -- every career, e.g. '{"Reagent"}'
 );
+
+-- Brings a characters table made by an earlier run of this file up to date.
+-- The new columns are not null with no default, so adding them only works while the table is empty.
+alter table public.characters
+  drop column if exists role,
+  drop column if exists games,
+  drop column if exists first_appearance;
+alter table public.characters
+  add column if not exists game_origin text not null check (game_origin in
+    ('Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials')),
+  add column if not exists gender text not null,
+  add column if not exists career text[] not null check (cardinality(career) > 0);
 
 create table if not exists public.maps (
   id             text primary key check (id ~ '^[a-z0-9-]+$'),

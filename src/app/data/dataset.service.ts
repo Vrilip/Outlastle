@@ -8,10 +8,10 @@ import { RigOption, rigMode, rigOptionId, rigOptionName } from '../game/modes/ri
 interface CharacterRow {
   id: string;
   name: string;
-  role: string;
   affiliation: string;
-  games: string[];
-  first_appearance: string;
+  game_origin: string;
+  gender: string;
+  career: string[];
 }
 
 interface RigTierRow {
@@ -46,16 +46,16 @@ export class DatasetService {
   private async characters(): Promise<Character[]> {
     const { data, error } = await this.db
       .from('characters')
-      .select('id, name, role, affiliation, games, first_appearance')
+      .select('id, name, affiliation, game_origin, gender, career')
       .overrideTypes<CharacterRow[], { merge: false }>();
     if (error) throw new Error(`Could not load characters: ${error.message}`);
     return data.map((row) => ({
       id: row.id,
       name: row.name,
-      role: row.role,
       affiliation: row.affiliation,
-      games: row.games,
-      firstAppearance: row.first_appearance,
+      gameOrigin: row.game_origin,
+      gender: row.gender,
+      career: row.career,
     }));
   }
 

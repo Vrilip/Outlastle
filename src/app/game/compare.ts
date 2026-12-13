@@ -12,11 +12,11 @@ export function compareValues(
 
   switch (type) {
     case 'exact':
-      return { state: guess === answer ? 'correct' : 'wrong' };
+      return { state: sameText(guess, answer) ? 'correct' : 'wrong' };
 
     case 'partial': {
-      const g = new Set(toList(guess));
-      const a = new Set(toList(answer));
+      const g = new Set(toList(guess).map(normalize));
+      const a = new Set(toList(answer).map(normalize));
       const shared = [...g].filter((v) => a.has(v)).length;
       if (shared === g.size && shared === a.size) return { state: 'correct' };
       return { state: shared > 0 ? 'partial' : 'wrong' };
@@ -38,6 +38,16 @@ export function compareValues(
 function arrowVerdict(guess: number, answer: number): Verdict {
   if (guess === answer) return { state: 'correct' };
   return { state: 'wrong', arrow: answer > guess ? 'up' : 'down' };
+}
+
+/** Text matches ignore case and surrounding spaces: 'Murkoff' equals 'murkoff '. */
+function normalize(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function sameText(guess: AttrValue, answer: AttrValue): boolean {
+  if (typeof guess === 'string' && typeof answer === 'string') return normalize(guess) === normalize(answer);
+  return guess === answer;
 }
 
 function toList(value: AttrValue): readonly string[] {
