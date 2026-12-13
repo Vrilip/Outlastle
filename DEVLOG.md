@@ -61,3 +61,57 @@
 
 **AI use**
 - Claude Code wrote the placeholder components, routes, app shell and README, and drafted the Dec 8 entry above.
+
+## 2026-12-13: Database, auth, Character and Rig modes, saving results (PLAN tasks for Dec 10–12)
+
+**What changed**
+- `supabase/schema.sql`: tables `profiles`, `game_results` (unique on user, day and mode), `characters`, `maps`, `rigs`, `rig_tiers`, `amps`. RLS is on for every table: dataset tables are readable by anyone; a user can read only their own profile; a user can read and insert only their own results, and only for today or yesterday in Skopje time. There are no update policies, so nobody can change their own role or streaks from the browser. The `handle_new_user` trigger creates the profile row from the username sent at sign-up.
+- `supabase/seed/rigs.sql` and `characters.sql`: templates only, no rows yet.
+- `core/supabase.client.ts` is now an injection token (`SUPABASE`), so tests can swap in a fake client (`src/testing/fake-supabase.ts`).
+- `AuthService`: `signUp`, `signIn`, `signOut`, with `user`, `profile` and `isLoggedIn` as signals. `authGuard` sends logged-out users to `/login?returnUrl=…`; the new `guestGuard` keeps logged-in users off `/login` and `/register`.
+- Login and register pages built with Signal Forms. The nav shows Log in/Register, or the username and Log out.
+- `core/puzzle-day.ts`: Skopje date and day number, `mulberry32`, seeded Fisher–Yates shuffle, and `pickDaily` (sort the pool by id, shuffle with the mode's seed, step one item per day from `LAUNCH_DAY` = 2026-12-14).
+- `game/attribute-types.ts` + `game/compare.ts`: the comparison engine (exact, partial, numeric, ordered) and the Rig rule: right Rig at the wrong tier makes the Rig tile partial.
+- `game/modes/`: one config per mode. Character compares role, affiliation, games (partial) and first appearance (ordered by game release). Rig compares Rig, tier, cooldown and uses; every (Rig, tier) pair is its own answer.
+- `data/`: `DatasetService` (loads the pools), `ResultsService` (finds and saves results), `GuessStorageService` (keeps today's guesses in localStorage).
+- Shared components: `guess-input` (autocomplete using the ARIA combobox pattern), `guess-row`, `attribute-tile` (colour, icon and a text label, plus "Higher"/"Lower"), and `async-state` (loading, error with retry, empty).
+- `/play/character` and `/play/rig` are playable. A win is saved to `game_results` when logged in, including a win made as a guest before logging in. A day already solved (on this device or saved in the database) can't be replayed. Map and Amp show "not ready yet".
+- Global styles: dark theme with AA-contrast colours, visible focus rings, a skip link.
+
+**Why**
+- The Supabase client became a token because a plain export could not be replaced in tests without touching the network.
+- Results are inserted only on a win, so `solved` is always true for now. There's no guess limit, as in Loldle.
+- The date check in the insert policy stops anyone from saving results for past or future days from the browser console. Yesterday is allowed too, so a win right at midnight still saves.
+- A Tier tile was added to Rig mode, which the proposal didn't list. Without it, two tiers with the same cooldown and uses can't be told apart. Remove it if it makes the mode too easy.
+
+**Checked**
+- `ng build` passes. `ng test` passes: 54 tests, including `puzzleDay` (midnight in Skopje, summer time, a UTC-8 device), selection (same day gives the same answer, no repeat in a cycle), one `compare` test per attribute type, and the Rig wrong-tier case.
+- Not yet checked: `schema.sql` hasn't been run, the dataset tables are empty, and nothing has been tried against the real Supabase project. The RLS test from PLAN section 3 still needs doing.
+
+**Open decisions**
+- Adding an item to a pool reshuffles it and changes past answers (PLAN 4b). Choosing seasons or a schedule table is still to do.
+- Supabase asks new users to confirm their email by default. The register page handles this, but turning it off under Authentication → Sign In / Providers makes testing faster.
+- The initial bundle is 499 kB, right at the 500 kB warning budget. Most of that is the Supabase client, which the nav needs on every page.
+
+**AI use**
+- Claude Code wrote all of the above: schema, auth, puzzle-day, compare engine, mode configs, services, components, tests, and this entry.
+
+## 2026-12-13: Rig data added
+
+**What changed**
+- `rig_tiers` in `supabase/schema.sql`: `cooldown_seconds` is now text, and a new text column `range_m` holds the effect range. Each holds one number, or two as `'a, b'`: Blind's range is `'smoke range, trigger range'` (e.g. `'2.25, 1.5'`), and Barricade's cooldown is `'cooldown, install time'` (e.g. `'90, 3.5'`). Blind from Recharge (tier 5) on carries a second cooldown value of 30 (e.g. `'180, 30'`), and every X-Ray tier a second value of 8 (e.g. `'10, 8'`). Every cooldown in the seed is quoted as a string, even single numbers. A check constraint keeps that format. `alter table` statements bring a table made by an earlier run up to date.
+- `supabase/seed/rigs.sql` now holds real rows: 6 Rigs (Stun, Blind, Heal, X-Ray, Barricade, Jammer) × 8 tiers = 48 Rig answers, taken from the Outlast Wiki (see `RIGS_DATA.md`).
+- `DatasetService` reads `cooldown_seconds` as text and keeps the first number, so the Cooldown tile still compares numbers.
+
+**Why**
+- Blind has two ranges and Barricade has an install time. Separate nullable columns (`trigger_range_m`, `install_time_s`) were tried first, then dropped: putting the second value next to the first, as text, is simpler to read and to enter.
+- The trade-off is that the database can't compare these values as numbers, so the app parses them.
+
+**Open decisions**
+- X-Ray's `cooldown_seconds` holds its total charge, and Jammer's holds its start cooldown (the real one depends on the target).
+- Conditional effects (Stun tier 5, Blind tier 5) aren't stored.
+- The Knife (Imposter Rig) is left out.
+- Range isn't shown in the game yet: Rig mode still compares Rig, tier, cooldown and uses.
+
+**AI use**
+- Claude Code wrote the schema change, the seed file and this entry.
