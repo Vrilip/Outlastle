@@ -1,1 +1,197 @@
--- Tables, RLS policies, triggers. Run in the Supabase SQL editor.
+-- Outlastle database: tables, row-level security (RLS) policies and triggers.
+-- Run the whole file in the Supabase SQL editor. It is safe to run again:
+-- tables are only created if missing, and functions, triggers and policies are replaced.
+--
+-- Still to come (see PLAN.md): the streak trigger on game_results (Dec 13),
+-- is_admin() and the admin policies (Dec 17-19).
+
+
+-- =====================================================================
+-- Users
+-- =====================================================================
+
+-- One row per account. Created by the handle_new_user trigger below, never by the app.
+create table if not exists public.profiles (
+  id                uuid primary key references auth.users (id) on delete cascade,
+  username          text not null unique check (username ~ '^[A-Za-z0-9_]{3,20}$'),
+  role              text not null default 'player' check (role in ('player', 'admin')),
+  current_streak    integer not null default 0 check (current_streak >= 0),
+  longest_streak    integer not null default 0 check (longest_streak >= 0),
+  perfect_streak    integer not null default 0 check (perfect_streak >= 0),
+  last_solved_date  date,
+  last_perfect_date date,
+  created_at        timestamptz not null default now()
+);
+
+-- One row per user, puzzle day and mode. The unique key is what blocks replaying a day.
+create table if not exists public.game_results (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  puzzle_date date not null,
+  mode        text not null check (mode in ('character', 'map', 'rig', 'amp')),
+  guesses     integer not null check (guesses > 0),
+  solved      boolean not null default true,
+  created_at  timestamptz not null default now(),
+  unique (user_id, puzzle_date, mode)
+);
+
+
+-- =====================================================================
+-- Dataset
+-- Every id is a lowercase slug (e.g. 'stun-rig') that never changes,
+-- because the daily answer is picked from the pool sorted by id.
+-- =====================================================================
+
+create table if not exists public.characters (
+  id               text primary key check (id ~ '^[a-z0-9-]+$'),
+  name             text not null unique,
+  role             text not null,                 -- e.g. Reagent, Prime Asset, other
+  affiliation      text not null,
+  games            text[] not null default '{}',  -- every game the character appears in
+  first_appearance text not null                  -- the game they first appear in
+);
+
+create table if not exists public.maps (
+  id             text primary key check (id ~ '^[a-z0-9-]+$'),
+  name           text not null unique,
+  area           text not null,
+  prime_asset    text,
+  objectives     smallint not null check (objectives > 0),
+  release_season smallint not null check (release_season >= 0),
+  size           text not null check (size in ('small', 'medium', 'large'))
+);
+
+create table if not exists public.rigs (
+  id   text primary key check (id ~ '^[a-z0-9-]+$'),
+  name text not null unique
+);
+
+-- Each Rig has 8 upgrade tiers. Each (rig, tier) pair is one possible Rig answer.
+-- Values are cumulative: a tier includes every upgrade bought before it.
+-- cooldown_seconds and range_m are text: one number, or two as 'a, b'.
+--   cooldown_seconds  seconds before the Rig can be used again. X-Ray stores its
+--                     total charge here; Jammer stores its start cooldown.
+--                     Barricade: 'cooldown, install time', e.g. '90, 3.5'.
+--                     Blind from tier 5 and X-Ray carry a second value too,
+--                     e.g. '180, 30' and '10, 8'.
+--   uses              uses before the cooldown starts (Barricade: barricades carried)
+--   range_m           effect range in metres (Barricade: '0').
+--                     Blind: 'smoke range, trigger range', e.g. '2.25, 1.5'.
+create table if not exists public.rig_tiers (
+  rig_id           text not null references public.rigs (id) on delete cascade,
+  tier             smallint not null check (tier between 1 and 8),
+  upgrade_name     text not null,
+  cooldown_seconds text not null check (cooldown_seconds ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
+  uses             smallint not null check (uses > 0),
+  range_m          text not null check (range_m ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
+  primary key (rig_id, tier)
+);
+
+-- Brings a rig_tiers table made by an earlier run of this file up to date.
+-- range_m is not null with no default, so adding it only works while the table is empty.
+alter table public.rig_tiers
+  drop column if exists trigger_range_m,
+  drop column if exists install_time_s,
+  drop constraint if exists rig_tiers_cooldown_seconds_check,
+  drop constraint if exists rig_tiers_range_m_check;
+alter table public.rig_tiers add column if not exists range_m text not null;
+alter table public.rig_tiers
+  alter column cooldown_seconds type text,
+  alter column range_m type text,
+  add constraint rig_tiers_cooldown_seconds_check check (cooldown_seconds ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
+  add constraint rig_tiers_range_m_check check (range_m ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$');
+
+create table if not exists public.amps (
+  id           text primary key check (id ~ '^[a-z0-9-]+$'),
+  name         text not null unique,
+  category     text not null,
+  unlock_level smallint not null check (unlock_level >= 0),
+  cost         integer not null check (cost >= 0),
+  effect_type  text not null
+);
+
+
+-- =====================================================================
+-- New-user trigger
+-- When someone signs up, copy the username they chose (sent by the app as
+-- user metadata) into a new profiles row. security definer lets it insert
+-- past RLS; search_path = '' stops it from resolving names it shouldn't.
+-- =====================================================================
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, username)
+  values (new.id, new.raw_user_meta_data ->> 'username');
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+
+-- =====================================================================
+-- Row-level security
+-- With RLS on and no matching policy, a query returns nothing (select)
+-- or is refused (insert/update/delete).
+-- =====================================================================
+
+alter table public.profiles     enable row level security;
+alter table public.game_results enable row level security;
+alter table public.characters   enable row level security;
+alter table public.maps         enable row level security;
+alter table public.rigs         enable row level security;
+alter table public.rig_tiers    enable row level security;
+alter table public.amps         enable row level security;
+
+-- profiles: you can read only your own row. There is no insert/update policy,
+-- so nobody can change their own role or streaks from the browser.
+drop policy if exists "Users read own profile" on public.profiles;
+create policy "Users read own profile" on public.profiles
+  for select to authenticated
+  using ((select auth.uid()) = id);
+
+-- game_results: you can read and add only your own rows, and only for the
+-- current Skopje day (or yesterday, so a win right at midnight still saves).
+-- There is no update/delete policy, so a saved result can't be changed.
+drop policy if exists "Users read own results" on public.game_results;
+create policy "Users read own results" on public.game_results
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users add own results" on public.game_results;
+create policy "Users add own results" on public.game_results
+  for insert to authenticated
+  with check (
+    (select auth.uid()) = user_id
+    and puzzle_date between (now() at time zone 'Europe/Skopje')::date - 1
+                        and (now() at time zone 'Europe/Skopje')::date
+  );
+
+-- Dataset tables: anyone, logged in or not, can read. Only the SQL editor can write.
+drop policy if exists "Anyone reads characters" on public.characters;
+create policy "Anyone reads characters" on public.characters
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Anyone reads maps" on public.maps;
+create policy "Anyone reads maps" on public.maps
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Anyone reads rigs" on public.rigs;
+create policy "Anyone reads rigs" on public.rigs
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Anyone reads rig tiers" on public.rig_tiers;
+create policy "Anyone reads rig tiers" on public.rig_tiers
+  for select to anon, authenticated using (true);
+
+drop policy if exists "Anyone reads amps" on public.amps;
+create policy "Anyone reads amps" on public.amps
+  for select to anon, authenticated using (true);
