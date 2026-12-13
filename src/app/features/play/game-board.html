@@ -1,0 +1,73 @@
+<app-async-state
+  [loading]="saved.isLoading()"
+  [error]="saved.error() ? 'Could not check whether you already played today.' : null"
+  loadingText="Checking today's result…"
+  (retry)="saved.reload()"
+>
+  @if (solved()) {
+    <section class="result" aria-labelledby="result-heading">
+      <h2 id="result-heading" tabindex="-1" #resultHeading>
+        Solved in {{ guessIds().length }} {{ guessIds().length === 1 ? 'guess' : 'guesses' }}!
+      </h2>
+      <p>
+        The answer was <strong>{{ answer()?.name }}</strong>. A new puzzle comes at midnight, Skopje time.
+      </p>
+      @switch (saveState()) {
+        @case ('saving') {
+          <p role="status">Saving your result…</p>
+        }
+        @case ('saved') {
+          <p role="status">Result saved.</p>
+        }
+        @case ('error') {
+          <div role="alert">
+            <p>{{ saveError() }}</p>
+            <button type="button" (click)="retrySave()">Try again</button>
+          </div>
+        }
+        @default {
+          @if (!isLoggedIn()) {
+            <p>
+              <a routerLink="/login" [queryParams]="{ returnUrl: '/play/' + pool().key }">Log in</a>
+              to save this result and keep your streak.
+            </p>
+          }
+        }
+      }
+    </section>
+  } @else if (solvedElsewhere()) {
+    <section class="result">
+      <h2>Already solved today</h2>
+      <p>
+        You solved today's puzzle in {{ saved.value()?.guesses }} guesses. A new one comes at midnight, Skopje time.
+      </p>
+    </section>
+  } @else {
+    <app-guess-input [label]="inputLabel()" [options]="remaining()" (picked)="pick($event)" />
+  }
+</app-async-state>
+
+<p class="sr-only" role="status">{{ lastGuessSummary() }}</p>
+
+@if (rows().length) {
+  <div class="table-scroll" role="region" aria-label="Your guesses" tabindex="0">
+    <table class="guesses">
+      <caption class="sr-only">
+        Your guesses, newest first
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ pool().nameLabel }}</th>
+          @for (label of pool().labels; track label) {
+            <th scope="col">{{ label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr app-guess-row [name]="row.name" [tiles]="row.tiles" [correct]="row.correct"></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
