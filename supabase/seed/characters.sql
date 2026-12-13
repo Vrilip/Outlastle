@@ -1,0 +1,14 @@
+-- Characters. Run after schema.sql.
+-- Re-runnable: existing rows are updated in place, so ids never change.
+-- games and first_appearance must use the game names listed in
+-- src/app/game/modes/character.ts (GAME_ORDER).
+-- Rows still to be added.
+
+-- insert into public.characters (id, name, role, affiliation, games, first_appearance) values
+--   ('example-character', 'Example Character', 'Reagent', 'Murkoff', '{"The Outlast Trials"}', 'The Outlast Trials')
+-- on conflict (id) do update set
+--   name             = excluded.name,
+--   role             = excluded.role,
+--   affiliation      = excluded.affiliation,
+--   games            = excluded.games,
+--   first_appearance = excluded.first_appearance;
