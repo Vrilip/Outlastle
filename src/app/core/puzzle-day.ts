@@ -26,6 +26,11 @@ export function dayToDate(day: number): string {
   return new Date(day * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
+/** "YYYY-MM-DD" → "DD.MM.YYYY", for showing to the player. Never store or compare this form. */
+export function displayDate(isoDate: string): string {
+  return isoDate.split('-').reverse().join('.');
+}
+
 /** Day number that every device agrees on, whatever its own time zone. */
 export function puzzleDay(now: Date): number {
   return dateToDay(skopjeDate(now));

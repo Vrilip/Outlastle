@@ -293,3 +293,36 @@
 
 **AI use**
 - Claude Code read the wiki pages, worked out the season labels, and wrote the rows, the schema change and this entry.
+
+## 2026-12-16: Dates shown as day.month.year
+
+**What changed**
+- The home page and the play page show the puzzle date as `16.12.2026` instead of `2026-12-16`, using a new `displayDate` helper in `core/puzzle-day.ts`.
+
+**Why**
+- Only the displayed text changes. The database, the saved guesses in localStorage and the daily pick keep `YYYY-MM-DD`, because they compare and store dates in that form.
+
+**Checked**
+- Unit test for `displayDate`; `ng test` and `ng build` pass.
+
+**AI use**
+- Claude Code made the change, the test and this entry.
+
+## 2026-12-16: Map and Amp modes are playable
+
+**What changed**
+- New mode configs `game/modes/map.ts` and `game/modes/amp.ts`, loaders for both tables in `data/dataset.service.ts`, and both modes switched on in `game/modes/mode.ts`. All four daily puzzles can now be played.
+- Map columns: Environment, Prime Asset, Objectives (Higher/Lower), Release season (Higher/Lower), Type.
+- Amp columns: Category, Unlock level (Higher/Lower), Invasion effect (Yes/No), Effect type.
+
+**Why**
+- Release season is text in the database, so `seasonRank` turns it into a position in time: Season 0, Full Release, Season 1, Season 1.1, and so on. Higher means the answer came out later. This settles the open decision in the "Trials map data" entry.
+- With all four modes on, a perfect day (and so the perfect streak) is possible for the first time.
+
+**Checked**
+- `ng test`: 86 tests pass. `ng build` passes, with the same bundle budget warning as before.
+- The live Supabase tables return 66 maps and 33 Amps with the columns the app asks for.
+- Not checked yet: playing both modes in the browser.
+
+**AI use**
+- Claude Code wrote the configs, the loaders, the tests and this entry.

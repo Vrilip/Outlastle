@@ -1,7 +1,7 @@
 import { Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { todaysPuzzle } from '../../core/puzzle-day';
+import { displayDate, todaysPuzzle } from '../../core/puzzle-day';
 import { GuessStorageService } from '../../data/guess-storage.service';
 import { ResultsService } from '../../data/results.service';
 import { MODE_KEYS, ModeKey, MODES } from '../../game/modes/mode';
@@ -24,7 +24,7 @@ const DESCRIPTIONS: Record<ModeKey, string> = {
     <h1>Outlastle</h1>
     <p class="lede">
       A daily guessing game for The Outlast Trials. Four new puzzles every day at midnight, Skopje time. Today's
-      puzzles are for {{ today.date }}.
+      puzzles are for {{ shownDate }}.
     </p>
 
     @if (auth.isLoggedIn()) {
@@ -71,6 +71,7 @@ export class Home {
   private readonly storage = inject(GuessStorageService);
 
   protected readonly today = todaysPuzzle();
+  protected readonly shownDate = displayDate(this.today.date);
 
   /** Today's saved results, for a logged-in player. Idle for guests. */
   private readonly savedToday = resource({

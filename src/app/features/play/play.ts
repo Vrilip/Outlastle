@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { todaysPuzzle } from '../../core/puzzle-day';
+import { displayDate, todaysPuzzle } from '../../core/puzzle-day';
 import { DatasetService } from '../../data/dataset.service';
 import { isModeKey, MODES } from '../../game/modes/mode';
 import { AsyncState } from '../../shared/async-state/async-state';
@@ -12,7 +12,7 @@ import { GameBoard } from './game-board';
   template: `
     @if (info(); as info) {
       <h1>{{ info.title }}</h1>
-      <p class="lede">Puzzle for {{ today.date }}. Each guess shows how close it is to the answer.</p>
+      <p class="lede">Puzzle for {{ shownDate }}. Each guess shows how close it is to the answer.</p>
 
       @if (info.ready) {
         <app-async-state
@@ -47,6 +47,7 @@ export class Play {
 
   /** Fixed when the page opens; a puzzle doesn't change under a player mid-game. */
   protected readonly today = todaysPuzzle();
+  protected readonly shownDate = displayDate(this.today.date);
 
   protected readonly info = computed(() => {
     const mode = this.mode();

@@ -1,4 +1,4 @@
-import { dateToDay, dayToDate, LAUNCH_DAY, pickDaily, puzzleDay, seededShuffle, skopjeDate } from './puzzle-day';
+import { dateToDay, dayToDate, displayDate, LAUNCH_DAY, pickDaily, puzzleDay, seededShuffle, skopjeDate } from './puzzle-day';
 
 describe('puzzleDay', () => {
   // In December Skopje is UTC+1, so local midnight is 23:00 UTC the day before.
@@ -27,6 +27,10 @@ describe('puzzleDay', () => {
   it('converts between day numbers and dates', () => {
     expect(dateToDay('1970-01-02')).toBe(1);
     expect(dayToDate(dateToDay('2026-12-14'))).toBe('2026-12-14');
+  });
+
+  it('shows dates as day, month, year', () => {
+    expect(displayDate('2026-12-09')).toBe('09.12.2026');
   });
 });
 

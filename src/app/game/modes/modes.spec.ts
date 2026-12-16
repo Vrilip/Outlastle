@@ -1,4 +1,6 @@
+import { Amp, ampMode } from './amp';
 import { Character, characterMode } from './character';
+import { compareSeasons, mapMode, TrialMap } from './map';
 import { buildPool } from './mode';
 import { RigOption, rigMode, rigOptionId } from './rig';
 
@@ -93,5 +95,65 @@ describe('Character mode', () => {
 
   it('lists every career in the tile', () => {
     expect(pool.evaluate('a', 'b')[3].text).toBe('Reagent, Doctor');
+  });
+});
+
+describe('Map mode', () => {
+  const trial = (id: string, environment: string, primeAsset: string | null, objectives: number, releaseSeason: string, type: string): TrialMap => ({
+    id,
+    name: id,
+    environment,
+    primeAsset,
+    objectives,
+    releaseSeason,
+    type,
+  });
+  const pool = buildPool(mapMode, [
+    trial('a', 'Police Station', 'Leland Coyle', 13, 'Season 0', 'TRIAL'),
+    trial('b', 'Courthouse', 'Leland Coyle', 5, 'Season 4', 'MK-CHALLENGE'),
+  ]);
+
+  it('compares environment, Prime Asset, objectives, season and type', () => {
+    expect(pool.evaluate('a', 'b').map((t) => [t.label, t.verdict.state, t.verdict.arrow])).toEqual([
+      ['Environment', 'wrong', undefined],
+      ['Prime Asset', 'correct', undefined],
+      ['Objectives', 'wrong', 'down'],
+      ['Release season', 'wrong', 'up'],
+      ['Type', 'wrong', undefined],
+    ]);
+  });
+
+  it('orders the seasons by release', () => {
+    const order = ['Season 0', 'Full Release', 'Season 1', 'Season 1.1', 'Season 1.2', 'Season 2', 'Season 10'];
+    for (let i = 1; i < order.length; i++) {
+      expect(compareSeasons(order[i - 1], order[i])).toEqual({ state: 'wrong', arrow: 'up' });
+      expect(compareSeasons(order[i], order[i - 1])).toEqual({ state: 'wrong', arrow: 'down' });
+    }
+    expect(compareSeasons('Season 1.1', 'Season 1.1')).toEqual({ state: 'correct' });
+  });
+
+  it('gives no arrow for a season it does not know', () => {
+    expect(compareSeasons('Someday', 'Season 1')).toEqual({ state: 'wrong' });
+  });
+});
+
+describe('Amp mode', () => {
+  const amp = (id: string, category: string, unlockLevel: number, invasionEffect: 'Yes' | 'No', effectType: string): Amp => ({
+    id,
+    name: id,
+    category,
+    unlockLevel,
+    invasionEffect,
+    effectType,
+  });
+  const pool = buildPool(ampMode, [amp('a', 'Tool', 10, 'Yes', 'Stealth'), amp('b', 'Skill', 30, 'Yes', 'Speed')]);
+
+  it('compares category, unlock level, Invasion effect and effect type', () => {
+    expect(pool.evaluate('a', 'b').map((t) => [t.label, t.text, t.verdict.state, t.verdict.arrow])).toEqual([
+      ['Category', 'Tool', 'wrong', undefined],
+      ['Unlock level', '10', 'wrong', 'up'],
+      ['Invasion effect', 'Yes', 'correct', undefined],
+      ['Effect type', 'Stealth', 'wrong', undefined],
+    ]);
   });
 });

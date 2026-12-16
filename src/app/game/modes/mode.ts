@@ -51,7 +51,7 @@ export function buildPool<T extends GameItem>(config: ModeConfig<T>, items: read
 /** What the play page and nav need to know about each mode before any data loads. */
 export const MODES: Record<ModeKey, { title: string; noun: string; ready: boolean }> = {
   character: { title: 'Character', noun: 'character', ready: true },
-  map: { title: 'Trials map', noun: 'map', ready: false },
+  map: { title: 'Trials map', noun: 'map', ready: true },
   rig: { title: 'Rig', noun: 'Rig upgrade', ready: true },
-  amp: { title: 'Amp', noun: 'Amp', ready: false },
+  amp: { title: 'Amp', noun: 'Amp', ready: true },
 };

@@ -1,7 +1,9 @@
 import { inject, Service } from '@angular/core';
 import { SUPABASE } from '../core/supabase.client';
-import { Character, characterMode } from '../game/modes/character';
 import { parseNumberList } from '../game/compare';
+import { Amp, ampMode } from '../game/modes/amp';
+import { Character, characterMode } from '../game/modes/character';
+import { mapMode, TrialMap } from '../game/modes/map';
 import { buildPool, LoadedPool, ModeKey } from '../game/modes/mode';
 import { RigOption, rigMode, rigOptionId, rigOptionName } from '../game/modes/rig';
 
@@ -12,6 +14,25 @@ interface CharacterRow {
   game_origin: string;
   gender: string;
   career: string[];
+}
+
+interface MapRow {
+  id: string;
+  name: string;
+  environment: string;
+  prime_asset: string | null;
+  objectives: number;
+  release_season: string;
+  type: string;
+}
+
+interface AmpRow {
+  id: string;
+  name: string;
+  category: string;
+  unlock_level: number;
+  has_invasion_effect: boolean;
+  effect_type: string;
 }
 
 interface RigTierRow {
@@ -38,8 +59,9 @@ export class DatasetService {
       case 'rig':
         return buildPool(rigMode, await this.rigOptions());
       case 'map':
+        return buildPool(mapMode, await this.maps());
       case 'amp':
-        throw new Error(`The ${mode} mode isn't built yet.`);
+        return buildPool(ampMode, await this.amps());
     }
   }
 
@@ -56,6 +78,39 @@ export class DatasetService {
       gameOrigin: row.game_origin,
       gender: row.gender,
       career: row.career,
+    }));
+  }
+
+  private async maps(): Promise<TrialMap[]> {
+    const { data, error } = await this.db
+      .from('maps')
+      .select('id, name, environment, prime_asset, objectives, release_season, type')
+      .overrideTypes<MapRow[], { merge: false }>();
+    if (error) throw new Error(`Could not load maps: ${error.message}`);
+    return data.map((row) => ({
+      id: row.id,
+      name: row.name,
+      environment: row.environment,
+      primeAsset: row.prime_asset,
+      objectives: row.objectives,
+      releaseSeason: row.release_season,
+      type: row.type,
+    }));
+  }
+
+  private async amps(): Promise<Amp[]> {
+    const { data, error } = await this.db
+      .from('amps')
+      .select('id, name, category, unlock_level, has_invasion_effect, effect_type')
+      .overrideTypes<AmpRow[], { merge: false }>();
+    if (error) throw new Error(`Could not load Amps: ${error.message}`);
+    return data.map((row) => ({
+      id: row.id,
+      name: row.name,
+      category: row.category,
+      unlockLevel: row.unlock_level,
+      invasionEffect: row.has_invasion_effect ? 'Yes' : 'No',
+      effectType: row.effect_type,
     }));
   }
 
