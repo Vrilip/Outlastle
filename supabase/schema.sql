@@ -78,12 +78,38 @@ $$;
 create table if not exists public.maps (
   id             text primary key check (id ~ '^[a-z0-9-]+$'),
   name           text not null unique,
-  area           text not null,
+  environment    text not null,
   prime_asset    text,
   objectives     smallint not null check (objectives > 0),
-  release_season smallint not null check (release_season >= 0),
-  size           text not null check (size in ('small', 'medium', 'large'))
+  release_season text not null check (release_season ~ '^(Full Release|Season \d+(\.\d+)?)$'),
+  type           text not null check (type in ('TRIAL', 'MK-CHALLENGE'))
 );
+
+-- environment used to be called area, and type used to be called size:
+-- rename them in a maps table made by an earlier run of this file.
+do $$
+begin
+  if exists (select from information_schema.columns
+      where table_schema = 'public' and table_name = 'maps' and column_name = 'area') then
+    alter table public.maps rename column area to environment;
+  end if;
+  if exists (select from information_schema.columns
+      where table_schema = 'public' and table_name = 'maps' and column_name = 'size') then
+    alter table public.maps rename column size to type;
+  end if;
+end;
+$$;
+
+-- release_season used to be a number, and type used to be small, medium or large.
+-- The new checks reject old rows, so this only works if the table is empty or already up to date.
+alter table public.maps
+  drop constraint if exists maps_release_season_check,
+  drop constraint if exists maps_size_check,
+  drop constraint if exists maps_type_check;
+alter table public.maps
+  alter column release_season type text,
+  add constraint maps_release_season_check check (release_season ~ '^(Full Release|Season \d+(\.\d+)?)$'),
+  add constraint maps_type_check check (type in ('TRIAL', 'MK-CHALLENGE'));
 
 create table if not exists public.rigs (
   id   text primary key check (id ~ '^[a-z0-9-]+$'),
@@ -126,13 +152,18 @@ alter table public.rig_tiers
   add constraint rig_tiers_range_m_check check (range_m ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$');
 
 create table if not exists public.amps (
-  id           text primary key check (id ~ '^[a-z0-9-]+$'),
-  name         text not null unique,
-  category     text not null,
-  unlock_level smallint not null check (unlock_level >= 0),
-  cost         integer not null check (cost >= 0),
-  effect_type  text not null
+  id                  text primary key check (id ~ '^[a-z0-9-]+$'),
+  name                text not null unique,
+  category            text not null,
+  unlock_level        smallint not null check (unlock_level >= 0),
+  has_invasion_effect boolean not null,  -- does it have an effect in the Invasion game mode?
+  effect_type         text not null
 );
+
+-- Brings an amps table made by an earlier run of this file up to date.
+-- The new column is not null with no default, so adding it only works while the table is empty.
+alter table public.amps drop column if exists cost;
+alter table public.amps add column if not exists has_invasion_effect boolean not null;
 
 
 -- =====================================================================

@@ -230,3 +230,66 @@
 
 **AI use**
 - Claude Code made these edits.
+
+## 2026-12-16: Seed file templates for maps and Amps
+
+**What changed**
+- Added `supabase/seed/maps.sql` and `supabase/seed/amps.sql`, laid out like the characters and rigs seeds: column notes and a re-runnable insert. They hold no data yet, only a commented-out example row.
+
+**Why**
+- The Map and Amp modes need seed data. The templates are based only on the columns and checks in `schema.sql`, so the real rows still have to be filled in.
+
+**Amps: `cost` replaced by `has_invasion_effect`**
+- `schema.sql` and `seed/amps.sql`: the `cost` column is gone, and `has_invasion_effect` (true or false) takes its place. `schema.sql` also updates an existing `amps` table, as long as it is empty.
+
+**Maps: `area` renamed to `environment`**
+- `schema.sql` and `seed/maps.sql`: same column, new name. `schema.sql` also renames it in an existing `maps` table, keeping any rows.
+
+**Checked**
+- Not run against the database yet.
+
+**AI use**
+- Claude Code wrote both templates, made the column changes and wrote this entry.
+
+## 2026-12-16: Amp data
+
+**What changed**
+- `supabase/seed/amps.sql` now holds the 27 Reagent Amps and 6 Imposter Gadgets from the Outlast Wiki's Amps page: name, category (Tool, Skill, Medicine), unlock level, and whether the wiki lists an effect in Invasion.
+- `effect_type` is our own grouping, because the wiki has none: Stealth, Throwables, Access, Recharge, Items, Speed, Healing, Survival. Each one is explained at the top of the file.
+
+**Why**
+- The Amp mode needs seed data.
+- The 6 Imposter Gadgets on the same page are in the same table, because they are the Imposters' version of Amps. Their category is Gadget, and `has_invasion_effect` is true for all of them because they only exist in Invasion. Four effect types are used only by Gadgets: Disruption, Trap, Detection, Lure.
+
+**Open decisions**
+- Slippers and Noise Reduction have the same value in every column, so a guess can't tell them apart.
+
+**Checked**
+- A script compared category, unlock level and Invasion effect with the wiki page for the 27 Reagent Amps, and the Gadgets' names and number. The seed has not been run against the database yet.
+
+**AI use**
+- Claude Code read the wiki page, chose the effect types, and wrote the rows and this entry.
+
+## 2026-12-16: Trials map data
+
+**What changed**
+- `supabase/seed/maps.sql` now holds 66 trials from the Outlast Wiki's Trial Environments pages: name, environment, Prime Asset, number of objectives, release season, and type (TRIAL or MK-CHALLENGE).
+- `schema.sql`: `release_season` is now text (e.g. 'Season 0', 'Full Release', 'Season 7.2') and `size` is 'TRIAL' or 'MK-CHALLENGE' instead of small, medium or large. It also updates an existing `maps` table, as long as it is empty.
+- `schema.sql`: the `release_season` check no longer allows 'Closed Beta' and 'Early Access', because the seed calls both 'Season 0'.
+- `schema.sql` and `seed/maps.sql`: `size` is renamed to `type`, because it holds TRIAL or MK-CHALLENGE. `schema.sql` also renames it in an existing table.
+
+**Why**
+- The Map mode needs seed data, and the old columns couldn't hold these values.
+- Objectives: 'Introductory difficulty' objectives and sub-objectives aren't counted. Trials without an objective list use the number of rows in the Hints table.
+- 'Season N.1' means the first update after season N's launch that added trials, and 'Season N.2' the second. This matches Red Barrels' own numbering for Season 7 (7.1 in September 2026, 7.2 in October). The wiki only gives dates, so the labels come from those. Trials from the closed beta and early access are Season 0.
+
+**Open decisions**
+- `release_season` is text, so a Higher/Lower arrow in the Map mode needs an order defined in code.
+- Escape, 1960 is left out: it is no longer playable and the wiki lists no objectives for it.
+
+**Checked**
+- By script: ids and names are unique, and the example rows match, except for two season labels changed afterwards: Change the Program is Season 7.1 (official numbering) and Kill the Snitch is Season 0. The seed has not been run against the Supabase database yet.
+- By script: every row of all four seed files fits the columns and checks in `schema.sql`.
+
+**AI use**
+- Claude Code read the wiki pages, worked out the season labels, and wrote the rows, the schema change and this entry.
