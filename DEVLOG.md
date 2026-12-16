@@ -326,3 +326,42 @@
 
 **AI use**
 - Claude Code wrote the configs, the loaders, the tests and this entry.
+
+## 2026-12-17: Rig duration added
+
+**What changed**
+- `rig_tiers` in `supabase/schema.sql` has a new text column `duration_seconds`: how long the Rig's effect lasts. It holds one number or `Unlimited`.
+- `supabase/seed/rigs.sql` fills it for all 48 tiers. Tiers 1-3, then 4-8: Stun 5 and 8, Blind 15 and 20, Heal 2 and 4. Jammer 4 and 2.5 (its hack speed). X-Ray is 8 and Barricade `Unlimited` at every tier.
+
+**Why**
+- The column is on `rig_tiers` and not `rigs`, because the Extended Duration upgrade (tier 4) changes the value for Stun, Blind and Heal, and Improved Jammer (also tier 4) changes it for the Jammer.
+- The wiki's Rigs page lists no duration for the Jammer, so its hack speed is stored instead. That is the time for most targets; a Secret Room door takes 6 seconds, then 5. Stun uses the duration against normal enemies (the wiki gives 5.5 seconds against Reagent Imposters).
+- The column is nullable, so `schema.sql` can add it to a table that already has rows.
+
+**Still open**
+- X-Ray's 8 seconds is also the second number in its `cooldown_seconds`.
+
+**Checked**
+- By script: all 48 rows have 7 values and a duration the column's check accepts. The files have not been run against the Supabase database by Claude Code.
+
+**AI use**
+- Claude Code read the wiki page and wrote the rows, the schema change and this entry.
+
+## 2026-12-17: Rig mode shows Duration
+
+**What changed**
+- Rig guesses have a Duration column (from `rig_tiers.duration_seconds`), after Range, with Higher/Lower arrows. The home page's Rig text mentions it too.
+
+**Why**
+- `Unlimited` (Barricade) is read as infinity, so it counts as higher than every number and still gets an arrow.
+- For the Jammer, the column shows its hack speed, because it has no duration.
+
+**Before deploying**
+- The live `rig_tiers` table didn't have `duration_seconds` when this was written. Rig mode can't load until the column is added in Supabase.
+
+**Checked**
+- `ng test`: 88 tests pass. `ng build` passes, with the same bundle budget warning as before.
+- Three guesses in the browser, at desktop and phone width, with the durations simulated because the live column was missing.
+
+**AI use**
+- Claude Code wrote the column, the tests and this entry.

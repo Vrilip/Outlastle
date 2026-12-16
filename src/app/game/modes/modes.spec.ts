@@ -2,19 +2,26 @@ import { Amp, ampMode } from './amp';
 import { Character, characterMode } from './character';
 import { compareSeasons, mapMode, TrialMap } from './map';
 import { buildPool } from './mode';
-import { RigOption, rigMode, rigOptionId } from './rig';
+import { parseDuration, RigOption, rigMode, rigOptionId } from './rig';
 
-function rig(rigId: string, tier: number, cooldownSeconds: number[], uses: number, rangeM: number[] = [5]): RigOption {
-  return { id: rigOptionId(rigId, tier), name: `${rigId} ${tier}`, rigId, rigName: rigId, tier, upgradeName: '', cooldownSeconds, uses, rangeM };
+function rig(
+  rigId: string,
+  tier: number,
+  cooldownSeconds: number[],
+  uses: number,
+  rangeM: number[] = [5],
+  durationSeconds: number | null = 5,
+): RigOption {
+  return { id: rigOptionId(rigId, tier), name: `${rigId} ${tier}`, rigId, rigName: rigId, tier, upgradeName: '', cooldownSeconds, uses, rangeM, durationSeconds };
 }
 
 describe('Rig mode', () => {
   const pool = buildPool(rigMode, [
     rig('stun', 1, [60], 1),
-    rig('stun', 4, [45], 2),
+    rig('stun', 4, [45], 2, [5], 8),
     rig('blind', 4, [50], 1, [4.25, 1.5]),
-    rig('barricade', 3, [72, 3.5], 2, [0]),
-    rig('barricade', 4, [72, 2.5], 2, [0]),
+    rig('barricade', 3, [72, 3.5], 2, [0], Infinity),
+    rig('barricade', 4, [72, 2.5], 2, [0], Infinity),
   ]);
   const states = (guessId: string, answerId: string) =>
     pool.evaluate(guessId, answerId).map((t) => [t.label, t.verdict.state, t.verdict.arrow]);
@@ -26,6 +33,7 @@ describe('Rig mode', () => {
       ['Cooldown', 'wrong', 'down'],
       ['Uses', 'wrong', 'up'],
       ['Range', 'correct', undefined],
+      ['Duration', 'wrong', 'up'],
     ]);
   });
 
@@ -48,6 +56,20 @@ describe('Rig mode', () => {
 
   it('same cooldown but different install time is partial', () => {
     expect(states('barricade-t3', 'barricade-t4')[2]).toEqual(['Cooldown', 'partial', undefined]);
+  });
+
+  it('shows the duration, with Unlimited above every number', () => {
+    expect(pool.evaluate('stun-t4', 'stun-t1')[5].text).toBe('8 s');
+    expect(pool.evaluate('barricade-t3', 'stun-t4')[5].text).toBe('Unlimited');
+    expect(states('barricade-t3', 'stun-t4')[5]).toEqual(['Duration', 'wrong', 'down']);
+    expect(states('stun-t4', 'barricade-t3')[5]).toEqual(['Duration', 'wrong', 'up']);
+    expect(states('barricade-t3', 'barricade-t4')[5]).toEqual(['Duration', 'correct', undefined]);
+  });
+
+  it('reads the duration text from the database', () => {
+    expect(parseDuration('2.5')).toBe(2.5);
+    expect(parseDuration('Unlimited')).toBe(Infinity);
+    expect(parseDuration(null)).toBeNull();
   });
 });
 

@@ -12,7 +12,7 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 const DESCRIPTIONS: Record<ModeKey, string> = {
   character: 'Guess the character from their affiliation, game, gender and career.',
   map: 'Guess the Trials map.',
-  rig: 'Guess the Rig and its upgrade tier from cooldown, uses and range.',
+  rig: 'Guess the Rig and its upgrade tier from cooldown, uses, range and duration.',
   amp: 'Guess the Amp.',
 };
 

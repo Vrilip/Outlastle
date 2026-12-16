@@ -5,7 +5,7 @@ import { Amp, ampMode } from '../game/modes/amp';
 import { Character, characterMode } from '../game/modes/character';
 import { mapMode, TrialMap } from '../game/modes/map';
 import { buildPool, LoadedPool, ModeKey } from '../game/modes/mode';
-import { RigOption, rigMode, rigOptionId, rigOptionName } from '../game/modes/rig';
+import { parseDuration, RigOption, rigMode, rigOptionId, rigOptionName } from '../game/modes/rig';
 
 interface CharacterRow {
   id: string;
@@ -44,6 +44,8 @@ interface RigTierRow {
   uses: number;
   /** One number, or two as 'a, b' (Blind: 'smoke range, trigger range'). */
   range_m: string;
+  /** One number or 'Unlimited' (Jammer: its hack speed). */
+  duration_seconds: string | null;
   rigs: { name: string } | null;
 }
 
@@ -118,7 +120,7 @@ export class DatasetService {
   private async rigOptions(): Promise<RigOption[]> {
     const { data, error } = await this.db
       .from('rig_tiers')
-      .select('rig_id, tier, upgrade_name, cooldown_seconds, uses, range_m, rigs ( name )')
+      .select('rig_id, tier, upgrade_name, cooldown_seconds, uses, range_m, duration_seconds, rigs ( name )')
       .overrideTypes<RigTierRow[], { merge: false }>();
     if (error) throw new Error(`Could not load Rigs: ${error.message}`);
     return data.map((row) => {
@@ -133,6 +135,7 @@ export class DatasetService {
         cooldownSeconds: parseNumberList(row.cooldown_seconds),
         uses: row.uses,
         rangeM: parseNumberList(row.range_m),
+        durationSeconds: parseDuration(row.duration_seconds),
       };
     });
   }

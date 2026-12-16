@@ -127,6 +127,10 @@ create table if not exists public.rigs (
 --   uses              uses before the cooldown starts (Barricade: barricades carried)
 --   range_m           effect range in metres (Barricade: '0').
 --                     Blind: 'smoke range, trigger range', e.g. '2.25, 1.5'.
+--   duration_seconds  how long the effect lasts: one number, or 'Unlimited'
+--                     (Barricade). Jammer stores its hack speed here. Nullable, so it
+--                     can be added to a table that already has rows; seed/rigs.sql
+--                     fills every row.
 create table if not exists public.rig_tiers (
   rig_id           text not null references public.rigs (id) on delete cascade,
   tier             smallint not null check (tier between 1 and 8),
@@ -134,6 +138,7 @@ create table if not exists public.rig_tiers (
   cooldown_seconds text not null check (cooldown_seconds ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
   uses             smallint not null check (uses > 0),
   range_m          text not null check (range_m ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
+  duration_seconds text check (duration_seconds ~ '^(\d+(\.\d+)?|Unlimited)$'),
   primary key (rig_id, tier)
 );
 
@@ -143,13 +148,16 @@ alter table public.rig_tiers
   drop column if exists trigger_range_m,
   drop column if exists install_time_s,
   drop constraint if exists rig_tiers_cooldown_seconds_check,
-  drop constraint if exists rig_tiers_range_m_check;
+  drop constraint if exists rig_tiers_range_m_check,
+  drop constraint if exists rig_tiers_duration_seconds_check;
 alter table public.rig_tiers add column if not exists range_m text not null;
+alter table public.rig_tiers add column if not exists duration_seconds text;
 alter table public.rig_tiers
   alter column cooldown_seconds type text,
   alter column range_m type text,
   add constraint rig_tiers_cooldown_seconds_check check (cooldown_seconds ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
-  add constraint rig_tiers_range_m_check check (range_m ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$');
+  add constraint rig_tiers_range_m_check check (range_m ~ '^\d+(\.\d+)?(, \d+(\.\d+)?)?$'),
+  add constraint rig_tiers_duration_seconds_check check (duration_seconds ~ '^(\d+(\.\d+)?|Unlimited)$');
 
 create table if not exists public.amps (
   id                  text primary key check (id ~ '^[a-z0-9-]+$'),
