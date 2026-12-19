@@ -2,7 +2,8 @@
 -- Run the whole file in the Supabase SQL editor. It is safe to run again:
 -- tables are only created if missing, and functions, triggers and policies are replaced.
 --
--- Still to come (see PLAN.md): is_admin() and the admin policies (Dec 17-19).
+-- To make someone an admin, set their role in the SQL editor (the app can't):
+--   update public.profiles set role = 'admin' where username = 'their_name';
 
 
 -- =====================================================================
@@ -267,6 +268,27 @@ create trigger on_game_result_saved
 
 
 -- =====================================================================
+-- Admin check
+-- =====================================================================
+
+-- Whether the logged-in user is an admin. The admin policies below call it.
+-- security definer lets it read profiles past RLS: a policy on profiles that
+-- read profiles itself would loop forever.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role = 'admin'
+  );
+$$;
+
+
+-- =====================================================================
 -- Row-level security
 -- With RLS on and no matching policy, a query returns nothing (select)
 -- or is refused (insert/update/delete).
@@ -287,6 +309,13 @@ create policy "Users read own profile" on public.profiles
   for select to authenticated
   using ((select auth.uid()) = id);
 
+-- Admins can read every profile (for /admin), but still can't change any:
+-- there is no update policy for admins either.
+drop policy if exists "Admins read all profiles" on public.profiles;
+create policy "Admins read all profiles" on public.profiles
+  for select to authenticated
+  using ((select public.is_admin()));
+
 -- game_results: you can read and add only your own rows, and only for the
 -- current Skopje day (or yesterday, so a win right at midnight still saves).
 -- There is no update/delete policy, so a saved result can't be changed.
@@ -294,6 +323,12 @@ drop policy if exists "Users read own results" on public.game_results;
 create policy "Users read own results" on public.game_results
   for select to authenticated
   using ((select auth.uid()) = user_id);
+
+-- Admins can read every result (for /admin/users/:id), but not add or change any.
+drop policy if exists "Admins read all results" on public.game_results;
+create policy "Admins read all results" on public.game_results
+  for select to authenticated
+  using ((select public.is_admin()));
 
 drop policy if exists "Users add own results" on public.game_results;
 create policy "Users add own results" on public.game_results

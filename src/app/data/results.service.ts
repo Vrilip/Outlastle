@@ -11,7 +11,10 @@ export interface SavedResult {
 /** Postgres error code for a unique-key clash: this day and mode is already saved. */
 const UNIQUE_VIOLATION = '23505';
 
-/** Reads and saves rows of `game_results` for the logged-in user. */
+/**
+ * Reads and saves rows of `game_results`. RLS limits players to their own rows;
+ * admins can also read anyone's (for /admin/users/:id).
+ */
 @Service()
 export class ResultsService {
   private readonly db = inject(SUPABASE);
@@ -29,14 +32,14 @@ export class ResultsService {
     return data;
   }
 
-  /** The user's saved results, oldest first. Pass `puzzleDate` for one day only. */
+  /** A user's saved results, oldest first. Pass `puzzleDate` for one day only. */
   async list(userId: string, puzzleDate?: string): Promise<ResultRow[]> {
     let query = this.db.from('game_results').select('mode, puzzle_date, guesses, solved').eq('user_id', userId);
     if (puzzleDate) query = query.eq('puzzle_date', puzzleDate);
     const { data, error } = await query
       .order('puzzle_date', { ascending: true })
       .overrideTypes<{ mode: string; puzzle_date: string; guesses: number; solved: boolean }[], { merge: false }>();
-    if (error) throw new Error(`Could not load your results: ${error.message}`);
+    if (error) throw new Error(`Could not load the results: ${error.message}`);
     return data.filter((row): row is ResultRow => isModeKey(row.mode));
   }
 

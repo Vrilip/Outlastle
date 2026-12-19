@@ -10,6 +10,9 @@
       @if (auth.isLoggedIn()) {
         <li><a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">Stats</a></li>
       }
+      @if (auth.profile()?.role === 'admin') {
+        <li><a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">Admin</a></li>
+      }
     </ul>
     <div class="nav-account">
       @if (auth.isLoggedIn()) {

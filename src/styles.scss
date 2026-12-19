@@ -77,7 +77,8 @@ button {
 
 input[type='text'],
 input[type='email'],
-input[type='password'] {
+input[type='password'],
+input[type='search'] {
   font: inherit;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
@@ -117,6 +118,28 @@ input[type='password'] {
 .form-error {
   margin: 0.35rem 0 0;
   color: var(--error-text);
+}
+
+// Tables of data (stats, admin). Wrap them in .table-scroll so they scroll sideways on a phone.
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  border-collapse: collapse;
+  min-width: 24rem;
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
 }
 
 .sr-only {

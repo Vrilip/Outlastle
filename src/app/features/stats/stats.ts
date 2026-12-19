@@ -2,15 +2,15 @@ import { Component, computed, inject, resource } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 import { todaysPuzzle } from '../../core/puzzle-day';
 import { ResultsService } from '../../data/results.service';
-import { MODES } from '../../game/modes/mode';
-import { shownStreak, summarizeByMode } from '../../game/stats';
+import { shownStreak } from '../../game/stats';
 import { AsyncState } from '../../shared/async-state/async-state';
+import { ModeSummary } from '../../shared/mode-summary/mode-summary';
 import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 
 /** The logged-in player's streaks and a summary of their results per mode. */
 @Component({
   selector: 'app-stats',
-  imports: [AsyncState, StreakBadge],
+  imports: [AsyncState, ModeSummary, StreakBadge],
   template: `
     <h1>My stats</h1>
     <app-async-state
@@ -38,28 +38,7 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 
       <section aria-labelledby="modes-heading">
         <h2 id="modes-heading">By mode</h2>
-        <div class="table-scroll" role="region" aria-labelledby="modes-heading" tabindex="0">
-          <table class="mode-table">
-            <thead>
-              <tr>
-                <th scope="col">Mode</th>
-                <th scope="col">Solved</th>
-                <th scope="col">Average guesses</th>
-                <th scope="col">Best</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of summary(); track row.mode) {
-                <tr>
-                  <th scope="row">{{ row.title }}</th>
-                  <td>{{ row.solved }}</td>
-                  <td>{{ row.averageGuesses ?? '—' }}</td>
-                  <td>{{ row.bestGuesses ?? '—' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-mode-summary [results]="rows()" caption="Your results by mode" />
       </section>
     </app-async-state>
   `,
@@ -69,23 +48,6 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
       flex-wrap: wrap;
       gap: 1rem;
       margin: 0 0 0.5rem;
-    }
-    .table-scroll {
-      overflow-x: auto;
-    }
-    .mode-table {
-      border-collapse: collapse;
-      min-width: 24rem;
-    }
-    .mode-table th,
-    .mode-table td {
-      padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    .mode-table thead th {
-      color: var(--text-muted);
-      font-size: 0.9rem;
     }
   `,
 })
@@ -113,7 +75,5 @@ export class Stats {
     return p ? shownStreak(p.perfect_streak, p.last_perfect_date, this.today) : 0;
   });
 
-  protected readonly summary = computed(() =>
-    summarizeByMode(this.results.hasValue() ? this.results.value() : []).map((s) => ({ ...s, title: MODES[s.mode].title })),
-  );
+  protected readonly rows = computed(() => (this.results.hasValue() ? this.results.value() : []));
 }

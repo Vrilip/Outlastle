@@ -12,6 +12,8 @@ export interface Profile {
   perfect_streak: number;
   last_solved_date: string | null;
   last_perfect_date: string | null;
+  /** When the account was made (ISO timestamp). */
+  created_at?: string;
 }
 
 /** Sign-up, log-in and log-out, with the current user and profile as signals. */

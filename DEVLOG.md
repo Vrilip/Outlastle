@@ -365,3 +365,39 @@
 
 **AI use**
 - Claude Code wrote the column, the tests and this entry.
+
+## 2026-12-19: Admin pages (PLAN tasks for Dec 17–19)
+
+**What changed**
+- `supabase/schema.sql`: a function `is_admin()` and two policies, "Admins read all profiles" and "Admins read all results". Admins can read every profile and result, but can't add or change any.
+- `adminGuard` is real now: guests go to `/login` (and come back afterwards), players go home, admins get through. An Admin link shows in the nav for admins only.
+- `/admin`: every user in a table (new shared `user-table` component), with a search box that filters by username as you type. A line under the box says how many users are shown, and screen readers announce it.
+- `/admin/users/:id`: the user's streaks, results per mode and full history, newest first.
+- New `UsersService` (`data/users.service.ts`) reads the profiles. The per-mode table from `/stats` moved into a shared `mode-summary` component, so `/stats` and the user page both use it.
+
+**Why**
+- `is_admin()` is `security definer`: a policy on `profiles` that read `profiles` directly would call itself forever. Inside the function the read skips RLS, so it can check the caller's role.
+- The guard only hides the pages. A player who calls the API from the console still gets only their own rows, because the database checks `is_admin()` itself.
+- The search filters the list already loaded in the browser, with no new request per keystroke. That's fine for a class-sized user list; with thousands of users it should search in the database instead.
+- The Admin role is set by hand in the SQL editor (the command is at the top of `schema.sql`). There is still no update policy on `profiles`, so nobody can make themselves an admin from the browser.
+
+**RLS test (PLAN section 3), on the live site, 2026-12-19**
+- Ran `schema.sql`'s new function and policies in the Supabase SQL editor, and made `FilipTest2` an admin there.
+- Then, in the browser console, logged in, a script read `profiles` and `game_results` straight from the Supabase API with the login token (`select=*`, no filters):
+  ```js
+  const url = 'SUPABASE_URL', key = 'PUBLISHABLE_KEY'; // from src/environments/environment.ts
+  const tokenKey = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.includes('auth-token'));
+  const token = JSON.parse(localStorage[tokenKey]).access_token;
+  const read = async (table) => (await fetch(`${url}/rest/v1/${table}?select=*`, { headers: { apikey: key, Authorization: `Bearer ${token}` } })).json();
+  console.log(await read('profiles'), await read('game_results'));
+  ```
+- As player `FilipTest1`: 1 profile (its own) and 9 results, all its own. Results 4 and 5 were missing.
+- As admin `FilipTest2`: all 4 profiles and all 11 results. Results 4 and 5 belong to `BathroomToaster`, so the player really was blocked from another user's rows.
+- Pasting into Chrome's console first needs `allow pasting` typed in. The first try also failed because the Markdown fence lines got pasted along with the code.
+
+**Checked**
+- `ng test`: 99 tests pass, with new ones for the guard, the search filter and both admin pages. `ng build` passes; the bundle budget warning is now 1.24 kB over (was 470 bytes).
+- In the browser as a guest: `/admin/users/abc` goes to `/login?returnUrl=%2Fadmin%2Fusers%2Fabc`, and there's no Admin link. Not checked yet: the `/admin` pages themselves, logged in as an admin.
+
+**AI use**
+- Claude Code wrote the function, policies, guard, pages, tests and this entry.
