@@ -11,7 +11,11 @@ import { shownStreak } from '../../game/stats';
   template: `
     <div class="table-scroll" role="region" [attr.aria-label]="caption()" tabindex="0">
       <table class="data-table">
-        <caption class="sr-only">{{ caption() }}</caption>
+        <caption class="sr-only">
+          {{
+            caption()
+          }}
+        </caption>
         <thead>
           <tr>
             <th scope="col">Username</th>
@@ -25,7 +29,9 @@ import { shownStreak } from '../../game/stats';
         <tbody>
           @for (user of users(); track user.id) {
             <tr>
-              <th scope="row"><a [routerLink]="['/admin/users', user.id]">{{ user.username }}</a></th>
+              <th scope="row">
+                <a [routerLink]="['/admin/users', user.id]">{{ user.username }}</a>
+              </th>
               <td>{{ user.role === 'admin' ? 'Admin' : 'Player' }}</td>
               <td>{{ currentStreak(user) }}</td>
               <td>{{ user.longest_streak }}</td>

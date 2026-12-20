@@ -18,7 +18,9 @@ const ARROW_ICON = { up: '↑', down: '↓' } as const;
       <span aria-hidden="true">{{ icon() }}</span>
       {{ stateText() }}
       @if (tile().verdict.state === 'wrong' && tile().verdict.arrow; as arrow) {
-        <span class="tile-arrow"><span aria-hidden="true">{{ arrowIcon[arrow] }}</span> {{ arrowText[arrow] }}</span>
+        <span class="tile-arrow"
+          ><span aria-hidden="true">{{ arrowIcon[arrow] }}</span> {{ arrowText[arrow] }}</span
+        >
       }
     </span>
   `,

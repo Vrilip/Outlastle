@@ -29,7 +29,13 @@ let nextId = 0;
         (keydown)="onKeydown($event)"
         (blur)="dismissed.set(true)"
       />
-      <button type="button" [disabled]="disabled() || matches().length === 0" (click)="choose(active())">Guess</button>
+      <button
+        type="button"
+        [disabled]="disabled() || matches().length === 0"
+        (click)="choose(active())"
+      >
+        Guess
+      </button>
       <ul [id]="listId" role="listbox" [attr.aria-label]="label()" [hidden]="!open()">
         @for (option of matches(); track option.id; let i = $index) {
           <li
@@ -68,7 +74,10 @@ export class GuessInput {
     if (!q) return [];
     return this.options()
       .filter((o) => o.name.toLowerCase().includes(q))
-      .sort((a, b) => Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)))
+      .sort(
+        (a, b) =>
+          Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)),
+      )
       .slice(0, MAX_SUGGESTIONS);
   });
 
@@ -77,7 +86,9 @@ export class GuessInput {
   protected readonly statusText = computed(() => {
     if (!this.query().trim() || this.dismissed()) return '';
     const n = this.matches().length;
-    return n === 0 ? 'No matches' : `${n} suggestion${n === 1 ? '' : 's'}. Use the arrow keys to choose.`;
+    return n === 0
+      ? 'No matches'
+      : `${n} suggestion${n === 1 ? '' : 's'}. Use the arrow keys to choose.`;
   });
 
   protected optionId(index: number): string {

@@ -8,7 +8,11 @@ import { ResultRow, summarizeByMode } from '../../game/stats';
   template: `
     <div class="table-scroll" role="region" [attr.aria-label]="caption()" tabindex="0">
       <table class="data-table">
-        <caption class="sr-only">{{ caption() }}</caption>
+        <caption class="sr-only">
+          {{
+            caption()
+          }}
+        </caption>
         <thead>
           <tr>
             <th scope="col">Mode</th>

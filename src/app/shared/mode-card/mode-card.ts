@@ -66,5 +66,10 @@ export class ModeCard {
   /** e.g. "Solved in 4 guesses". */
   readonly statusText = input.required<string>();
 
-  protected readonly icon: Record<ModeStatus, string> = { solved: '✓', started: '…', new: '○', soon: '—' };
+  protected readonly icon: Record<ModeStatus, string> = {
+    solved: '✓',
+    started: '…',
+    new: '○',
+    soon: '—',
+  };
 }

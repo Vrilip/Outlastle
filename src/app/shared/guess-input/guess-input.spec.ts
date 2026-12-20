@@ -5,7 +5,11 @@ import { GuessInput } from './guess-input';
 
 @Component({
   imports: [GuessInput],
-  template: `<app-guess-input label="Guess" [options]="options()" (picked)="picked.push($event)" />`,
+  template: `<app-guess-input
+    label="Guess"
+    [options]="options()"
+    (picked)="picked.push($event)"
+  />`,
 })
 class Host {
   readonly options = signal<GameItem[]>([
@@ -37,7 +41,9 @@ describe('GuessInput', () => {
     const { fixture, input, type } = await setup();
     await type('coy');
     const options = fixture.nativeElement.querySelectorAll('[role="option"]');
-    expect([...options].map((o) => (o as HTMLElement).textContent?.trim())).toEqual(['Leland Coyle']);
+    expect([...options].map((o) => (o as HTMLElement).textContent?.trim())).toEqual([
+      'Leland Coyle',
+    ]);
     expect(input.getAttribute('aria-expanded')).toBe('true');
   });
 

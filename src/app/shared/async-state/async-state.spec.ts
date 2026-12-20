@@ -5,7 +5,13 @@ import { AsyncState } from './async-state';
 @Component({
   imports: [AsyncState],
   template: `
-    <app-async-state [loading]="loading()" [error]="error()" [empty]="empty()" emptyText="No items" (retry)="retries = retries + 1">
+    <app-async-state
+      [loading]="loading()"
+      [error]="error()"
+      [empty]="empty()"
+      emptyText="No items"
+      (retry)="retries = retries + 1"
+    >
       <p class="content">Loaded</p>
     </app-async-state>
   `,
