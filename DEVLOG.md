@@ -421,3 +421,20 @@
 
 **AI use**
 - Claude Code compared the two files and wrote the new plan section and this entry.
+
+## 2026-12-20: Share result button
+
+**What changed**
+- After a win, a "Copy result" button copies the result to the clipboard: the mode, the date, the guess count, and one row of squares per guess, oldest first (🟩 correct, 🟨 partial, 🟥 wrong), plus the site's link.
+- `game/share.ts` builds the text (`resultText`). The new shared component `shared/share-button` does the copying. The game board shows it in the result box.
+
+**Why**
+- The text never includes item names or tile values, so sharing can't spoil the answer for friends.
+- "Copied!" appears in a live region, so screen readers announce it. If the browser blocks the clipboard, the text is shown in a box to copy by hand.
+- There's no button on "Already solved today" (solved on another device), because there are no guesses on this device to build a grid from.
+
+**Checked**
+- New unit tests for the text and for the button (copied, and clipboard blocked). `ng test` and `ng build` pass.
+
+**AI use**
+- I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result.

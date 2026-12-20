@@ -10,8 +10,10 @@
         Solved in {{ guessIds().length }} {{ guessIds().length === 1 ? 'guess' : 'guesses' }}!
       </h2>
       <p>
-        The answer was <strong>{{ answer()?.name }}</strong>. A new puzzle comes at midnight, Skopje time.
+        The answer was <strong>{{ answer()?.name }}</strong>. A new puzzle comes at midnight, Skopje
+        time.
       </p>
+      <app-share-button [text]="shareText()" />
       @switch (saveState()) {
         @case ('saving') {
           <p role="status">Saving your result…</p>
@@ -39,7 +41,8 @@
     <section class="result">
       <h2>Already solved today</h2>
       <p>
-        You solved today's puzzle in {{ saved.value()?.guesses }} guesses. A new one comes at midnight, Skopje time.
+        You solved today's puzzle in {{ saved.value()?.guesses }} guesses. A new one comes at
+        midnight, Skopje time.
       </p>
     </section>
   } @else {

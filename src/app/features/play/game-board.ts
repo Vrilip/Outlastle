@@ -1,14 +1,28 @@
-import { Component, computed, effect, ElementRef, inject, input, linkedSignal, resource, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { pickDaily } from '../../core/puzzle-day';
 import { GuessStorageService } from '../../data/guess-storage.service';
 import { ResultsService } from '../../data/results.service';
 import { GameItem } from '../../game/attribute-types';
-import { LoadedPool } from '../../game/modes/mode';
+import { LoadedPool, MODES } from '../../game/modes/mode';
 import { AsyncState } from '../../shared/async-state/async-state';
 import { GuessInput } from '../../shared/guess-input/guess-input';
 import { GuessRow } from '../../shared/guess-row/guess-row';
+import { resultText } from '../../game/share';
+import { ShareButton } from '../../shared/share-button/share-button';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -18,7 +32,7 @@ type SaveState = 'idle' | 'saving' | 'saved' | 'error';
  */
 @Component({
   selector: 'app-game-board',
-  imports: [AsyncState, GuessInput, GuessRow, RouterLink],
+  imports: [AsyncState, GuessInput, GuessRow, RouterLink, ShareButton],
   templateUrl: './game-board.html',
   styleUrl: './game-board.scss',
 })
@@ -35,7 +49,9 @@ export class GameBoard {
   private readonly storage = inject(GuessStorageService);
   private readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
 
-  protected readonly answer = computed(() => pickDaily(this.pool().items, this.pool().seed, this.day()));
+  protected readonly answer = computed(() =>
+    pickDaily(this.pool().items, this.pool().seed, this.day()),
+  );
 
   /** Ids guessed so far, oldest first. Restored from localStorage, so a refresh keeps the board. */
   protected readonly guessIds = linkedSignal(() => this.storage.load(this.pool().key, this.date()));
@@ -96,6 +112,14 @@ export class GameBoard {
 
   /** Set when this visit's guess solves the puzzle, so focus can move to the result. */
   private readonly justSolved = signal(false);
+
+  protected readonly shareText = computed(() =>
+    resultText(
+      MODES[this.pool().key].title,
+      this.date(),
+      [...this.rows()].reverse().map((r) => r.tiles),
+    ),
+  );
 
   constructor() {
     // Save a win once we know it isn't saved yet. This also saves a puzzle
