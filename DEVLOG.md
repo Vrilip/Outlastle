@@ -401,3 +401,23 @@
 
 **AI use**
 - Claude Code wrote the function, policies, guard, pages, tests and this entry.
+
+## 2026-12-19: Plan for Dec 19–22 changed to friends, leaderboard and nice to haves
+
+**What changed (PLAN.md only, no code)**
+- Dec 19–22 is now friends (send, accept, decline and cancel requests, friends list, remove), a leaderboard for you and your friends, and the proposal's four nice to haves: share result, hint, archive, and the stable-answers fix the archive needs.
+- Section 2 has the new routes `/friends`, `/leaderboard`, `/archive` and `/archive/:date/:mode`.
+- Section 3 has a `friendships` table, its RLS rules, and two `security definer` functions, `find_player()` and `friends_leaderboard()`.
+
+**Why**
+- Friends get read access through functions instead of through `profiles` and `game_results` policies. A policy grants whole rows, so a friend would see every column; the functions return only the username, guesses and streaks. They also stand in for the "views for per-user stats" the proposal planned for MySQL.
+- `find_player()` only matches an exact username, so a player can't use it to list every account.
+
+**Gaps found by comparing PLAN.md with PROPOSAL.md**
+- Stats charts (a must have) were planned for Dec 15–17 and aren't built yet. They're carried over to the top of Dec 19–22.
+- The proposal's edge case "adding new items to the pool without changing past days' answers" was in section 4b but never scheduled. It's now its own task, before the archive, because an archive is useless if past answers change.
+- The proposal's known trade-off (answers can be worked out in the browser, so a player could cheat) wasn't written down anywhere. It's now on the Dec 25–26 list, along with a summary of what changed from the proposal.
+- Not carried over: asking both professors about sharing the database with the Databases course. That was about the MySQL plan, and Supabase replaced it (Dec 8 entry).
+
+**AI use**
+- Claude Code compared the two files and wrote the new plan section and this entry.
