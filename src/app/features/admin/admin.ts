@@ -22,7 +22,13 @@ import { UserTable } from '../../shared/user-table/user-table';
     >
       <div role="search" class="user-search">
         <label for="user-search">Search by username</label>
-        <input id="user-search" type="search" autocomplete="off" spellcheck="false" [formField]="searchForm.query" />
+        <input
+          id="user-search"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          [formField]="searchForm.query"
+        />
       </div>
       <p class="lede" role="status">{{ countText() }}</p>
       @if (shownUsers().length > 0) {
@@ -58,6 +64,8 @@ export class Admin {
     const shown = this.shownUsers().length;
     const total = this.allUsers().length;
     if (shown === 0) return 'No users match that search.';
-    return shown === total ? `${plural(total, 'user', 'users')}.` : `Showing ${shown} of ${plural(total, 'user', 'users')}.`;
+    return shown === total
+      ? `${plural(total, 'user', 'users')}.`
+      : `Showing ${shown} of ${plural(total, 'user', 'users')}.`;
   });
 }

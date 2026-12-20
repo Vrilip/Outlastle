@@ -28,8 +28,8 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
             <div app-streak-badge label="Perfect streak" [days]="perfectStreak()"></div>
           </dl>
           <p class="lede">
-            A day counts toward your streak when you solve at least one puzzle. A perfect day needs all four
-            modes solved.
+            A day counts toward your streak when you solve at least one puzzle. A perfect day needs
+            all four modes solved.
           </p>
         } @else {
           <p>Your streaks couldn't be loaded.</p>
@@ -60,7 +60,10 @@ export class Stats {
   protected readonly results = resource({
     params: () => this.auth.user()?.id,
     loader: async ({ params }) => {
-      const [rows] = await Promise.all([this.resultsService.list(params), this.auth.refreshProfile()]);
+      const [rows] = await Promise.all([
+        this.resultsService.list(params),
+        this.auth.refreshProfile(),
+      ]);
       return rows;
     },
   });

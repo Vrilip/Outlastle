@@ -1,5 +1,11 @@
 import { AttrDef } from './attribute-types';
-import { compareNumberLists, compareRig, compareValues, evaluateGuess, parseNumberList } from './compare';
+import {
+  compareNumberLists,
+  compareRig,
+  compareValues,
+  evaluateGuess,
+  parseNumberList,
+} from './compare';
 
 describe('compareValues', () => {
   describe('exact', () => {
@@ -45,8 +51,14 @@ describe('compareValues', () => {
     });
     it('points toward the answer by position, not alphabet', () => {
       // Alphabetically "large" < "medium", but in `order` large is higher.
-      expect(compareValues('ordered', 'medium', 'large', order)).toEqual({ state: 'wrong', arrow: 'up' });
-      expect(compareValues('ordered', 'large', 'small', order)).toEqual({ state: 'wrong', arrow: 'down' });
+      expect(compareValues('ordered', 'medium', 'large', order)).toEqual({
+        state: 'wrong',
+        arrow: 'up',
+      });
+      expect(compareValues('ordered', 'large', 'small', order)).toEqual({
+        state: 'wrong',
+        arrow: 'down',
+      });
     });
     it('gives no arrow for a value missing from the order', () => {
       expect(compareValues('ordered', 'huge', 'small', order)).toEqual({ state: 'wrong' });
@@ -64,8 +76,12 @@ describe('text matching', () => {
     expect(compareValues('exact', 'Murkoff', 'murkoff ')).toEqual({ state: 'correct' });
   });
   it('ignores case for list items', () => {
-    expect(compareValues('partial', ['reagent', 'Doctor'], ['Reagent', 'doctor'])).toEqual({ state: 'correct' });
-    expect(compareValues('partial', ['REAGENT'], ['Reagent', 'Doctor'])).toEqual({ state: 'partial' });
+    expect(compareValues('partial', ['reagent', 'Doctor'], ['Reagent', 'doctor'])).toEqual({
+      state: 'correct',
+    });
+    expect(compareValues('partial', ['REAGENT'], ['Reagent', 'Doctor'])).toEqual({
+      state: 'partial',
+    });
   });
 });
 

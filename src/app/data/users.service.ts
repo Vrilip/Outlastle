@@ -29,7 +29,11 @@ export class UsersService {
   /** One profile, or null if there is no user with that id (or it isn't a valid id). */
   async get(id: string): Promise<Profile | null> {
     if (!UUID.test(id)) return null;
-    const { data, error } = await this.db.from('profiles').select(PROFILE_COLUMNS).eq('id', id).maybeSingle<Profile>();
+    const { data, error } = await this.db
+      .from('profiles')
+      .select(PROFILE_COLUMNS)
+      .eq('id', id)
+      .maybeSingle<Profile>();
     if (error) throw new Error(`Could not load the user: ${error.message}`);
     return data;
   }

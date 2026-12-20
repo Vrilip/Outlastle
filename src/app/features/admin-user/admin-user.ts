@@ -30,9 +30,17 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
         <section aria-labelledby="user-streaks-heading">
           <h2 id="user-streaks-heading">Streaks</h2>
           <dl class="streaks">
-            <div app-streak-badge label="Current streak" [days]="streak(user.current_streak, user.last_solved_date)"></div>
+            <div
+              app-streak-badge
+              label="Current streak"
+              [days]="streak(user.current_streak, user.last_solved_date)"
+            ></div>
             <div app-streak-badge label="Longest streak" [days]="user.longest_streak"></div>
-            <div app-streak-badge label="Perfect streak" [days]="streak(user.perfect_streak, user.last_perfect_date)"></div>
+            <div
+              app-streak-badge
+              label="Perfect streak"
+              [days]="streak(user.perfect_streak, user.last_perfect_date)"
+            ></div>
           </dl>
         </section>
 
@@ -46,7 +54,12 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
           @if (history().length === 0) {
             <p>No puzzles solved yet.</p>
           } @else {
-            <div class="table-scroll" role="region" aria-labelledby="user-history-heading" tabindex="0">
+            <div
+              class="table-scroll"
+              role="region"
+              aria-labelledby="user-history-heading"
+              tabindex="0"
+            >
               <table class="data-table">
                 <thead>
                   <tr>
@@ -100,7 +113,13 @@ export class AdminUser {
   protected readonly history = computed(() =>
     (this.data.hasValue() ? this.data.value().results : [])
       .filter((r) => r.solved)
-      .map((r) => ({ key: `${r.puzzle_date}-${r.mode}`, date: displayDate(r.puzzle_date), mode: MODES[r.mode].title, guesses: r.guesses, sort: r.puzzle_date }))
+      .map((r) => ({
+        key: `${r.puzzle_date}-${r.mode}`,
+        date: displayDate(r.puzzle_date),
+        mode: MODES[r.mode].title,
+        guesses: r.guesses,
+        sort: r.puzzle_date,
+      }))
       .sort((a, b) => (a.sort < b.sort ? 1 : a.sort > b.sort ? -1 : 0)),
   );
 

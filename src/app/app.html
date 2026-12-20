@@ -3,15 +3,29 @@
   <nav aria-label="Main">
     <a class="brand" routerLink="/">Outlastle</a>
     <ul class="nav-links">
-      <li><a routerLink="/play/character" routerLinkActive="active" ariaCurrentWhenActive="page">Character</a></li>
-      <li><a routerLink="/play/map" routerLinkActive="active" ariaCurrentWhenActive="page">Map</a></li>
-      <li><a routerLink="/play/rig" routerLinkActive="active" ariaCurrentWhenActive="page">Rig</a></li>
-      <li><a routerLink="/play/amp" routerLinkActive="active" ariaCurrentWhenActive="page">Amp</a></li>
+      <li>
+        <a routerLink="/play/character" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Character</a
+        >
+      </li>
+      <li>
+        <a routerLink="/play/map" routerLinkActive="active" ariaCurrentWhenActive="page">Map</a>
+      </li>
+      <li>
+        <a routerLink="/play/rig" routerLinkActive="active" ariaCurrentWhenActive="page">Rig</a>
+      </li>
+      <li>
+        <a routerLink="/play/amp" routerLinkActive="active" ariaCurrentWhenActive="page">Amp</a>
+      </li>
       @if (auth.isLoggedIn()) {
-        <li><a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">Stats</a></li>
+        <li>
+          <a routerLink="/stats" routerLinkActive="active" ariaCurrentWhenActive="page">Stats</a>
+        </li>
       }
       @if (auth.profile()?.role === 'admin') {
-        <li><a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">Admin</a></li>
+        <li>
+          <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">Admin</a>
+        </li>
       }
     </ul>
     <div class="nav-account">
@@ -22,7 +36,9 @@
         <button type="button" class="link-button" (click)="logOut()">Log out</button>
       } @else {
         <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Log in</a>
-        <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Register</a>
+        <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page"
+          >Register</a
+        >
       }
     </div>
   </nav>

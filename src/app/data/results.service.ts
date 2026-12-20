@@ -34,11 +34,17 @@ export class ResultsService {
 
   /** A user's saved results, oldest first. Pass `puzzleDate` for one day only. */
   async list(userId: string, puzzleDate?: string): Promise<ResultRow[]> {
-    let query = this.db.from('game_results').select('mode, puzzle_date, guesses, solved').eq('user_id', userId);
+    let query = this.db
+      .from('game_results')
+      .select('mode, puzzle_date, guesses, solved')
+      .eq('user_id', userId);
     if (puzzleDate) query = query.eq('puzzle_date', puzzleDate);
     const { data, error } = await query
       .order('puzzle_date', { ascending: true })
-      .overrideTypes<{ mode: string; puzzle_date: string; guesses: number; solved: boolean }[], { merge: false }>();
+      .overrideTypes<
+        { mode: string; puzzle_date: string; guesses: number; solved: boolean }[],
+        { merge: false }
+      >();
     if (error) throw new Error(`Could not load the results: ${error.message}`);
     return data.filter((row): row is ResultRow => isModeKey(row.mode));
   }
@@ -48,6 +54,7 @@ export class ResultsService {
     const { error } = await this.db
       .from('game_results')
       .insert({ user_id: userId, mode, puzzle_date: puzzleDate, guesses, solved: true });
-    if (error && error.code !== UNIQUE_VIOLATION) throw new Error(`Could not save your result: ${error.message}`);
+    if (error && error.code !== UNIQUE_VIOLATION)
+      throw new Error(`Could not save your result: ${error.message}`);
   }
 }

@@ -20,7 +20,9 @@ import { AuthService } from '../../core/auth.service';
           [attr.aria-describedby]="hasError(loginForm.email) ? 'login-email-error' : null"
         />
         @if (hasError(loginForm.email)) {
-          <p id="login-email-error" class="field-error">{{ loginForm.email().errors()[0].message }}</p>
+          <p id="login-email-error" class="field-error">
+            {{ loginForm.email().errors()[0].message }}
+          </p>
         }
       </div>
 
@@ -35,7 +37,9 @@ import { AuthService } from '../../core/auth.service';
           [attr.aria-describedby]="hasError(loginForm.password) ? 'login-password-error' : null"
         />
         @if (hasError(loginForm.password)) {
-          <p id="login-password-error" class="field-error">{{ loginForm.password().errors()[0].message }}</p>
+          <p id="login-password-error" class="field-error">
+            {{ loginForm.password().errors()[0].message }}
+          </p>
         }
       </div>
 

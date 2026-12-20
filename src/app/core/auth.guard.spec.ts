@@ -5,7 +5,9 @@ import { authGuard } from './auth.guard';
 import { SUPABASE } from './supabase.client';
 
 function runGuard(session: { user: { id: string } } | null) {
-  TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: fakeSupabase(session) }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: SUPABASE, useValue: fakeSupabase(session) }],
+  });
   const state = { url: '/stats' } as RouterStateSnapshot;
   return TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, state));
 }

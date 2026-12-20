@@ -46,7 +46,8 @@ function normalize(value: string): string {
 }
 
 function sameText(guess: AttrValue, answer: AttrValue): boolean {
-  if (typeof guess === 'string' && typeof answer === 'string') return normalize(guess) === normalize(answer);
+  if (typeof guess === 'string' && typeof answer === 'string')
+    return normalize(guess) === normalize(answer);
   return guess === answer;
 }
 
@@ -57,7 +58,12 @@ function toList(value: AttrValue): readonly string[] {
 /** Compares one attribute of a guess against the answer, using the attribute's own rule if it has one. */
 export function compareAttr<T>(def: AttrDef<T>, guess: T, answer: T): Verdict {
   if (def.compare) return def.compare(guess, answer);
-  return compareValues(def.type, guess[def.key] as AttrValue, answer[def.key] as AttrValue, def.order);
+  return compareValues(
+    def.type,
+    guess[def.key] as AttrValue,
+    answer[def.key] as AttrValue,
+    def.order,
+  );
 }
 
 /** A full guess row: one tile (heading, text, verdict) per attribute. */
@@ -102,7 +108,10 @@ export function formatNumberList(values: readonly number[], unit: string): strin
  * same Rig and tier → correct; right Rig at the wrong tier → partial; another Rig → wrong.
  * (The other columns need no special case: each guess already carries its own tier's values.)
  */
-export function compareRig(guess: { rigId: string; tier: number }, answer: { rigId: string; tier: number }): Verdict {
+export function compareRig(
+  guess: { rigId: string; tier: number },
+  answer: { rigId: string; tier: number },
+): Verdict {
   if (guess.rigId !== answer.rigId) return { state: 'wrong' };
   return { state: guess.tier === answer.tier ? 'correct' : 'partial' };
 }

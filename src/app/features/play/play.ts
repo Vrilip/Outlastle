@@ -12,7 +12,9 @@ import { GameBoard } from './game-board';
   template: `
     @if (info(); as info) {
       <h1>{{ info.title }}</h1>
-      <p class="lede">Puzzle for {{ shownDate }}. Each guess shows how close it is to the answer.</p>
+      <p class="lede">
+        Puzzle for {{ shownDate }}. Each guess shows how close it is to the answer.
+      </p>
 
       @if (info.ready) {
         <app-async-state
@@ -24,7 +26,12 @@ import { GameBoard } from './game-board';
           (retry)="pool.reload()"
         >
           @if (pool.hasValue()) {
-            <app-game-board [pool]="pool.value()" [date]="today.date" [day]="today.day" [inputLabel]="'Guess the ' + info.noun" />
+            <app-game-board
+              [pool]="pool.value()"
+              [date]="today.date"
+              [day]="today.day"
+              [inputLabel]="'Guess the ' + info.noun"
+            />
           }
         </app-async-state>
       } @else {
@@ -62,5 +69,7 @@ export class Play {
     loader: ({ params }) => this.dataset.loadPool(params),
   });
 
-  protected readonly empty = computed(() => this.pool.hasValue() && this.pool.value().items.length === 0);
+  protected readonly empty = computed(
+    () => this.pool.hasValue() && this.pool.value().items.length === 0,
+  );
 }

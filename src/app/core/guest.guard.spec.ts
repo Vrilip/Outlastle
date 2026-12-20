@@ -5,7 +5,9 @@ import { guestGuard } from './guest.guard';
 import { SUPABASE } from './supabase.client';
 
 function runGuard(session: { user: { id: string } } | null) {
-  TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: fakeSupabase(session) }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: SUPABASE, useValue: fakeSupabase(session) }],
+  });
   return TestBed.runInInjectionContext(() =>
     guestGuard({} as ActivatedRouteSnapshot, { url: '/login' } as RouterStateSnapshot),
   );

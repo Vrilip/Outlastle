@@ -31,18 +31,36 @@ describe('summarizeByMode', () => {
   });
 
   it('counts solved puzzles, average and best guesses per mode', () => {
-    const [character, , rig] = summarizeByMode([row('character', 3), row('character', 4), row('rig', 7)]);
-    expect(character).toEqual({ mode: 'character', solved: 2, averageGuesses: 3.5, bestGuesses: 3 });
+    const [character, , rig] = summarizeByMode([
+      row('character', 3),
+      row('character', 4),
+      row('rig', 7),
+    ]);
+    expect(character).toEqual({
+      mode: 'character',
+      solved: 2,
+      averageGuesses: 3.5,
+      bestGuesses: 3,
+    });
     expect(rig).toEqual({ mode: 'rig', solved: 1, averageGuesses: 7, bestGuesses: 7 });
   });
 
   it('leaves out unsolved rows and shows no average for a mode with none', () => {
     const [character] = summarizeByMode([row('character', 9, false)]);
-    expect(character).toEqual({ mode: 'character', solved: 0, averageGuesses: null, bestGuesses: null });
+    expect(character).toEqual({
+      mode: 'character',
+      solved: 0,
+      averageGuesses: null,
+      bestGuesses: null,
+    });
   });
 
   it('rounds the average to one decimal', () => {
-    const [character] = summarizeByMode([row('character', 1), row('character', 1), row('character', 2)]);
+    const [character] = summarizeByMode([
+      row('character', 1),
+      row('character', 1),
+      row('character', 2),
+    ]);
     expect(character.averageGuesses).toBe(1.3);
   });
 });

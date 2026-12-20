@@ -10,7 +10,9 @@ export class GuessStorageService {
   load(mode: ModeKey, puzzleDate: string): string[] {
     try {
       const parsed: unknown = JSON.parse(localStorage.getItem(key(mode, puzzleDate)) ?? '[]');
-      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === 'string')
+        : [];
     } catch {
       return [];
     }

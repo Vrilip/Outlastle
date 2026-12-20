@@ -23,8 +23,8 @@ const DESCRIPTIONS: Record<ModeKey, string> = {
   template: `
     <h1>Outlastle</h1>
     <p class="lede">
-      A daily guessing game for The Outlast Trials. Four new puzzles every day at midnight, Skopje time. Today's
-      puzzles are for {{ shownDate }}.
+      A daily guessing game for The Outlast Trials. Four new puzzles every day at midnight, Skopje
+      time. Today's puzzles are for {{ shownDate }}.
     </p>
 
     @if (auth.isLoggedIn()) {
@@ -34,7 +34,10 @@ const DESCRIPTIONS: Record<ModeKey, string> = {
         </dl>
       }
     } @else {
-      <p><a routerLink="/login">Log in</a> or <a routerLink="/register">register</a> to save your results and keep a streak.</p>
+      <p>
+        <a routerLink="/login">Log in</a> or <a routerLink="/register">register</a> to save your
+        results and keep a streak.
+      </p>
     }
 
     <ul class="mode-cards">
@@ -93,14 +96,21 @@ export class Home {
   });
 
   /** A saved result wins; otherwise this device's guesses (a guest, or not saved yet). */
-  private status(mode: ModeKey, savedGuesses: number | undefined): { status: ModeStatus; statusText: string } {
+  private status(
+    mode: ModeKey,
+    savedGuesses: number | undefined,
+  ): { status: ModeStatus; statusText: string } {
     if (!MODES[mode].ready) return { status: 'soon', statusText: 'Coming soon' };
     const date = this.today.date;
     const guesses = savedGuesses ?? this.storage.load(mode, date).length;
     if (savedGuesses !== undefined || this.storage.isSolved(mode, date)) {
       return { status: 'solved', statusText: `Solved in ${plural(guesses, 'guess', 'guesses')}` };
     }
-    if (guesses > 0) return { status: 'started', statusText: `In progress: ${plural(guesses, 'guess', 'guesses')}` };
+    if (guesses > 0)
+      return {
+        status: 'started',
+        statusText: `In progress: ${plural(guesses, 'guess', 'guesses')}`,
+      };
     return { status: 'new', statusText: 'Not played yet' };
   }
 }

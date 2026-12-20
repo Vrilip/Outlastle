@@ -1,5 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, minLength, pattern, required } from '@angular/forms/signals';
+import {
+  email,
+  form,
+  FormField,
+  FormRoot,
+  minLength,
+  pattern,
+  required,
+} from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 
@@ -9,7 +17,10 @@ import { AuthService } from '../../core/auth.service';
   template: `
     <h1>Register</h1>
     @if (confirmEmailSent()) {
-      <p role="status">Account created. Check your inbox for the confirmation link, then <a routerLink="/login">log in</a>.</p>
+      <p role="status">
+        Account created. Check your inbox for the confirmation link, then
+        <a routerLink="/login">log in</a>.
+      </p>
     } @else {
       <form [formRoot]="registerForm" class="auth-form">
         <div class="field">
@@ -42,7 +53,9 @@ import { AuthService } from '../../core/auth.service';
             [attr.aria-describedby]="hasError(registerForm.email) ? 'register-email-error' : null"
           />
           @if (hasError(registerForm.email)) {
-            <p id="register-email-error" class="field-error">{{ registerForm.email().errors()[0].message }}</p>
+            <p id="register-email-error" class="field-error">
+              {{ registerForm.email().errors()[0].message }}
+            </p>
           }
         </div>
 
@@ -91,7 +104,9 @@ export class Register {
     (f) => {
       required(f.username, { message: 'Choose a username.' });
       // Same rule as the check constraint on profiles.username in schema.sql.
-      pattern(f.username, /^[A-Za-z0-9_]{3,20}$/, { message: 'Use 3–20 letters, numbers or underscores.' });
+      pattern(f.username, /^[A-Za-z0-9_]{3,20}$/, {
+        message: 'Use 3–20 letters, numbers or underscores.',
+      });
       required(f.email, { message: 'Enter your email.' });
       email(f.email, { message: 'Enter a valid email address.' });
       required(f.password, { message: 'Choose a password.' });
@@ -107,7 +122,9 @@ export class Register {
             if (needsConfirmation) this.confirmEmailSent.set(true);
             else await this.router.navigateByUrl('/');
           } catch (e) {
-            this.serverError.set(e instanceof Error ? e.message : 'Could not create the account. Try again.');
+            this.serverError.set(
+              e instanceof Error ? e.message : 'Could not create the account. Try again.',
+            );
           }
           return undefined;
         },

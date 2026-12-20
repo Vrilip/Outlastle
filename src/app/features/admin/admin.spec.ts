@@ -33,7 +33,10 @@ describe('filterUsers', () => {
 describe('Admin page', () => {
   async function render(users: Profile[]) {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: UsersService, useValue: { list: async () => users } }],
+      providers: [
+        provideRouter([]),
+        { provide: UsersService, useValue: { list: async () => users } },
+      ],
     });
     const fixture = TestBed.createComponent(Admin);
     await fixture.whenStable();

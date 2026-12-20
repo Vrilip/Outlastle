@@ -27,7 +27,8 @@ describe('App', () => {
   it('shows Log in and Register to a guest', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const text = (fixture.nativeElement as HTMLElement).querySelector('.nav-account')?.textContent ?? '';
+    const text =
+      (fixture.nativeElement as HTMLElement).querySelector('.nav-account')?.textContent ?? '';
     expect(text).toContain('Log in');
     expect(text).toContain('Register');
   });

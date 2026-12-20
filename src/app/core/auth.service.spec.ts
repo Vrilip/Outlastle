@@ -5,7 +5,9 @@ import { SUPABASE } from './supabase.client';
 
 describe('AuthService', () => {
   it('starts logged out when no session is stored', async () => {
-    TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: fakeSupabase() }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: SUPABASE, useValue: fakeSupabase() }],
+    });
     const auth = TestBed.inject(AuthService);
     await auth.ready;
     expect(auth.isLoggedIn()).toBe(false);
@@ -23,7 +25,9 @@ describe('AuthService', () => {
 
 describe('friendlyAuthError', () => {
   it('explains a taken username', () => {
-    expect(friendlyAuthError('Database error saving new user')).toBe('That username is already taken.');
+    expect(friendlyAuthError('Database error saving new user')).toBe(
+      'That username is already taken.',
+    );
   });
 
   it('passes unknown messages through', () => {

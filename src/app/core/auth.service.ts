@@ -40,8 +40,16 @@ export class AuthService {
   }
 
   /** Returns whether the user still has to confirm their email before logging in. */
-  async signUp(email: string, password: string, username: string): Promise<{ needsConfirmation: boolean }> {
-    const { data, error } = await this.db.auth.signUp({ email, password, options: { data: { username } } });
+  async signUp(
+    email: string,
+    password: string,
+    username: string,
+  ): Promise<{ needsConfirmation: boolean }> {
+    const { data, error } = await this.db.auth.signUp({
+      email,
+      password,
+      options: { data: { username } },
+    });
     if (error) throw new Error(friendlyAuthError(error.message));
     this.setSession(data.session);
     return { needsConfirmation: data.session === null };
@@ -76,7 +84,11 @@ export class AuthService {
       this.profileState.set(null);
       return;
     }
-    const { data, error } = await this.db.from('profiles').select('*').eq('id', id).maybeSingle<Profile>();
+    const { data, error } = await this.db
+      .from('profiles')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle<Profile>();
     this.profileState.set(error ? null : data);
   }
 }
@@ -85,7 +97,8 @@ export class AuthService {
 export function friendlyAuthError(message: string): string {
   if (/invalid login credentials/i.test(message)) return 'Wrong email or password.';
   if (/already registered/i.test(message)) return 'An account with that email already exists.';
-  if (/email not confirmed/i.test(message)) return 'Confirm your email first: check your inbox for the link.';
+  if (/email not confirmed/i.test(message))
+    return 'Confirm your email first: check your inbox for the link.';
   // The new-user trigger fails when the username is already taken (unique constraint).
   if (/database error saving new user/i.test(message)) return 'That username is already taken.';
   return message;

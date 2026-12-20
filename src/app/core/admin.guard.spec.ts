@@ -4,8 +4,13 @@ import { fakeSupabase } from '../../testing/fake-supabase';
 import { adminGuard } from './admin.guard';
 import { SUPABASE } from './supabase.client';
 
-function runGuard(session: { user: { id: string } } | null, profile: { id: string; role: string } | null = null) {
-  TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: fakeSupabase(session, profile) }] });
+function runGuard(
+  session: { user: { id: string } } | null,
+  profile: { id: string; role: string } | null = null,
+) {
+  TestBed.configureTestingModule({
+    providers: [{ provide: SUPABASE, useValue: fakeSupabase(session, profile) }],
+  });
   const state = { url: '/admin' } as RouterStateSnapshot;
   return TestBed.runInInjectionContext(() => adminGuard({} as ActivatedRouteSnapshot, state));
 }
