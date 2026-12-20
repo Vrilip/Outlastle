@@ -359,3 +359,18 @@ create policy "Anyone reads rig tiers" on public.rig_tiers
 drop policy if exists "Anyone reads amps" on public.amps;
 create policy "Anyone reads amps" on public.amps
   for select to anon, authenticated using (true);
+
+-- When each dataset row was added (Skopje date). An item only joins the daily
+-- answer pool in the first cycle that starts after this date, so adding items
+-- never changes a past day's answer. Never set this by hand, and never delete rows.
+-- Existing rows get 2026-12-13, the day before launch, so they're in the first cycle.
+alter table public.characters add column if not exists added_on date not null default '2026-12-13';
+alter table public.maps       add column if not exists added_on date not null default '2026-12-13';
+alter table public.rig_tiers  add column if not exists added_on date not null default '2026-12-13';
+alter table public.amps       add column if not exists added_on date not null default '2026-12-13';
+
+-- From now on, new rows get the day they were added.
+alter table public.characters alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);
+alter table public.maps       alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);
+alter table public.rig_tiers  alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);
+alter table public.amps       alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);

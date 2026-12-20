@@ -1,4 +1,13 @@
-import { dateToDay, dayToDate, displayDate, LAUNCH_DAY, pickDaily, puzzleDay, seededShuffle, skopjeDate } from './puzzle-day';
+import {
+  dateToDay,
+  dayToDate,
+  displayDate,
+  LAUNCH_DAY,
+  pickDaily,
+  puzzleDay,
+  seededShuffle,
+  skopjeDate,
+} from './puzzle-day';
 
 describe('puzzleDay', () => {
   // In December Skopje is UTC+1, so local midnight is 23:00 UTC the day before.
@@ -8,7 +17,9 @@ describe('puzzleDay', () => {
 
   it('is the new day at midnight in Skopje', () => {
     expect(skopjeDate(new Date('2026-12-09T23:00:00Z'))).toBe('2026-12-10');
-    expect(puzzleDay(new Date('2026-12-09T23:00:00Z'))).toBe(puzzleDay(new Date('2026-12-10T12:00:00Z')));
+    expect(puzzleDay(new Date('2026-12-09T23:00:00Z'))).toBe(
+      puzzleDay(new Date('2026-12-10T12:00:00Z')),
+    );
   });
 
   it('follows summer time (UTC+2)', () => {
@@ -55,6 +66,36 @@ describe('seededShuffle', () => {
 describe('pickDaily', () => {
   const pool = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id }));
 
+  it('adding an item never changes a past or current-cycle answer', () => {
+    const today = LAUNCH_DAY + 3;
+    const before = Array.from(
+      { length: pool.length },
+      (_, i) => pickDaily(pool, 1, LAUNCH_DAY + i)?.id,
+    );
+    const grown = [...pool, { id: 'new', addedOn: dayToDate(today) }];
+    const after = Array.from(
+      { length: pool.length },
+      (_, i) => pickDaily(grown, 1, LAUNCH_DAY + i)?.id,
+    );
+    expect(after).toEqual(before);
+  });
+
+  it('a new item joins in the next cycle', () => {
+    const grown = [...pool, { id: 'new', addedOn: dayToDate(LAUNCH_DAY + 3) }];
+    const secondCycle = Array.from(
+      { length: grown.length },
+      (_, i) => pickDaily(grown, 1, LAUNCH_DAY + pool.length + i)?.id,
+    );
+    expect(secondCycle).toContain('new');
+    expect(new Set(secondCycle).size).toBe(grown.length);
+  });
+
+  it('keeps the first cycle the same as before the change', () => {
+    // Same seed and same items as the old version, so today's answers don't move.
+    const sorted = [...pool].sort((a, b) => (a.id < b.id ? -1 : 1));
+    expect(pickDaily(pool, 1, LAUNCH_DAY + 2)).toEqual(seededShuffle(sorted, 1)[2]);
+  });
+
   it('gives the same answer for the same day', () => {
     expect(pickDaily(pool, 1, LAUNCH_DAY + 3)).toEqual(pickDaily(pool, 1, LAUNCH_DAY + 3));
   });
@@ -64,10 +105,11 @@ describe('pickDaily', () => {
     expect(pickDaily(reversed, 1, LAUNCH_DAY + 3)).toEqual(pickDaily(pool, 1, LAUNCH_DAY + 3));
   });
 
-  it('does not repeat within one full cycle, then starts again', () => {
-    const cycle = Array.from({ length: pool.length }, (_, i) => pickDaily(pool, 1, LAUNCH_DAY + i)?.id);
-    expect(new Set(cycle).size).toBe(pool.length);
-    expect(pickDaily(pool, 1, LAUNCH_DAY + pool.length)?.id).toBe(cycle[0]);
+  it('does not repeat within a cycle, and the next cycle has every item again', () => {
+    const ids = (from: number) =>
+      Array.from({ length: pool.length }, (_, i) => pickDaily(pool, 1, from + i)?.id);
+    expect(new Set(ids(LAUNCH_DAY)).size).toBe(pool.length);
+    expect(new Set(ids(LAUNCH_DAY + pool.length)).size).toBe(pool.length);
   });
 
   it('works for days before launch', () => {

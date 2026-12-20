@@ -21,6 +21,7 @@ export interface Verdict {
 export interface GameItem {
   readonly id: string;
   readonly name: string;
+  readonly addedOn?: string;
 }
 
 export type AttrValue = string | number | readonly string[] | null;

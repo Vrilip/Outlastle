@@ -9,6 +9,7 @@ import { parseDuration, RigOption, rigMode, rigOptionId, rigOptionName } from '.
 
 interface CharacterRow {
   id: string;
+  added_on: string;
   name: string;
   affiliation: string[];
   game_origin: string;
@@ -18,6 +19,7 @@ interface CharacterRow {
 
 interface MapRow {
   id: string;
+  added_on: string;
   name: string;
   environment: string;
   prime_asset: string | null;
@@ -28,6 +30,7 @@ interface MapRow {
 
 interface AmpRow {
   id: string;
+  added_on: string;
   name: string;
   category: string;
   unlock_level: number;
@@ -37,6 +40,7 @@ interface AmpRow {
 
 interface RigTierRow {
   rig_id: string;
+  added_on: string;
   tier: number;
   upgrade_name: string;
   /** One number, or two as 'a, b' (Barricade: 'cooldown, install time'). */
@@ -70,7 +74,7 @@ export class DatasetService {
   private async characters(): Promise<Character[]> {
     const { data, error } = await this.db
       .from('characters')
-      .select('id, name, affiliation, game_origin, gender, career')
+      .select('id, name, affiliation, game_origin, gender, career, added_on')
       .overrideTypes<CharacterRow[], { merge: false }>();
     if (error) throw new Error(`Could not load characters: ${error.message}`);
     return data.map((row) => ({
@@ -80,13 +84,14 @@ export class DatasetService {
       gameOrigin: row.game_origin,
       gender: row.gender,
       career: row.career,
+      addedOn: row.added_on,
     }));
   }
 
   private async maps(): Promise<TrialMap[]> {
     const { data, error } = await this.db
       .from('maps')
-      .select('id, name, environment, prime_asset, objectives, release_season, type')
+      .select('id, name, environment, prime_asset, objectives, release_season, type, added_on')
       .overrideTypes<MapRow[], { merge: false }>();
     if (error) throw new Error(`Could not load maps: ${error.message}`);
     return data.map((row) => ({
@@ -97,13 +102,14 @@ export class DatasetService {
       objectives: row.objectives,
       releaseSeason: row.release_season,
       type: row.type,
+      addedOn: row.added_on,
     }));
   }
 
   private async amps(): Promise<Amp[]> {
     const { data, error } = await this.db
       .from('amps')
-      .select('id, name, category, unlock_level, has_invasion_effect, effect_type')
+      .select('id, name, category, unlock_level, has_invasion_effect, effect_type, added_on')
       .overrideTypes<AmpRow[], { merge: false }>();
     if (error) throw new Error(`Could not load Amps: ${error.message}`);
     return data.map((row) => ({
@@ -113,6 +119,7 @@ export class DatasetService {
       unlockLevel: row.unlock_level,
       invasionEffect: row.has_invasion_effect ? 'Yes' : 'No',
       effectType: row.effect_type,
+      addedOn: row.added_on,
     }));
   }
 
@@ -120,7 +127,9 @@ export class DatasetService {
   private async rigOptions(): Promise<RigOption[]> {
     const { data, error } = await this.db
       .from('rig_tiers')
-      .select('rig_id, tier, upgrade_name, cooldown_seconds, uses, range_m, duration_seconds, rigs ( name )')
+      .select(
+        'rig_id, tier, upgrade_name, cooldown_seconds, uses, range_m, duration_seconds, added_on, rigs ( name )',
+      )
       .overrideTypes<RigTierRow[], { merge: false }>();
     if (error) throw new Error(`Could not load Rigs: ${error.message}`);
     return data.map((row) => {
@@ -136,6 +145,7 @@ export class DatasetService {
         uses: row.uses,
         rangeM: parseNumberList(row.range_m),
         durationSeconds: parseDuration(row.duration_seconds),
+        addedOn: row.added_on,
       };
     });
   }

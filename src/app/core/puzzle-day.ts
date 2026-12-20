@@ -71,18 +71,35 @@ export function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   return result;
 }
 
+/** Items with no addedOn count as added before launch, so they're in the first cycle. */
+export const PRE_LAUNCH_DATE = '2026-12-13';
+
 /**
- * The answer for a given day: sort the pool by id (so database order doesn't matter),
- * shuffle it with the mode's fixed seed, then step through it one item per day.
- * Every item comes up once before any repeats.
- *
- * Known problem (see DEVLOG): adding an item to the pool changes the shuffle,
- * and so changes past and future answers.
+ * The answer for a given day, in append-only cycles. Each cycle steps through its
+ * pool once, one item per day, in an order shuffled with `seed + cycle number`.
+ * A cycle's pool is every item added before the cycle starts, so an item added
+ * today waits for the next cycle, and no past or current day's answer changes.
+ * Never delete items: that would shrink an old cycle's pool and change its answers.
  */
-export function pickDaily<T extends { id: string }>(pool: readonly T[], seed: number, day: number): T | undefined {
-  if (pool.length === 0) return undefined;
+export function pickDaily<T extends { id: string; addedOn?: string }>(
+  pool: readonly T[],
+  seed: number,
+  day: number,
+): T | undefined {
   const sorted = [...pool].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const shuffled = seededShuffle(sorted, seed);
-  const index = (((day - LAUNCH_DAY) % shuffled.length) + shuffled.length) % shuffled.length;
-  return shuffled[index];
+  const poolBefore = (cycleStart: number) =>
+    sorted.filter((item) => dateToDay(item.addedOn ?? PRE_LAUNCH_DATE) < cycleStart);
+
+  let start = LAUNCH_DAY;
+  let items = poolBefore(start);
+  if (items.length === 0) return undefined;
+  if (day < start) {
+    const index = (((day - start) % items.length) + items.length) % items.length;
+    return seededShuffle(items, seed)[index];
+  }
+  for (let cycle = 0; ; cycle++) {
+    if (day < start + items.length) return seededShuffle(items, (seed + cycle) >>> 0)[day - start];
+    start += items.length;
+    items = poolBefore(start);
+  }
 }

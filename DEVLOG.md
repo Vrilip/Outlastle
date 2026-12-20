@@ -438,3 +438,30 @@
 
 **AI use**
 - I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result.
+
+## 2026-12-20: Stable daily answers (append-only cycles)
+
+**What changed**
+- `characters`, `maps`, `rig_tiers` and `amps` have a new column `added_on` (a Skopje date). Existing rows are `2026-12-13`, the day before launch; new rows get the day they're added.
+- The loaders read it onto each item as `addedOn`. It isn't one of any mode's attributes, so players never see it in the game.
+- `pickDaily` now works in cycles. A cycle steps through its pool once, one item per day, shuffled with the mode's seed plus the cycle number. A cycle's pool is every item added before the cycle starts.
+
+**Why**
+- Before, adding one item reshuffled the whole pool and changed past and future answers (PLAN 4b, and the proposal's edge case). Now an item added today waits for the next cycle, so no past day and no day in the current cycle changes. The archive needs this.
+- The pool counts items added *before* a cycle starts, not on the same day. Otherwise an item added during the day a cycle began would change an answer people had already seen that morning.
+- The first cycle keeps the same seed and items as before, so no current answer moved when this went live. Amp's first cycle is the shortest and ends on Jan 15.
+
+**Rejected options**
+- **Schedule table:** works, but needs answers filled in ahead of time and a second copy of the pick logic in SQL.
+- **Seasons:** close to this, but someone has to decide when each season starts. Cycles start by themselves when the last one runs out.
+
+**Rules this depends on**
+- Never delete a dataset row: that shrinks an old cycle's pool and changes its answers.
+- Never set `added_on` by hand, and never backdate it: that puts an item into an old cycle.
+
+**Checked**
+- New tests: adding an item leaves every day of the current cycle the same; a new item joins in the next cycle; the first cycle matches the old answers; no repeats within a cycle. `ng test` and `ng build` pass.
+- The SQL is run in Supabase: all four tables return `added_on`.
+
+**AI use**
+- I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result and added the doc comment on `pickDaily`.
