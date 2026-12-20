@@ -14,6 +14,10 @@
         time.
       </p>
       <app-share-button [text]="shareText()" />
+      <p>
+        <a [routerLink]="['/endless', pool().key]">Keep playing in Endless mode</a>
+        (it doesn't count for your daily streak).
+      </p>
       @switch (saveState()) {
         @case ('saving') {
           <p role="status">Saving your result…</p>
@@ -43,6 +47,10 @@
       <p>
         You solved today's puzzle in {{ saved.value()?.guesses }} guesses. A new one comes at
         midnight, Skopje time.
+      </p>
+      <p>
+        <a [routerLink]="['/endless', pool().key]">Keep playing in Endless mode</a>
+        (it doesn't count for your daily streak).
       </p>
     </section>
   } @else {

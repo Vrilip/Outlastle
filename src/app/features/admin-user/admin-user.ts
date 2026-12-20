@@ -1,18 +1,20 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { displayDate, todaysPuzzle } from '../../core/puzzle-day';
+import { EndlessStatsService } from '../../data/endless-stats.service';
 import { ResultsService } from '../../data/results.service';
 import { UsersService } from '../../data/users.service';
 import { MODES } from '../../game/modes/mode';
 import { shownStreak } from '../../game/stats';
 import { AsyncState } from '../../shared/async-state/async-state';
+import { EndlessSummary } from '../../shared/endless-summary/endless-summary';
 import { ModeSummary } from '../../shared/mode-summary/mode-summary';
 import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 
 /** One user's streaks, results per mode and full history, for admins. */
 @Component({
   selector: 'app-admin-user',
-  imports: [AsyncState, ModeSummary, RouterLink, StreakBadge],
+  imports: [AsyncState, EndlessSummary, ModeSummary, RouterLink, StreakBadge],
   template: `
     <p><a routerLink="/admin">← All users</a></p>
     <app-async-state
@@ -46,7 +48,12 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 
         <section aria-labelledby="user-modes-heading">
           <h2 id="user-modes-heading">By mode</h2>
-          <app-mode-summary [results]="data.value().results" caption="Results by mode" />
+          <app-mode-summary [results]="data.value().results" caption="Daily results by mode" />
+        </section>
+
+        <section aria-labelledby="user-endless-heading">
+          <h2 id="user-endless-heading">Endless</h2>
+          <app-endless-summary [rows]="data.value().endless" caption="Endless results by mode" />
         </section>
 
         <section aria-labelledby="user-history-heading">
@@ -99,13 +106,19 @@ export class AdminUser {
 
   private readonly users = inject(UsersService);
   private readonly results = inject(ResultsService);
+  private readonly endlessStats = inject(EndlessStatsService);
   private readonly today = todaysPuzzle().date;
 
   protected readonly data = resource({
     params: () => this.id(),
     loader: async ({ params }) => {
       const user = await this.users.get(params);
-      return { user, results: user ? await this.results.list(params) : [] };
+      if (!user) return { user, results: [], endless: [] };
+      const [results, endless] = await Promise.all([
+        this.results.list(params),
+        this.endlessStats.list(params),
+      ]);
+      return { user, results, endless };
     },
   });
 

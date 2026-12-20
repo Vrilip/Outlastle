@@ -24,11 +24,19 @@ class Host {
 describe('ModeCard', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
-  it('links the title to the mode and shows the status in words', async () => {
+  it('has Daily and Endless buttons and shows the status in words', async () => {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
     const li: HTMLElement = fixture.nativeElement.querySelector('li');
-    expect(li.querySelector('a')?.getAttribute('href')).toBe('/play/rig');
+    const links = [...li.querySelectorAll('a')].map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('aria-label'),
+      a.getAttribute('href'),
+    ]);
+    expect(links).toEqual([
+      ['Daily', 'Daily Rig puzzle', '/play/rig'],
+      ['Endless', 'Endless Rig', '/endless/rig'],
+    ]);
     expect(li.textContent).toContain('Solved in 3 guesses');
     expect(li.classList).toContain('mode-card--solved');
   });

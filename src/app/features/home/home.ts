@@ -24,7 +24,8 @@ const DESCRIPTIONS: Record<ModeKey, string> = {
     <h1>Outlastle</h1>
     <p class="lede">
       A daily guessing game for The Outlast Trials. Four new puzzles every day at midnight, Skopje
-      time. Today's puzzles are for {{ shownDate }}.
+      time. Today's puzzles are for {{ shownDate }}. Want more? Endless gives you as many rounds as
+      you like, with its own streak.
     </p>
 
     @if (auth.isLoggedIn()) {

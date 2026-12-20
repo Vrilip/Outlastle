@@ -374,3 +374,79 @@ alter table public.characters alter column added_on set default ((now() at time 
 alter table public.maps       alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);
 alter table public.rig_tiers  alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);
 alter table public.amps       alter column added_on set default ((now() at time zone 'Europe/Skopje')::date);
+
+
+-- =====================================================================
+-- Endless mode stats (added 2026-12-20)
+-- One row per player and mode: rounds solved, guesses used on them, and the
+-- streak of rounds solved in a row. Players can't write this table: the app
+-- calls record_endless_round(), which works the numbers out on the server.
+-- Endless rounds never touch game_results or the daily streaks in profiles.
+-- =====================================================================
+
+create table if not exists public.endless_stats (
+  user_id        uuid    not null references public.profiles (id) on delete cascade,
+  mode           text    not null check (mode in ('character', 'map', 'rig', 'amp')),
+  rounds_solved  integer not null default 0 check (rounds_solved >= 0),
+  total_guesses  integer not null default 0 check (total_guesses >= 0),
+  current_streak integer not null default 0 check (current_streak >= 0),
+  best_streak    integer not null default 0 check (best_streak >= current_streak),
+  updated_at     timestamptz not null default now(),
+  primary key (user_id, mode)
+);
+
+-- Records one finished Endless round for the logged-in player and returns
+-- their new row for that mode. p_solved false means they gave up (or left a
+-- round after guessing): the current streak goes back to 0, the best stays.
+create or replace function public.record_endless_round(p_mode text, p_guesses integer, p_solved boolean)
+returns public.endless_stats
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid    uuid := (select auth.uid());
+  result public.endless_stats;
+begin
+  if uid is null then
+    raise exception 'Log in to save Endless rounds';
+  end if;
+  if p_mode is null or p_mode not in ('character', 'map', 'rig', 'amp') then
+    raise exception 'Unknown mode: %', p_mode;
+  end if;
+  if p_solved and (p_guesses is null or p_guesses < 1 or p_guesses > 1000) then
+    raise exception 'A solved round needs between 1 and 1000 guesses';
+  end if;
+
+  insert into public.endless_stats (user_id, mode) values (uid, p_mode)
+  on conflict (user_id, mode) do nothing;
+
+  update public.endless_stats s set
+    rounds_solved  = s.rounds_solved + case when p_solved then 1 else 0 end,
+    total_guesses  = s.total_guesses + case when p_solved then p_guesses else 0 end,
+    current_streak = case when p_solved then s.current_streak + 1 else 0 end,
+    best_streak    = greatest(s.best_streak, case when p_solved then s.current_streak + 1 else 0 end),
+    updated_at     = now()
+  where s.user_id = uid and s.mode = p_mode
+  returning * into result;
+
+  return result;
+end;
+$$;
+
+revoke execute on function public.record_endless_round(text, integer, boolean) from public, anon;
+grant execute on function public.record_endless_round(text, integer, boolean) to authenticated;
+
+alter table public.endless_stats enable row level security;
+
+-- You can read only your own Endless stats; admins can read everyone's.
+-- There is no insert/update policy: only record_endless_round() writes.
+drop policy if exists "Users read own endless stats" on public.endless_stats;
+create policy "Users read own endless stats" on public.endless_stats
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Admins read all endless stats" on public.endless_stats;
+create policy "Admins read all endless stats" on public.endless_stats
+  for select to authenticated
+  using ((select public.is_admin()));

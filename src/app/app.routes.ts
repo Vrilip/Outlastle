@@ -15,6 +15,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/play/play').then((m) => m.Play),
   },
   {
+    path: 'endless/:mode',
+    title: 'Endless · Outlastle',
+    loadComponent: () => import('./features/endless/endless').then((m) => m.Endless),
+  },
+  {
     path: 'login',
     title: 'Log in · Outlastle',
     loadComponent: () => import('./features/auth/login').then((m) => m.Login),

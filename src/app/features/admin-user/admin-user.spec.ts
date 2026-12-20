@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Profile } from '../../core/auth.service';
+import { EndlessStatsService } from '../../data/endless-stats.service';
 import { ResultsService } from '../../data/results.service';
 import { UsersService } from '../../data/users.service';
 import { ResultRow } from '../../game/stats';
@@ -28,6 +29,14 @@ async function render(user: Profile | null) {
       provideRouter([]),
       { provide: UsersService, useValue: { get: async () => user } },
       { provide: ResultsService, useValue: { list: async () => RESULTS } },
+      {
+        provide: EndlessStatsService,
+        useValue: {
+          list: async () => [
+            { mode: 'map', rounds_solved: 4, total_guesses: 10, current_streak: 1, best_streak: 3 },
+          ],
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(AdminUser);
@@ -45,6 +54,19 @@ describe('AdminUser page', () => {
       [...r.querySelectorAll('td')].map((td) => td.textContent?.trim()).join(' '),
     );
     expect(history).toEqual(['15.12.2026 Character 2', '14.12.2026 Rig 5']);
+  });
+
+  it('shows the Endless stats in their own section', async () => {
+    const el = await render(USER);
+    const endless = el.querySelector('section[aria-labelledby="user-endless-heading"]');
+    const map = [...(endless?.querySelectorAll('tbody tr') ?? [])].find((r) =>
+      r.textContent?.includes('Trials map'),
+    );
+    expect([...(map?.querySelectorAll('td') ?? [])].map((td) => td.textContent?.trim())).toEqual([
+      '4',
+      '2.5',
+      '3',
+    ]);
   });
 
   it('says so when there is no such user', async () => {

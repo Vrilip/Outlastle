@@ -3,23 +3,34 @@ import { RouterLink } from '@angular/router';
 
 export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
 
-/** A home-page card for one mode: its name (a link to play it), a line about it, and today's status. */
+/** A home-page card for one mode: its name, a line about it, today's status, and Daily and Endless buttons. */
 @Component({
   selector: 'li[app-mode-card]',
   imports: [RouterLink],
   template: `
-    <h2>
-      @if (status() === 'soon') {
-        {{ title() }}
-      } @else {
-        <a [routerLink]="['/play', mode()]">{{ title() }}</a>
-      }
-    </h2>
+    <h2>{{ title() }}</h2>
     <p class="mode-description">{{ description() }}</p>
     <p class="mode-status">
       <span aria-hidden="true">{{ icon[status()] }}</span>
       {{ statusText() }}
     </p>
+    @if (status() !== 'soon') {
+      <!-- The labels start with the visible word, so voice control still finds them. -->
+      <div class="mode-actions">
+        <a
+          class="button-link"
+          [routerLink]="['/play', mode()]"
+          [attr.aria-label]="'Daily ' + title() + ' puzzle'"
+          >Daily</a
+        >
+        <a
+          class="button-link button-link--secondary"
+          [routerLink]="['/endless', mode()]"
+          [attr.aria-label]="'Endless ' + title()"
+          >Endless</a
+        >
+      </div>
+    }
   `,
   styles: `
     :host {
@@ -51,6 +62,15 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
     }
     :host(.mode-card--soon) .mode-status {
       color: var(--text-muted);
+    }
+    .mode-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .mode-actions a {
+      flex: 1;
+      text-align: center;
     }
   `,
   host: {
