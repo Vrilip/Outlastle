@@ -40,8 +40,8 @@ insert into public.characters (id, name, affiliation, game_origin, gender, caree
   ('jeremy-blaire',      'Jeremy Blaire',      '{"Murkoff"}',     'Outlast: Whistleblower', 'Male', '{"Executive"}'),
   ('andrew',             'Andrew',             '{"Murkoff"}',     'Outlast: Whistleblower', 'Male', '{"Scientist"}'),
   ('simon-peacock',      'Simon Peacock',      '{"Murkoff", "Reagents", "VIRALeaks"}',    'Outlast: Whistleblower', 'Male', '{"Murkoff Employee", "Test Subject", "Journalist"}'),
-  ('eddie-gluskin',      'Eddie Gluskin',      '{"Variants"}',    'Outlast: Whistleblower', 'Male', '{"Patient"}'),
-  ('frank-manera',       'Frank Manera',       '{"Variants"}',    'Outlast: Whistleblower', 'Male', '{"Patient"}'),
+  ('eddie-gluskin',      'Eddie Gluskin',      '{"Variants"}',    'Outlast: Whistleblower', 'Male', '{"Patient", "Enforcer"}'),
+  ('frank-manera',       'Frank Manera',       '{"Variants"}',    'Outlast: Whistleblower', 'Male', '{"Patient", "Cannibal"}'),
   ('dennis',             'Dennis',             '{"Variants"}',    'Outlast: Whistleblower', 'Male', '{"Patient"}'),
 
   -- Outlast 2
