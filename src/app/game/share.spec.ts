@@ -14,7 +14,7 @@ describe('resultText', () => {
       [tile('correct'), tile('correct')],
     ]);
     expect(text).toBe(
-      'Outlastle Rig 20.12.2026\nSolved in 2 guesses\n🟥🟨\n🟩🟩\nhttps://outlastle.netlify.app/',
+      'Outlastle Rig 20.12.2026\nSolved in 2 guesses\n🟥 🟨\n🟩 🟩\nhttps://outlastle.netlify.app/',
     );
   });
 

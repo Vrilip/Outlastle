@@ -484,3 +484,14 @@
 
 **AI use**
 - I made the changes myself, following step-by-step instructions and code samples from Claude Code. Claude Code's sample tests had a bug (an apostrophe inside single quotes); it also fixed that, the missing `hintKey` in three modes, the hint styles, and a misplaced comment, and reviewed the result.
+
+## 2026-12-20: Spaces in the shared result grid
+
+**What changed**
+- The squares in each row of the shared result now have one space between them (`🟥 🟨 🟩`), and the share test expects that.
+
+**Why**
+- Without spaces the rows looked squished together when pasted into a chat.
+
+**AI use**
+- Claude Code made the change.
