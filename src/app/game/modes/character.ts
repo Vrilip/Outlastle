@@ -19,6 +19,7 @@ export const GAMES = ['Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Out
 export const characterMode: ModeConfig<Character> = {
   key: 'character',
   seed: 0x0c4a2a01,
+  hintKey: 'gameOrigin',
   nameLabel: 'Character',
   attrs: [
     // Lists: all the same → correct; at least one shared → partial; none shared → wrong.

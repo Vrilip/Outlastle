@@ -12,7 +12,18 @@ function rig(
   rangeM: number[] = [5],
   durationSeconds: number | null = 5,
 ): RigOption {
-  return { id: rigOptionId(rigId, tier), name: `${rigId} ${tier}`, rigId, rigName: rigId, tier, upgradeName: '', cooldownSeconds, uses, rangeM, durationSeconds };
+  return {
+    id: rigOptionId(rigId, tier),
+    name: `${rigId} ${tier}`,
+    rigId,
+    rigName: rigId,
+    tier,
+    upgradeName: '',
+    cooldownSeconds,
+    uses,
+    rangeM,
+    durationSeconds,
+  };
 }
 
 describe('Rig mode', () => {
@@ -39,6 +50,11 @@ describe('Rig mode', () => {
 
   it('wrong Rig at the same tier: Rig is wrong', () => {
     expect(states('blind-t4', 'stun-t4')[0]).toEqual(['Rig', 'wrong', undefined]);
+  });
+
+  it("the hint names the answer's Rig", () => {
+    expect(pool.hint('stun-t4')).toEqual({ label: 'Rig', text: 'stun' });
+    expect(pool.hint('nope')).toBeNull();
   });
 
   it('the exact answer is correct everywhere', () => {
@@ -74,7 +90,13 @@ describe('Rig mode', () => {
 });
 
 describe('Character mode', () => {
-  const character = (id: string, affiliation: string[], gameOrigin: string, gender: string, career: string[]): Character => ({
+  const character = (
+    id: string,
+    affiliation: string[],
+    gameOrigin: string,
+    gender: string,
+    career: string[],
+  ): Character => ({
     id,
     name: id,
     affiliation,
@@ -121,7 +143,14 @@ describe('Character mode', () => {
 });
 
 describe('Map mode', () => {
-  const trial = (id: string, environment: string, primeAsset: string | null, objectives: number, releaseSeason: string, type: string): TrialMap => ({
+  const trial = (
+    id: string,
+    environment: string,
+    primeAsset: string | null,
+    objectives: number,
+    releaseSeason: string,
+    type: string,
+  ): TrialMap => ({
     id,
     name: id,
     environment,
@@ -136,17 +165,31 @@ describe('Map mode', () => {
   ]);
 
   it('compares environment, Prime Asset, objectives, season and type', () => {
-    expect(pool.evaluate('a', 'b').map((t) => [t.label, t.verdict.state, t.verdict.arrow])).toEqual([
-      ['Environment', 'wrong', undefined],
-      ['Prime Asset', 'correct', undefined],
-      ['Objectives', 'wrong', 'down'],
-      ['Release season', 'wrong', 'up'],
-      ['Type', 'wrong', undefined],
-    ]);
+    expect(pool.evaluate('a', 'b').map((t) => [t.label, t.verdict.state, t.verdict.arrow])).toEqual(
+      [
+        ['Environment', 'wrong', undefined],
+        ['Prime Asset', 'correct', undefined],
+        ['Objectives', 'wrong', 'down'],
+        ['Release season', 'wrong', 'up'],
+        ['Type', 'wrong', undefined],
+      ],
+    );
+  });
+
+  it("the hint gives the answer's environment", () => {
+    expect(pool.hint('b')).toEqual({ label: 'Environment', text: 'Courthouse' });
   });
 
   it('orders the seasons by release', () => {
-    const order = ['Season 0', 'Full Release', 'Season 1', 'Season 1.1', 'Season 1.2', 'Season 2', 'Season 10'];
+    const order = [
+      'Season 0',
+      'Full Release',
+      'Season 1',
+      'Season 1.1',
+      'Season 1.2',
+      'Season 2',
+      'Season 10',
+    ];
     for (let i = 1; i < order.length; i++) {
       expect(compareSeasons(order[i - 1], order[i])).toEqual({ state: 'wrong', arrow: 'up' });
       expect(compareSeasons(order[i], order[i - 1])).toEqual({ state: 'wrong', arrow: 'down' });
@@ -160,7 +203,13 @@ describe('Map mode', () => {
 });
 
 describe('Amp mode', () => {
-  const amp = (id: string, category: string, unlockLevel: number, invasionEffect: 'Yes' | 'No', effectType: string): Amp => ({
+  const amp = (
+    id: string,
+    category: string,
+    unlockLevel: number,
+    invasionEffect: 'Yes' | 'No',
+    effectType: string,
+  ): Amp => ({
     id,
     name: id,
     category,
@@ -168,10 +217,15 @@ describe('Amp mode', () => {
     invasionEffect,
     effectType,
   });
-  const pool = buildPool(ampMode, [amp('a', 'Tool', 10, 'Yes', 'Stealth'), amp('b', 'Skill', 30, 'Yes', 'Speed')]);
+  const pool = buildPool(ampMode, [
+    amp('a', 'Tool', 10, 'Yes', 'Stealth'),
+    amp('b', 'Skill', 30, 'Yes', 'Speed'),
+  ]);
 
   it('compares category, unlock level, Invasion effect and effect type', () => {
-    expect(pool.evaluate('a', 'b').map((t) => [t.label, t.text, t.verdict.state, t.verdict.arrow])).toEqual([
+    expect(
+      pool.evaluate('a', 'b').map((t) => [t.label, t.text, t.verdict.state, t.verdict.arrow]),
+    ).toEqual([
       ['Category', 'Tool', 'wrong', undefined],
       ['Unlock level', '10', 'wrong', 'up'],
       ['Invasion effect', 'Yes', 'correct', undefined],

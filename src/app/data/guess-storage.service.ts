@@ -18,6 +18,20 @@ export class GuessStorageService {
     }
   }
 
+  markHintShown(mode: ModeKey, puzzleDate: string): void {
+    try {
+      localStorage.setItem(hintKey(mode, puzzleDate), '1');
+    } catch {}
+  }
+
+  isHintShown(mode: ModeKey, puzzleDate: string): boolean {
+    try {
+      return localStorage.getItem(hintKey(mode, puzzleDate)) === '1';
+    } catch {
+      return false;
+    }
+  }
+
   markSolved(mode: ModeKey, puzzleDate: string): void {
     try {
       localStorage.setItem(solvedKey(mode, puzzleDate), '1');
@@ -50,4 +64,8 @@ export function solvedKey(mode: ModeKey, puzzleDate: string): string {
 
 function key(mode: ModeKey, puzzleDate: string): string {
   return `outlastle:${puzzleDate}:${mode}`;
+}
+
+function hintKey(mode: ModeKey, puzzleDate: string): string {
+  return `${key(mode, puzzleDate)}:hint`;
 }

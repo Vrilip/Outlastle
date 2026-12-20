@@ -39,6 +39,7 @@ export function formatDuration(seconds: number | null): string {
 export const rigMode: ModeConfig<RigOption> = {
   key: 'rig',
   seed: 0x0c4a2a03,
+  hintKey: 'rigName',
   nameLabel: 'Rig upgrade',
   attrs: [
     { key: 'rigName', label: 'Rig', type: 'exact', compare: compareRig },

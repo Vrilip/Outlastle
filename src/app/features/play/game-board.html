@@ -47,6 +47,20 @@
     </section>
   } @else {
     <app-guess-input [label]="inputLabel()" [options]="remaining()" (picked)="pick($event)" />
+    <div class="hint">
+      @if (hintShown() && hint(); as h) {
+        <p #hintText tabindex="-1">
+          <strong>Hint:</strong> the answer's {{ h.label }} is {{ h.text }}.
+        </p>
+      } @else if (guessesToHint() === 0) {
+        <button type="button" class="link-button" (click)="showHint()">Show hint</button>
+      } @else {
+        <p class="hint-later">
+          A hint unlocks after {{ guessesToHint() }} more wrong
+          {{ guessesToHint() === 1 ? 'guess' : 'guesses' }}.
+        </p>
+      }
+    </div>
   }
 </app-async-state>
 

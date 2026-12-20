@@ -25,4 +25,10 @@ describe('resultText', () => {
   it('says "1 guess" for a first-try win', () => {
     expect(resultText('Amp', '2026-12-20', [[tile('correct')]])).toContain('Solved in 1 guess\n');
   });
+
+  it('says when a hint was used', () => {
+    expect(resultText('Map', '2026-12-20', [[tile('correct')]], true)).toContain(
+      'Solved in 1 guess with a hint\n',
+    );
+  });
 });

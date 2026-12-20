@@ -13,6 +13,7 @@ export interface Amp extends GameItem {
 export const ampMode: ModeConfig<Amp> = {
   key: 'amp',
   seed: 0x0c4a2a04,
+  hintKey: 'category',
   nameLabel: 'Amp',
   attrs: [
     { key: 'category', label: 'Category', type: 'exact' },

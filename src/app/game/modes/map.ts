@@ -34,6 +34,7 @@ export function compareSeasons(guess: string, answer: string): Verdict {
 export const mapMode: ModeConfig<TrialMap> = {
   key: 'map',
   seed: 0x0c4a2a02,
+  hintKey: 'environment',
   nameLabel: 'Trials map',
   attrs: [
     { key: 'environment', label: 'Environment', type: 'exact' },

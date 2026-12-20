@@ -26,6 +26,9 @@ import { ShareButton } from '../../shared/share-button/share-button';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
+/** Wrong guesses before the Show hint button appears. */
+export const HINT_AFTER = 5;
+
 /**
  * One day's puzzle for one mode: the guess box, the guess table, and the result.
  * Saves the win for logged-in users and blocks replaying a finished day.
@@ -47,10 +50,38 @@ export class GameBoard {
   private readonly auth = inject(AuthService);
   private readonly results = inject(ResultsService);
   private readonly storage = inject(GuessStorageService);
+  private readonly hintText = viewChild<ElementRef<HTMLElement>>('hintText');
   private readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
 
   protected readonly answer = computed(() =>
     pickDaily(this.pool().items, this.pool().seed, this.day()),
+  );
+
+  /** Whether the hint was opened today, on this device. Survives a refresh. */
+  protected readonly hintShown = linkedSignal(() =>
+    this.storage.isHintShown(this.pool().key, this.date()),
+  );
+
+  /** While unsolved, every guess so far is a wrong one. */
+  protected readonly guessesToHint = computed(() =>
+    Math.max(0, HINT_AFTER - this.guessIds().length),
+  );
+
+  /** Set when the player opens the hint, so focus can move to it. */
+  private readonly justShowedHint = signal(false);
+
+  protected readonly hint = computed(() => {
+    const answer = this.answer();
+    return answer ? this.pool().hint(answer.id) : null;
+  });
+
+  protected readonly shareText = computed(() =>
+    resultText(
+      MODES[this.pool().key].title,
+      this.date(),
+      [...this.rows()].reverse().map((r) => r.tiles),
+      this.hintShown(),
+    ),
   );
 
   /** Ids guessed so far, oldest first. Restored from localStorage, so a refresh keeps the board. */
@@ -113,14 +144,6 @@ export class GameBoard {
   /** Set when this visit's guess solves the puzzle, so focus can move to the result. */
   private readonly justSolved = signal(false);
 
-  protected readonly shareText = computed(() =>
-    resultText(
-      MODES[this.pool().key].title,
-      this.date(),
-      [...this.rows()].reverse().map((r) => r.tiles),
-    ),
-  );
-
   constructor() {
     // Save a win once we know it isn't saved yet. This also saves a puzzle
     // solved as a guest, as soon as the player logs in.
@@ -142,6 +165,12 @@ export class GameBoard {
       const heading = this.resultHeading();
       if (heading && this.justSolved()) heading.nativeElement.focus();
     });
+
+    // The button disappears when clicked, so move focus to the hint instead of losing it.
+    effect(() => {
+      const hint = this.hintText();
+      if (hint && this.justShowedHint()) hint.nativeElement.focus();
+    });
   }
 
   protected pick(item: GameItem): void {
@@ -149,6 +178,12 @@ export class GameBoard {
     this.guessIds.update((ids) => [...ids, item.id]);
     this.storage.save(this.pool().key, this.date(), this.guessIds());
     if (this.solved()) this.justSolved.set(true);
+  }
+
+  protected showHint(): void {
+    this.storage.markHintShown(this.pool().key, this.date());
+    this.hintShown.set(true);
+    this.justShowedHint.set(true);
   }
 
   protected retrySave(): void {

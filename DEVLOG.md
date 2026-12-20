@@ -465,3 +465,22 @@
 
 **AI use**
 - I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result and added the doc comment on `pickDaily`.
+
+## 2026-12-20: Hints
+
+**What changed**
+- After 5 wrong guesses, a "Show hint" button appears under the guess box. It reveals one attribute of the answer: game origin for Character, environment for Trials map, which Rig for Rig (you still have to find the tier), and category for Amp. Before that, a line says how many wrong guesses are left until the hint.
+- Each mode's config names its hint attribute (`hintKey`), and `buildPool` turns it into the label and display text, using the same formatting as the tiles.
+- Opening the hint is remembered in localStorage for that day and mode, so a refresh keeps it shown. Focus moves to the hint when it opens, because the button disappears.
+- The share text says "Solved in N guesses with a hint" when the hint was used.
+
+**Decisions**
+- A win with a hint still counts for streaks. The share text is where it shows, so the database doesn't change.
+- The hint is only remembered on the device it was opened on, so a player could open it on one device and play on another. That's fine for a friend-group game.
+- I picked attributes that narrow the answer down without naming it.
+
+**Checked**
+- Unit tests for the Rig and Map hints and for the share text with a hint. `ng test` and `ng build` pass.
+
+**AI use**
+- I made the changes myself, following step-by-step instructions and code samples from Claude Code. Claude Code's sample tests had a bug (an apostrophe inside single quotes); it also fixed that, the missing `hintKey` in three modes, the hint styles, and a misplaced comment, and reviewed the result.

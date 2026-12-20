@@ -33,3 +33,15 @@
     text-align: left;
   }
 }
+
+.hint {
+  margin-top: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.hint-later {
+  color: var(--text-muted);
+}

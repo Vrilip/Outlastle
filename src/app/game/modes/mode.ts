@@ -1,5 +1,5 @@
-import { AttrDef, GameItem, TileView } from '../attribute-types';
-import { evaluateGuess } from '../compare';
+import { AttrDef, GameItem, TileView, AttrValue } from '../attribute-types';
+import { evaluateGuess, formatValue } from '../compare';
 
 export const MODE_KEYS = ['character', 'map', 'rig', 'amp'] as const;
 export type ModeKey = (typeof MODE_KEYS)[number];
@@ -16,6 +16,8 @@ export interface ModeConfig<T extends GameItem> {
   /** Heading of the first column (the guessed item's name). */
   nameLabel: string;
   attrs: readonly AttrDef<T>[];
+  /** The attribute the hint reveals (one of `attrs`), shown after enough wrong guesses. */
+  hintKey: keyof T & string;
 }
 
 /**
@@ -30,9 +32,14 @@ export interface LoadedPool {
   items: readonly GameItem[];
   /** Tiles for a guess, compared against the answer. Both are ids from `items`. */
   evaluate(guessId: string, answerId: string): TileView[];
+  /** The answer's hint attribute as label and display text, or null for an unknown id. */
+  hint(answerId: string): { label: string; text: string } | null;
 }
 
-export function buildPool<T extends GameItem>(config: ModeConfig<T>, items: readonly T[]): LoadedPool {
+export function buildPool<T extends GameItem>(
+  config: ModeConfig<T>,
+  items: readonly T[],
+): LoadedPool {
   const byId = new Map(items.map((item) => [item.id, item]));
   return {
     key: config.key,
@@ -44,6 +51,16 @@ export function buildPool<T extends GameItem>(config: ModeConfig<T>, items: read
       const guess = byId.get(guessId);
       const answer = byId.get(answerId);
       return guess && answer ? evaluateGuess(config.attrs, guess, answer) : [];
+    },
+    hint(answerId) {
+      const answer = byId.get(answerId);
+      const def = config.attrs.find((a) => a.key === config.hintKey);
+      if (!answer || !def) return null;
+      const value = answer[def.key];
+      return {
+        label: def.label,
+        text: def.format ? def.format(value) : formatValue(value as AttrValue),
+      };
     },
   };
 }
