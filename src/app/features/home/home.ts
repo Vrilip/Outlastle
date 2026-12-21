@@ -9,23 +9,18 @@ import { plural, shownStreak } from '../../game/stats';
 import { ModeCard, ModeStatus } from '../../shared/mode-card/mode-card';
 import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 
-const DESCRIPTIONS: Record<ModeKey, string> = {
-  character: 'Guess the character from their affiliation, game, gender and career.',
-  map: 'Guess the Trials map.',
-  rig: 'Guess the Rig and its upgrade tier from cooldown, uses, range and duration.',
-  amp: 'Guess the Amp.',
-};
-
 /** Today's four puzzles, each with whether the player has solved it yet. */
 @Component({
   selector: 'app-home',
   imports: [ModeCard, RouterLink, StreakBadge],
   template: `
-    <h1>Outlastle</h1>
+    <div class="hero">
+      <p class="kicker">Murkoff Corporation // Project Lathe</p>
+      <h1>Outlastle</h1>
+    </div>
     <p class="lede">
-      A daily guessing game for The Outlast Trials. Four new puzzles every day at midnight, Skopje
-      time. Today's puzzles are for {{ shownDate }}. Want more? Endless gives you as many rounds as
-      you like, with its own streak.
+      A daily guessing game for The Outlast Games. Four new puzzles every day at midnight, Skopje
+      time. Today's puzzles are for {{ shownDate }}.
     </p>
 
     @if (auth.isLoggedIn()) {
@@ -47,7 +42,6 @@ const DESCRIPTIONS: Record<ModeKey, string> = {
           app-mode-card
           [mode]="card.mode"
           [title]="card.title"
-          [description]="card.description"
           [status]="card.status"
           [statusText]="card.statusText"
         ></li>
@@ -55,8 +49,24 @@ const DESCRIPTIONS: Record<ModeKey, string> = {
     </ul>
   `,
   styles: `
+    .hero {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 9vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    .lede {
+      max-width: 44rem;
+      margin: 0 auto 1.5rem;
+      text-align: center;
+    }
     .home-streak {
       display: flex;
+      justify-content: center;
       margin: 0 0 1.5rem;
     }
     .mode-cards {
@@ -91,7 +101,7 @@ export class Home {
   protected readonly cards = computed(() => {
     const saved = this.savedToday.hasValue() ? this.savedToday.value() : [];
     return MODE_KEYS.map((mode) => {
-      const base = { mode, title: MODES[mode].title, description: DESCRIPTIONS[mode] };
+      const base = { mode, title: MODES[mode].title };
       return { ...base, ...this.status(mode, saved.find((r) => r.mode === mode)?.guesses) };
     });
   });

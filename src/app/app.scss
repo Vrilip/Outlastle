@@ -1,58 +1,147 @@
 .site-header {
+  position: relative;
+  z-index: 20;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: rgb(13 18 15 / 92%);
 }
 
 nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
-  max-width: 64rem;
+  gap: 0.5rem 1rem;
+  max-width: 72rem;
   margin: 0 auto;
   padding: 0.75rem 1rem;
 }
 
 .brand {
-  font-weight: 800;
-  font-size: 1.2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
   text-decoration: none;
 }
 
 .nav-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.nav-links a,
-.nav-account a {
-  color: var(--text);
+// The mode links look like the template's mode tabs.
+.nav-links a {
+  display: inline-block;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--font-term);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-shadow: var(--chroma-soft);
+  text-transform: uppercase;
+  color: var(--text-muted);
   text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
 
-  &:hover,
+  &:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
   &.active {
-    color: var(--accent);
-    text-decoration: underline;
+    background: rgb(143 163 150 / 16%);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow:
+      0 0 18px rgb(143 163 150 / 25%),
+      inset 0 0 10px rgb(143 163 150 / 10%);
   }
 }
 
 .nav-account {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   margin-left: auto;
+  font-family: var(--font-term);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+
+  a {
+    color: var(--text);
+    text-decoration: none;
+
+    &:hover,
+    &.active {
+      color: var(--text-bright);
+      text-decoration: underline;
+    }
+  }
 }
 
 .nav-user {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-muted);
 }
 
+// On a wide screen everything stays on one line: brand, mode tabs, search, name and Log out.
+@media (min-width: 64rem) {
+  nav,
+  .nav-links {
+    flex-wrap: nowrap;
+  }
+}
+
+// Above the footer, so the guess list can drop down over it.
 main {
+  position: relative;
+  z-index: 11;
   max-width: 64rem;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.75rem 1rem 3rem;
+}
+
+.site-footer {
+  position: relative;
+  z-index: 10;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-term);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+
+  p {
+    margin: 0.25rem 0;
+  }
+}
+
+.beta {
+  color: var(--text-bright);
+}
+
+.beta-tag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--partial);
+  border-radius: var(--radius);
+  background: var(--partial-bg);
+  color: #f3e4c3;
 }

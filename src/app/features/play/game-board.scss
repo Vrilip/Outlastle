@@ -3,39 +3,57 @@
 }
 
 .result {
-  border: 1px solid var(--correct);
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
-  padding: 1rem;
-  background: var(--surface);
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(180deg, rgb(20 26 22 / 92%) 0%, rgb(16 21 18 / 96%) 100%);
+  box-shadow:
+    0 0 28px rgb(143 163 150 / 20%),
+    inset 0 0 32px rgb(10 13 11 / 78%);
 
   h2 {
     margin-top: 0;
+    font-size: 1.6rem;
   }
 }
 
+// The table spans the same width as the guess box above it. The negative margin cancels
+// the spacing around the outer cells, so their edges line up with the input.
 .table-scroll {
-  margin-top: 1.5rem;
+  margin: 1.5rem -0.4rem 0;
   overflow-x: auto;
 }
 
 .guesses {
+  width: 100%;
+  // Every column gets the same width. On a narrow screen the table keeps this minimum and scrolls.
+  min-width: 38rem;
+  table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 0.35rem;
+  border-spacing: 0.4rem;
 
   thead th {
-    font-size: 0.85rem;
-    color: var(--text-muted);
+    font-family: var(--font-term);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-bright);
     text-align: center;
-    padding: 0 0.25rem;
+    padding: 0 0.25rem 0.35rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  thead th:first-child {
-    text-align: left;
+  thead th {
+    vertical-align: bottom;
+    overflow-wrap: anywhere;
   }
 }
 
 .hint {
   margin-top: 0.75rem;
+  font-family: var(--font-term);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
 
   p {
     margin: 0;
@@ -44,4 +62,16 @@
 
 .hint-later {
   color: var(--text-muted);
+}
+
+.give-up {
+  margin-top: 0.75rem;
+}
+
+.hint p:not(.hint-later) {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--partial);
+  border-radius: var(--radius);
+  background: var(--partial-bg);
+  color: #f3e4c3;
 }

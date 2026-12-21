@@ -6,14 +6,7 @@ import { ModeCard, ModeStatus } from './mode-card';
 @Component({
   imports: [ModeCard],
   template: `<ul>
-    <li
-      app-mode-card
-      mode="rig"
-      title="Rig"
-      description="Guess the Rig."
-      [status]="status()"
-      [statusText]="text()"
-    ></li>
+    <li app-mode-card mode="rig" title="Rig" [status]="status()" [statusText]="text()"></li>
   </ul>`,
 })
 class Host {

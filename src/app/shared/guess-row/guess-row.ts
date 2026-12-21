@@ -18,12 +18,22 @@ import { AttributeTile } from '../attribute-tile/attribute-tile';
     }
   `,
   styles: `
+    /* The guessed name, in a box the same size as the tiles next to it. */
     .guess-name {
-      text-align: left;
+      height: 5rem;
       padding: 0.5rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-raised);
+      text-align: center;
+      vertical-align: middle;
+      font-size: 0.85rem;
       font-weight: 600;
+      line-height: 1.25;
+      overflow-wrap: break-word;
     }
     .guess-name--correct {
+      border-color: var(--correct);
       color: var(--correct-text);
     }
   `,

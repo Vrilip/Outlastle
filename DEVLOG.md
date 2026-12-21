@@ -762,3 +762,82 @@
 **AI use**
 
 - I asked for friends, the header search, the friends column on `/stats` and confirm password. Claude Code wrote the SQL, the service, the components, the tests and this entry.
+
+## 2026-12-21: Terminal design and beta notice
+
+**What changed**
+
+- Restyled the site after my "Sinyala Terminal" design mock-up (a single HTML file made with Tailwind). The design is ported into the app's own SCSS and CSS variables, not by adding Tailwind.
+  - Dim green CRT palette, with IBM Plex Mono for body text, Oswald for headings and Share Tech Mono for labels (Google Fonts, linked in `index.html`).
+  - Mode links in the header look like terminal tabs. Cards and the result box are recessed "terminal" panels. The guess box has a `>_` prompt.
+  - Tiles use the mock-up's muted green, amber and crimson cells. They still show the ✓ / ~ / ✗ icon and text, so colour is never the only signal.
+  - Home page has the "Murkoff Corporation // Project Lathe" kicker above a large title.
+- New status bar above the navigation (`shared/status-bar`): today's puzzle date, a countdown to the next puzzle (midnight, Skopje time), and a **Screen effects** switch.
+- CRT overlays (scanlines, vignette, rolling refresh bar, colour fringe) are decoration only: `aria-hidden`, they never catch clicks, and the switch turns them off. The choice is saved on the device.
+- New footer on every page: "Outlastle is currently in beta", plus a fan-made disclaimer.
+
+**Design decisions**
+
+- The mock-up's muted grey-green text (`#5c6e62`) only reaches 3.5:1 contrast, below WCAG AA. Muted text uses `#8fa396` instead (6.9:1), and the corner vignette is lighter than in the mock-up so text near the edges stays readable.
+- With `prefers-reduced-motion`, the flicker and rolling bar are off. In Windows high-contrast mode the overlays are hidden.
+- The mock-up's own game logic, local stats and Random Trial were not copied. Only the look was used; the app's Supabase game stays as it is.
+- The countdown counts from Skopje's wall clock, so on the two days a year the clocks change it is an hour off for that day.
+
+**Checked**
+
+- 153 tests pass, including 4 new ones for the status bar (countdown, switch, saved setting). The build passes.
+- In the browser: home, a play page, the switch (turns the effects off and saves it) and a phone-width layout. No console errors.
+- Not checked: guess tiles with real guesses, since a guess on the test account would save a real result for today.
+
+**AI use**
+
+- Claude Code ported the mock-up into the Angular styles and wrote the status bar and footer. I chose the design, and asked for the beta notice.
+
+## 2026-12-21: Header on one line, cleaner home cards, bigger board cells
+
+**What changed**
+
+- Text has a slightly stronger red/cyan colour fringe (chromatic aberration). Mode tabs and outlined buttons get a softer version. The Screen effects switch still turns it off.
+- The header fits on one line on screens 1024px and wider, even for an admin (six tabs, search, name and Log out). The tabs and gaps are tighter, the search box is narrower, and a long username is cut short with "…". Smaller screens still wrap.
+- Home cards show only the mode name, today's status and the Daily / Endless buttons. The descriptions are gone.
+- Guess boards (Daily and Endless): the table now spans the same width as the guess box, with its outer edges lined up with the input. All columns are the same width, cells are taller (5rem) so values fit, and the guessed name is a box like the tiles. On a phone the table keeps a minimum width and scrolls sideways.
+- Fixed: the footer was drawn over the guess drop-down list.
+- I also reworded the home page intro myself.
+
+**Checked**
+
+- 153 tests pass and the build passes.
+- In the browser at 1024px and 1280px wide, logged in as an admin: the header is one line (60px tall). The board's left and right edges line up with the guess box to within 1px.
+- The board was checked with three wrong Daily Rig guesses, with database writes blocked in the page. Those guesses were then removed from the browser's storage, so today's Rig puzzle is unplayed again.
+
+**AI use**
+
+- Claude Code made the changes I asked for and checked them in the browser.
+
+## 2026-12-21: Activity calendar on the stats pages, Give up button
+
+**What changed**
+
+- New **Activity** calendar in the Daily puzzles part of `/stats` and a friend's stats page, between the streaks and "By mode". It works like GitHub's contribution graph.
+  - One square per day for the past year (53 Monday-to-Sunday weeks, ending today).
+  - The square gets greener for each daily board solved that day, from 1 to 4.
+  - A day turns gold when any board was solved on the first guess.
+  - Below it: a summary line ("N boards solved on M days in the past year, K gold days…") and a Less → More / First try legend.
+- The logic is a pure function in `game/activity.ts`. The calendar is `shared/activity-calendar`.
+- The **Give up** button in Endless now looks like the outlined Endless button on the home page, instead of a text link.
+
+**Accessibility**
+
+- The calendar is a real table with a caption, weekday row headers and "Week of …" column headers. Every square has its day written out for screen readers (for example "21.12.2026: 3 boards solved, one on the first try"), and the same text shows on hover.
+- It sits in a labelled region that scrolls sideways on a phone.
+- The legend is hidden from screen readers, since each square already says what it means.
+
+**Checked**
+
+- 162 tests pass, including new ones for the calendar logic and the component. The build passes.
+- In the browser: the calendar shows my one solved day (20.12) in green. The month labels read Jan to Dec, with no overlap. The Give up button matches. No console errors.
+- Not checked in the browser: a gold square, as the test account has no first-try solve. This is covered by the tests.
+
+**AI use**
+
+- Claude Code built the calendar and the button change I asked for.

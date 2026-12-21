@@ -30,7 +30,8 @@
         {{ guessesToHint() === 1 ? 'guess' : 'guesses' }}.
       </p>
     }
-    <button type="button" class="link-button" (click)="giveUp()">Give up</button>
+    <!-- Styled like the Endless button on the home page. -->
+    <button type="button" class="button-link--secondary give-up" (click)="giveUp()">Give up</button>
   </div>
 }
 

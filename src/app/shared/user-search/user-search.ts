@@ -89,7 +89,7 @@ const SEARCH_DELAY_MS = 250;
       display: block;
     }
     input[type='search'] {
-      width: 12rem;
+      width: 9.5rem;
       padding: 0.3rem 0.6rem;
     }
     .results {

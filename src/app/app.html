@@ -1,5 +1,12 @@
 <a class="skip-link" href="#main">Skip to content</a>
+<!-- CRT screen overlays: decoration only, switched off with the FX button. -->
+<div class="crt crt-vignette" aria-hidden="true"></div>
+<div class="crt crt-scanlines" aria-hidden="true"></div>
+<div class="crt crt-refresh" aria-hidden="true"></div>
+<div class="crt crt-chroma" aria-hidden="true"></div>
+
 <header class="site-header">
+  <app-status-bar />
   <nav aria-label="Main">
     <a class="brand" routerLink="/">Outlastle</a>
     <ul class="nav-links">
@@ -51,3 +58,11 @@
 <main id="main" tabindex="-1">
   <router-outlet />
 </main>
+
+<footer class="site-footer">
+  <p class="beta"><span class="beta-tag">Beta</span> Outlastle is currently in beta.</p>
+  <p>
+    An unofficial fan-made game inspired by Red Barrels' The Outlast Trials. Not affiliated with Red
+    Barrels.
+  </p>
+</footer>

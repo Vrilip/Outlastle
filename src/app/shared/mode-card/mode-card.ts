@@ -3,13 +3,12 @@ import { RouterLink } from '@angular/router';
 
 export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
 
-/** A home-page card for one mode: its name, a line about it, today's status, and Daily and Endless buttons. */
+/** A home-page card for one mode: its name, today's status, and Daily and Endless buttons. */
 @Component({
   selector: 'li[app-mode-card]',
   imports: [RouterLink],
   template: `
     <h2>{{ title() }}</h2>
-    <p class="mode-description">{{ description() }}</p>
     <p class="mode-status">
       <span aria-hidden="true">{{ icon[status()] }}</span>
       {{ statusText() }}
@@ -36,26 +35,33 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
     :host {
       display: flex;
       flex-direction: column;
-      padding: 1rem;
+      padding: 1.1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: linear-gradient(180deg, rgb(20 26 22 / 92%) 0%, rgb(16 21 18 / 96%) 100%);
+      box-shadow:
+        inset 0 1px 0 rgb(180 196 185 / 12%),
+        inset 0 0 32px rgb(10 13 11 / 78%),
+        0 12px 40px rgb(0 0 0 / 55%);
+      transition: border-color 0.2s ease;
+    }
+    :host(:hover) {
+      border-color: var(--border-strong);
     }
     :host(.mode-card--solved) {
       border-color: var(--correct);
     }
     h2 {
-      margin: 0 0 0.25rem;
-      font-size: 1.25rem;
-    }
-    .mode-description {
       margin: 0 0 0.75rem;
-      color: var(--text-muted);
-      flex: 1;
+      font-size: 1.25rem;
     }
     .mode-status {
       margin: 0;
-      font-weight: 600;
+      font-family: var(--font-term);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-bright);
     }
     :host(.mode-card--solved) .mode-status {
       color: var(--correct-text);
@@ -81,7 +87,6 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
 export class ModeCard {
   readonly mode = input.required<string>();
   readonly title = input.required<string>();
-  readonly description = input.required<string>();
   readonly status = input.required<ModeStatus>();
   /** e.g. "Solved in 4 guesses". */
   readonly statusText = input.required<string>();

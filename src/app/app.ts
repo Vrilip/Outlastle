@@ -1,10 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
+import { StatusBar } from './shared/status-bar/status-bar';
 import { UserSearch } from './shared/user-search/user-search';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UserSearch],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, StatusBar, UserSearch],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

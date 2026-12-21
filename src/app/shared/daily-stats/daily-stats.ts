@@ -2,16 +2,17 @@ import { Component, computed, input } from '@angular/core';
 import { Profile } from '../../core/auth.service';
 import { todaysPuzzle } from '../../core/puzzle-day';
 import { ResultRow, shownStreak } from '../../game/stats';
+import { ActivityCalendar } from '../activity-calendar/activity-calendar';
 import { ModeSummary } from '../mode-summary/mode-summary';
 import { StreakBadge } from '../streak-badge/streak-badge';
 
 /**
- * A player's daily-puzzle stats: their streaks, then their results by mode.
+ * A player's daily-puzzle stats: their streaks, an activity calendar, then their results by mode.
  * Used on /stats and on a friend's stats page, under an h2.
  */
 @Component({
   selector: 'app-daily-stats',
-  imports: [ModeSummary, StreakBadge],
+  imports: [ActivityCalendar, ModeSummary, StreakBadge],
   template: `
     <h3>Streaks</h3>
     <dl class="streaks">
@@ -23,6 +24,9 @@ import { StreakBadge } from '../streak-badge/streak-badge';
       A day counts toward the streak when at least one puzzle is solved. A perfect day needs all
       four modes solved.
     </p>
+
+    <h3>Activity</h3>
+    <app-activity-calendar [results]="results()" />
 
     <h3>By mode</h3>
     <app-mode-summary [results]="results()" [caption]="caption()" />

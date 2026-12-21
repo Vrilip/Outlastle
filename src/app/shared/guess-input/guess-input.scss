@@ -4,8 +4,11 @@
 
 label {
   display: block;
-  font-weight: 600;
   margin-bottom: 0.35rem;
+  font-family: var(--font-term);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-bright);
 }
 
 .combo {
@@ -17,6 +20,19 @@ label {
 input {
   flex: 1;
   min-width: 0;
+  padding-left: 2.4rem;
+}
+
+// The ">_" prompt from the terminal template. Generated content on a div, so it isn't read out.
+.combo::before {
+  content: '>_';
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-term);
+  color: var(--accent);
+  pointer-events: none;
 }
 
 ul {
@@ -29,7 +45,7 @@ ul {
   padding: 0.25rem 0;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
   box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
   max-height: 20rem;
@@ -40,9 +56,14 @@ li {
   padding: 0.5rem 0.75rem;
   cursor: pointer;
 
-  &:hover,
+  border-left: 3px solid transparent;
+
+  &:hover {
+    background: rgb(143 163 150 / 14%);
+  }
+
   &.active {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: rgb(143 163 150 / 22%);
+    border-left-color: var(--accent);
   }
 }

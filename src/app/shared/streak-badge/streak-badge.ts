@@ -17,19 +17,23 @@ import { Component, computed, input } from '@angular/core';
       padding: 0.75rem 1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: #0b0f0c;
     }
     dt {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-family: var(--font-term);
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
     dd {
       margin: 0;
     }
     .streak-value {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--text);
     }
   `,
 })

@@ -1,19 +1,32 @@
-// Colours are chosen to meet WCAG AA contrast on the dark background.
+// "Sinyala terminal" theme: a dim green CRT look. Colours meet WCAG AA contrast on the dark background
+// (checked: body text 14.5:1, muted text 6.9:1, tile text 9.7:1 or more).
 :root {
   color-scheme: dark;
-  --bg: #121212;
-  --surface: #1e1e1e;
-  --border: #4a4a4a;
-  --text: #ece9e4;
-  --text-muted: #b5b0a8;
-  --accent: #e0b84a;
-  --on-accent: #121212;
-  --correct: #2e7d32;
-  --correct-text: #8fd694;
-  --partial: #f2c94c;
-  --wrong: #b3261e;
-  --error-text: #ff9b91;
-  --radius: 6px;
+  --bg: #0a0d0b;
+  --surface: #101512;
+  --surface-raised: #141a16;
+  --border: #3d4d44;
+  --border-strong: #6b7f72;
+  --text: #d8e0da;
+  --text-muted: #8fa396;
+  --text-bright: #b4c4b9;
+  --accent: #8fa396;
+  --accent-hover: #b4c4b9;
+  --on-accent: #0a0d0b;
+  --correct: #4e8061;
+  --correct-bg: #22402e;
+  --correct-text: #9fd3b0;
+  --partial: #b3802d;
+  --partial-bg: #3d2c12;
+  --wrong: #963c44;
+  --wrong-bg: #3e1b1f;
+  --error-text: #f0a0a6;
+  --radius: 4px;
+  --font-body: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-term: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+  --chroma: -1px 0 rgb(255 35 60 / 38%), 1px 0 rgb(35 225 255 / 34%);
+  --chroma-soft: -0.6px 0 rgb(255 35 60 / 30%), 0.6px 0 rgb(35 225 255 / 26%);
 }
 
 *,
@@ -24,24 +37,84 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgb(143 163 150 / 8%) 0%, transparent 60%),
+    linear-gradient(180deg, #0a0d0b 0%, #101512 100%);
+  background-attachment: fixed;
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-body);
+  line-height: 1.55;
+  overflow-x: hidden;
+  text-shadow: var(--chroma);
+}
+
+// The FX switch in the header turns the CRT look off, including the colour fringe on text.
+body.fx-off {
+  text-shadow: none;
+}
+
+::selection {
+  background: rgb(78 128 97 / 45%);
+  color: var(--text);
 }
 
 a {
-  color: var(--accent);
+  color: var(--text-bright);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--text);
+  }
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--text-bright);
   outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  text-shadow:
+    -1.2px 0 rgb(255 35 60 / 32%),
+    1.2px 0 rgb(35 225 255 / 30%),
+    0 0 16px rgb(143 163 150 / 30%);
+}
+
+body.fx-off h1 {
+  text-shadow: none;
+}
+
+/* Small uppercase label in the terminal font, e.g. "Murkoff Corporation // Project Lathe". */
+.kicker {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-term);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* A recessed terminal panel, used for cards and result boxes. */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgb(20 26 22 / 92%) 0%, rgb(16 21 18 / 96%) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(180 196 185 / 12%),
+    inset 0 0 32px rgb(10 13 11 / 78%),
+    0 12px 40px rgb(0 0 0 / 55%);
 }
 
 main:focus {
@@ -56,15 +129,34 @@ h1 {
   color: var(--text-muted);
 }
 
-button {
+button,
+.button-link {
+  display: inline-block;
   font: inherit;
+  font-family: var(--font-term);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   padding: 0.5rem 1rem;
-  border: none;
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
+  text-decoration: none;
+  text-shadow: none;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 18px rgb(143 163 150 / 25%);
+    color: var(--on-accent);
+  }
 
   &:disabled {
     opacity: 0.6;
@@ -74,27 +166,36 @@ button {
 
 .link-button {
   background: none;
-  color: var(--accent);
+  border: none;
+  color: var(--text-bright);
   padding: 0;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   font-weight: inherit;
+
+  &:hover:not(:disabled) {
+    background: none;
+    box-shadow: none;
+    color: var(--text);
+  }
 }
 
-/* A link that looks like a button, for links that start something (Daily, Endless). */
-.button-link {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
+/* An outlined button-link, for the second choice next to a filled one (Endless next to Daily). */
 .button-link--secondary {
-  background: transparent;
-  color: var(--accent);
+  text-shadow: var(--chroma-soft);
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+  color: var(--text);
+
+  &:hover {
+    background: rgb(143 163 150 / 16%);
+    border-color: var(--accent);
+    color: var(--text);
+  }
 }
 
 input[type='text'],
@@ -102,12 +203,24 @@ input[type='email'],
 input[type='password'],
 input[type='search'] {
   font: inherit;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: #0b0f0c;
   color: var(--text);
   width: 100%;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: var(--border-strong);
+  }
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 16px rgb(143 163 150 / 25%);
+  }
 
   &[aria-invalid='true'] {
     border-color: var(--error-text);
@@ -160,7 +273,10 @@ input[type='search'] {
 
   thead th {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-family: var(--font-term);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 }
 
@@ -184,8 +300,103 @@ input[type='search'] {
   background: var(--accent);
   color: var(--on-accent);
   z-index: 100;
+  text-shadow: none;
 
   &:focus {
     top: 0.5rem;
+  }
+}
+
+// CRT overlays (see app.html). They sit above the page but never catch clicks.
+.crt {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.crt-vignette {
+  z-index: 39;
+  background: radial-gradient(circle at center, transparent 60%, rgb(4 6 5 / 55%) 100%);
+}
+
+.crt-scanlines {
+  z-index: 40;
+  opacity: 0.6;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgb(6 9 7 / 36%) 3px,
+    rgb(6 9 7 / 36%) 4px
+  );
+  animation: crt-flicker 6s infinite;
+}
+
+.crt-refresh {
+  z-index: 41;
+  inset: auto 0;
+  height: 11vh;
+  background: linear-gradient(
+    to bottom,
+    rgb(143 163 150 / 0%) 0%,
+    rgb(143 163 150 / 3.5%) 50%,
+    rgb(143 163 150 / 0%) 100%
+  );
+  animation: crt-roll 9s linear infinite;
+}
+
+.crt-chroma {
+  z-index: 42;
+  box-shadow:
+    inset 3px 0 18px rgb(255 35 60 / 9%),
+    inset -3px 0 18px rgb(35 225 255 / 9%),
+    inset 0 0 46px rgb(6 9 7 / 45%);
+}
+
+body.fx-off .crt {
+  opacity: 0;
+}
+
+@keyframes crt-flicker {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  92% {
+    opacity: 0.59;
+  }
+  93% {
+    opacity: 0.64;
+  }
+  94% {
+    opacity: 0.58;
+  }
+}
+
+@keyframes crt-roll {
+  from {
+    top: -12vh;
+  }
+  to {
+    top: 108vh;
+  }
+}
+
+// No flicker or rolling bar for people who ask for less motion.
+@media (prefers-reduced-motion: reduce) {
+  .crt-scanlines {
+    animation: none;
+  }
+
+  .crt-refresh {
+    display: none;
+  }
+}
+
+/* Keep the page readable in forced-colours (Windows high contrast) mode. */
+@media (forced-colors: active) {
+  .crt {
+    display: none;
   }
 }
