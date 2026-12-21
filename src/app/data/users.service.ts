@@ -8,8 +8,8 @@ const PROFILE_COLUMNS =
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Reads other users' profiles, for the admin pages. For anyone but an admin, RLS
- * only returns their own row, so a player calling this sees just themselves.
+ * Reads other users' profiles, for the admin pages and friends' stats. RLS returns
+ * every row to an admin; a player gets their own row and their friends' rows only.
  */
 @Service()
 export class UsersService {

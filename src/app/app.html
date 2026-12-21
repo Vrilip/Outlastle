@@ -30,6 +30,7 @@
     </ul>
     <div class="nav-account">
       @if (auth.isLoggedIn()) {
+        <app-user-search />
         @if (auth.profile(); as profile) {
           <span class="nav-user">{{ profile.username }}</span>
         }

@@ -36,6 +36,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/stats/stats').then((m) => m.Stats),
   },
   {
+    path: 'users/:id',
+    title: 'Friend · Outlastle',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/user-stats/user-stats').then((m) => m.UserStats),
+  },
+  {
     path: 'admin',
     title: 'Admin · Outlastle',
     canActivate: [adminGuard],

@@ -7,6 +7,7 @@ import {
   minLength,
   pattern,
   required,
+  validate,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -78,6 +79,25 @@ import { AuthService } from '../../core/auth.service';
           </p>
         </div>
 
+        <div class="field">
+          <label for="register-confirm-password">Confirm password</label>
+          <input
+            id="register-confirm-password"
+            type="password"
+            autocomplete="new-password"
+            [formField]="registerForm.confirmPassword"
+            [attr.aria-invalid]="hasError(registerForm.confirmPassword)"
+            [attr.aria-describedby]="
+              hasError(registerForm.confirmPassword) ? 'register-confirm-password-error' : null
+            "
+          />
+          @if (hasError(registerForm.confirmPassword)) {
+            <p id="register-confirm-password-error" class="field-error">
+              {{ registerForm.confirmPassword().errors()[0].message }}
+            </p>
+          }
+        </div>
+
         @if (serverError()) {
           <p class="form-error" role="alert">{{ serverError() }}</p>
         }
@@ -97,7 +117,7 @@ export class Register {
   protected readonly serverError = signal<string | null>(null);
   /** True when Supabase wants the email confirmed before the first login. */
   protected readonly confirmEmailSent = signal(false);
-  private readonly model = signal({ username: '', email: '', password: '' });
+  private readonly model = signal({ username: '', email: '', password: '', confirmPassword: '' });
 
   protected readonly registerForm = form(
     this.model,
@@ -111,6 +131,13 @@ export class Register {
       email(f.email, { message: 'Enter a valid email address.' });
       required(f.password, { message: 'Choose a password.' });
       minLength(f.password, 8, { message: 'Use at least 8 characters.' });
+      required(f.confirmPassword, { message: 'Type your password again.' });
+      // Must match exactly, character for character. The account isn't created until it does.
+      validate(f.confirmPassword, ({ value, valueOf }) =>
+        value() === '' || value() === valueOf(f.password)
+          ? null
+          : { kind: 'passwordMismatch', message: 'The passwords don’t match.' },
+      );
     },
     {
       submission: {

@@ -450,3 +450,102 @@ drop policy if exists "Admins read all endless stats" on public.endless_stats;
 create policy "Admins read all endless stats" on public.endless_stats
   for select to authenticated
   using ((select public.is_admin()));
+
+
+-- =====================================================================
+-- Friends (added 2026-12-21)
+-- Adding a friend is one-way, like following: once you add someone, you can
+-- see their profile, daily results and Endless stats. They don't have to add
+-- you back, and adding them doesn't let them see yours.
+-- =====================================================================
+
+create table if not exists public.friends (
+  user_id    uuid not null references public.profiles (id) on delete cascade,
+  friend_id  uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+
+alter table public.friends enable row level security;
+
+-- You can see, add and remove only your own friends.
+drop policy if exists "Users read own friends" on public.friends;
+create policy "Users read own friends" on public.friends
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users add own friends" on public.friends;
+create policy "Users add own friends" on public.friends
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users remove own friends" on public.friends;
+create policy "Users remove own friends" on public.friends
+  for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- Whether the logged-in user has added `target` as a friend. The policies
+-- below call it. security definer so it reads friends without going through RLS.
+create or replace function public.is_friend(target uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.friends
+    where user_id = (select auth.uid()) and friend_id = target
+  );
+$$;
+
+-- Your friends' profiles, daily results and Endless stats can be read, never changed.
+drop policy if exists "Users read friends' profiles" on public.profiles;
+create policy "Users read friends' profiles" on public.profiles
+  for select to authenticated
+  using ((select public.is_friend(id)));
+
+drop policy if exists "Users read friends' results" on public.game_results;
+create policy "Users read friends' results" on public.game_results
+  for select to authenticated
+  using ((select public.is_friend(user_id)));
+
+drop policy if exists "Users read friends' endless stats" on public.endless_stats;
+create policy "Users read friends' endless stats" on public.endless_stats
+  for select to authenticated
+  using ((select public.is_friend(user_id)));
+
+-- Finds players by username (part of it, ignoring case), for the search box
+-- in the header. Returns only id and username, so profiles stay private to
+-- everyone else. Needs at least 2 characters; leaves you out; at most 10 names.
+create or replace function public.search_users(p_query text)
+returns table (id uuid, username text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  q text := btrim(coalesce(p_query, ''));
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Log in to search for players';
+  end if;
+  if length(q) < 2 then
+    return;
+  end if;
+  -- % and _ match anything in LIKE; usernames contain _, so escape them.
+  q := replace(replace(replace(q, '\', '\\'), '%', '\%'), '_', '\_');
+  return query
+    select p.id, p.username
+    from public.profiles p
+    where p.username ilike '%' || q || '%'
+      and p.id <> (select auth.uid())
+    order by length(p.username), p.username
+    limit 10;
+end;
+$$;
+
+revoke execute on function public.search_users(text) from public, anon;
+grant execute on function public.search_users(text) to authenticated;

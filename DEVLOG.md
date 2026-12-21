@@ -731,3 +731,34 @@
 **AI use**
 
 - I asked for Endless on the home page, database-backed Endless streaks and the split stats page. Claude Code wrote the SQL, the service, the board, home, stats and admin changes, the tests and this entry.
+
+## 2026-12-21: Friends, player search and confirm password
+
+**What changed**
+
+- `supabase/schema.sql`: new Friends block.
+  - `friends` table (`user_id`, `friend_id`, `created_at`), one row per friend you've added. You can only read, add and remove your own rows.
+  - `is_friend(target)`, a `security definer` function like `is_admin()`. New policies use it so you can read the profile, `game_results` and `endless_stats` of anyone you've added. Nobody can change them.
+  - `search_users(query)`: id and username of up to 10 players whose username contains the text (at least 2 characters, ignoring case, never you). It only returns those two columns, so searching doesn't open up anyone's profile.
+- Header: once logged in, a "Find players" search box sits left of the username. Results show **Add** for other players and a **Stats** link for friends. After adding, focus moves to the new Stats link, and screen readers hear how many players were found and who was added. Escape or clicking outside closes the results.
+- `/stats`: friends take the right-hand eighth of the page (a 7 : 1 grid; on a phone the list drops below the stats). Hovering over a friend, or tabbing to them, shows their daily streaks (current, longest, perfect). The streaks stay open while the pointer moves onto them, and Escape hides them. Clicking a friend opens their stats.
+- New `/users/:id` page (logged in only): the friend's stats laid out like `/stats` (Daily puzzles, then Endless), with a button to remove them. Anyone you haven't added shows as "You can only see the stats of players you've added as friends".
+- The streaks and by-mode table moved into a shared `DailyStats` component, used by `/stats` and the friend page.
+- Register: a **Confirm password** field. The account is only created when it matches the password exactly, character for character; otherwise it says "The passwords don't match."
+
+**Plan change**
+
+- The plan had friend *requests* (pending, then accepted) and kept friends' tables closed, showing only a leaderboard through functions. I asked instead for players to be searchable and added straight away, and for a friend's whole stats page. So adding is one-way, like following: adding someone lets you see their stats; they don't have to add you back, and it doesn't let them see yours. The `/friends` page and the request count in the nav are dropped; the leaderboard is still to do.
+
+**Checked**
+
+- `ng test` (149 tests) and `ng build` pass. New tests cover the search box (no search under 2 characters, matches, adding, Escape), the friends list (empty, link and streaks, Escape), the friend page (stats, not a friend, remove) and confirm password (mismatch blocks sign-up, exact match signs up).
+- In the browser on the local server: the register page shows Confirm password, and different passwords show the error.
+- After I ran the Endless and Friends SQL in Supabase: logged out, `friends` and `endless_stats` return nothing and `search_users()` and `record_endless_round()` refuse the call.
+- In the browser on the local server, logged in as FilipTest2: searching "te" found FilipTest1 and BathroomToaster but not me; Add put FilipTest1 in the friends column and moved focus to the Stats link; the friend was still there after a reload; hovering showed their daily streaks; clicking opened their stats page; Remove took me back to `/stats` with no friends. No console errors.
+- Fixed while checking: there was a small gap between a friend's name and their streaks, so the streaks closed while the pointer moved onto them. The gap is now covered.
+- Not checked: that a player can't open the stats of someone they haven't added. My test account is an admin, and admins can read everyone. Logged out, those tables return nothing.
+
+**AI use**
+
+- I asked for friends, the header search, the friends column on `/stats` and confirm password. Claude Code wrote the SQL, the service, the components, the tests and this entry.
