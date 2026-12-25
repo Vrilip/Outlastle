@@ -1,843 +1,804 @@
 # Outlastle Dev Log
 
-## 2026-12-08: Backend switch from MySQL + Express to Supabase
+This is my log of every change to Outlastle, in date order: what I changed, why, what I rejected, and what broke. I built the project with Claude Code, so "I" covers both what I did myself and what I had it do for me. The **AI use** line in each entry says who did what.
 
-> Draft written by Claude Code from PLAN.md section 0. Rewrite it in your own words before you submit.
+## 2026-12-08: I switched the backend from MySQL + Express to Supabase
 
-**What changed**
+**What I changed**
 
-- The proposal planned a Node.js + Express API in front of a MySQL database. That is replaced by Supabase: hosted Postgres, built-in auth, and an API the Angular app calls directly with `@supabase/supabase-js`.
-- Created the Supabase project (region: Frankfurt). The project URL and publishable key are in `src/environments/environment.ts`.
+- My proposal planned a Node.js + Express API in front of a MySQL database. I replaced both with Supabase: hosted Postgres, built-in auth, and an API that the Angular app calls directly with `@supabase/supabase-js`.
+- I created the Supabase project in the Frankfurt region. The project URL and publishable key are in `src/environments/environment.ts`.
 
 **Why**
 
-- No Express server to write, host and keep running. The backend isn't graded, so it should be as thin as possible.
-- No separate database hosting. Supabase hosts Postgres, auth and the API in one place.
-- Auth (sign-up, login, sessions, password hashing) comes built in, instead of hand-rolling JWTs.
-- Supabase is named as an allowed backend in the project guidelines.
+- The backend isn't graded, so I want it as thin as possible. This way I don't have to write, host and keep an Express server running.
+- The database, auth and API are all hosted in one place, so I don't need separate database hosting.
+- Sign-up, login, sessions and password hashing are built in. I don't have to write my own JWT handling.
+- The project guidelines name Supabase as an allowed backend.
 - Admin security moves into the database as row-level security (RLS) policies, so it can't be bypassed from the browser.
-- The free plan (500 MB database, 50,000 monthly active users) is far more than this project needs.
+- The free plan (500 MB database, 50,000 monthly active users) is far more than I need.
 
-**Rejected options**
+**What I rejected**
 
-- **Own Express API + MySQL** (the original proposal): more code and two extra things to host, for a part of the project that isn't graded.
-- **Firebase:** a NoSQL document store. Streaks, unique (user, day, mode) results and per-user stats are relational data, and are easier to express in SQL with triggers and constraints.
+- **My own Express API + MySQL**, as in the proposal: more code and two extra things to host, for a part that isn't graded.
+- **Firebase:** it's a NoSQL document store. My data is relational (streaks, per-user stats, one result per user, day and mode), and that's easier to do in SQL with triggers and constraints.
 
-**Trade-offs and to-dos**
+**Trade-offs**
 
-- Free Supabase projects pause after a week of no activity. Open the app every few days until grades are out (noted in the README).
-- The proposal promised a MySQL schema. All database handling is now done through Supabase: the Postgres schema is in `supabase/schema.sql`, and there is no separate MySQL version.
+- Free Supabase projects pause after a week without activity, so I have to open the app every few days until grades are out. I noted this in the README.
+- I promised a MySQL schema in the proposal. There is no MySQL version now, only the Postgres schema in `supabase/schema.sql`.
 
-## 2026-12-11: Project layout set up
+**AI use**
 
-**What changed**
+- Claude Code drafted this entry from my plan.
 
-- Renamed the core files to the planned names: `auth.ts` → `auth.service.ts` (class `Auth` → `AuthService`), `auth-guard.ts` → `auth.guard.ts`, `admin-guard.ts` → `admin.guard.ts`, along with their `.spec.ts` files and imports.
-- Added `supabase/schema.sql` (empty) and `supabase/seed/`.
-- Added placeholder files `core/puzzle-day.ts`, `game/attribute-types.ts` and `game/compare.ts` (comments only, no logic yet).
-- Added empty folders with `.gitkeep`: `game/modes/`, `data/`, `features/{home,play,stats,auth,admin,admin-user}/`, `shared/{guess-input,guess-row,attribute-tile,mode-card,streak-badge,stats-chart,user-table,async-state}/`.
-- Added this DEVLOG.
+## 2026-12-11: I set up the Angular project
+
+**What I changed**
+
+- I added the Angular app, with its first `AuthService`, auth guard and admin guard files, still empty of real logic.
+- I added the Supabase client (`core/supabase.client.ts`) and the environment files.
+- I added `netlify.toml` for hosting on Netlify. It sends every path to `index.html`, so refreshing a deep link doesn't give a 404.
+- I added `CLAUDE.md`, the coding instructions for Claude Code, and `.mcp.json`, which connects it to the Angular CLI.
+
+## 2026-12-11: I set up the project layout
+
+**What I changed**
+
+- I renamed the core files to the names in my plan: `auth.ts` → `auth.service.ts` (class `Auth` → `AuthService`), `auth-guard.ts` → `auth.guard.ts`, `admin-guard.ts` → `admin.guard.ts`, with their spec files and imports.
+- I added an empty `supabase/schema.sql` and the `supabase/seed/` folder.
+- `core/puzzle-day.ts`, `game/attribute-types.ts` and `game/compare.ts` exist as placeholders with only comments in them, and the game modes, data services, pages and shared components have empty folders.
+- I started this DEVLOG.
 
 **Why**
 
-- So the repo matches the layout in PLAN.md before real work starts.
+- I wanted the repo to match my planned layout before the real work started.
 
 **AI use**
 
 - Claude Code made the renames and the empty skeleton. It wrote no logic.
 
-## 2026-12-11: Routes and placeholder pages (PLAN tasks for Dec 9)
+## 2026-12-11: I added the routes and placeholder pages
 
-**What changed**
+**What I changed**
 
-- Added a placeholder page component for every route in PLAN.md section 2: `features/home/home.ts`, `play/play.ts`, `auth/login.ts`, `auth/register.ts`, `stats/stats.ts`, `admin/admin.ts`, `admin-user/admin-user.ts`, plus `features/not-found/not-found.ts` for the `**` route. Each one just shows a heading and a line of text.
-- `app.routes.ts`: all routes, each lazy-loaded with `loadComponent` and given a page title. `/stats` uses `authGuard`; `/admin` and `/admin/users/:id` use `adminGuard`. Both guards still return `true` until auth is built (Dec 10).
-- `app.config.ts`: added `withComponentInputBinding()`, so `:mode` and `:id` arrive as component `input()`s instead of being read from `ActivatedRoute`.
-- Replaced the Angular welcome page in `app.html` with a minimal shell: a nav bar of links and a `<main>` around the `<router-outlet>`. Updated `app.spec.ts` to match.
-- Rewrote `README.md` for the project (stack, running locally, routes, Supabase key note, free-plan pause note). The live URL was added on Dec 14: https://outlastle.netlify.app/
+- I added a placeholder page for every route in my plan: home, play, login, register, stats, admin, one user's admin page, and a not-found page. Each one only had a heading and a line of text.
+- I added all the routes in `app.routes.ts`. Each page is lazy-loaded and has its own title. `/stats` uses `authGuard`, and the two admin pages use `adminGuard`. Both guards let everyone through until I built auth.
+- I added `withComponentInputBinding()` in `app.config.ts`, so `:mode` and `:id` arrive as component inputs and I don't have to read them from `ActivatedRoute`.
+- I replaced the Angular welcome page with a simple shell: a nav bar and a `<main>` around the router outlet. I updated `app.spec.ts` to match.
+- I rewrote the README for this project: stack, running it locally, routes, the Supabase key and the free-plan pause.
 
 **Why**
 
-- These are the Dec 9 "skeleton + deploy" tasks from PLAN.md. Lazy loading keeps each page in its own small chunk, so the first load stays small.
-- The SPA fallback was already in `netlify.toml` (`/* → /index.html 200`). It does the same job as `public/_redirects`, so refreshing `/play/rig` shouldn't 404.
+- Lazy loading puts each page in its own small file, so the first load stays small.
 
 **Checked**
 
-- `ng build` passes (8 lazy chunks, one per page) and `ng test` passes (5 tests).
-
-**Still to do (needs the Netlify account)**
-
-- Confirm automatic deploys from `main` are on, open the live `/play/rig` and refresh it to check it doesn't 404, and put the live URL in the README.
+- The build passes with 8 lazy chunks, one per page, and 5 tests pass.
+- I still had to confirm the Netlify deploy and that refreshing `/play/rig` works on the live site. I closed that on Dec 20.
 
 **AI use**
 
-- Claude Code wrote the placeholder components, routes, app shell and README, and drafted the Dec 8 entry above.
+- Claude Code wrote the placeholder pages, routes, app shell and README.
 
-## 2026-12-13: Database, auth, Character and Rig modes, saving results (PLAN tasks for Dec 10–12)
+## 2026-12-13: I built the database, auth, and the Character and Rig modes
 
-**What changed**
+**What I changed**
 
-- `supabase/schema.sql`: tables `profiles`, `game_results` (unique on user, day and mode), `characters`, `maps`, `rigs`, `rig_tiers`, `amps`. RLS is on for every table: dataset tables are readable by anyone; a user can read only their own profile; a user can read and insert only their own results, and only for today or yesterday in Skopje time. There are no update policies, so nobody can change their own role or streaks from the browser. The `handle_new_user` trigger creates the profile row from the username sent at sign-up.
-- `supabase/seed/rigs.sql` and `characters.sql`: templates only, no rows yet.
-- `core/supabase.client.ts` is now an injection token (`SUPABASE`), so tests can swap in a fake client (`src/testing/fake-supabase.ts`).
-- `AuthService`: `signUp`, `signIn`, `signOut`, with `user`, `profile` and `isLoggedIn` as signals. `authGuard` sends logged-out users to `/login?returnUrl=…`; the new `guestGuard` keeps logged-in users off `/login` and `/register`.
-- Login and register pages built with Signal Forms. The nav shows Log in/Register, or the username and Log out.
-- `core/puzzle-day.ts`: Skopje date and day number, `mulberry32`, seeded Fisher–Yates shuffle, and `pickDaily` (sort the pool by id, shuffle with the mode's seed, step one item per day from `LAUNCH_DAY` = 2026-12-14).
-- `game/attribute-types.ts` + `game/compare.ts`: the comparison engine (exact, partial, numeric, ordered) and the Rig rule: right Rig at the wrong tier makes the Rig tile partial.
-- `game/modes/`: one config per mode. Character compares role, affiliation, games (partial) and first appearance (ordered by game release). Rig compares Rig, tier, cooldown and uses; every (Rig, tier) pair is its own answer.
-- `data/`: `DatasetService` (loads the pools), `ResultsService` (finds and saves results), `GuessStorageService` (keeps today's guesses in localStorage).
-- Shared components: `guess-input` (autocomplete using the ARIA combobox pattern), `guess-row`, `attribute-tile` (colour, icon and a text label, plus "Higher"/"Lower"), and `async-state` (loading, error with retry, empty).
-- `/play/character` and `/play/rig` are playable. A win is saved to `game_results` when logged in, including a win made as a guest before logging in. A day already solved (on this device or saved in the database) can't be replayed. Map and Amp show "not ready yet".
-- Global styles: dark theme with AA-contrast colours, visible focus rings, a skip link.
+- **Database:** I added the tables `profiles`, `game_results` (one row per user, day and mode), `characters`, `maps`, `rigs`, `rig_tiers` and `amps`. A trigger creates a profile when someone signs up.
+- **Security:** RLS is on for every table. Anyone can read the game data. A user can only read their own profile and results, and can only add their own results, for today or yesterday in Skopje time. There are no update policies, so nobody can change their role or streaks from the browser.
+- **Seed files:** I added templates for Rigs and Characters, with no rows yet.
+- **Auth:** `AuthService` can sign up, log in and log out, and keeps the user and profile as signals. `authGuard` sends logged-out users to the login page and brings them back afterwards. I also added `guestGuard`, for keeping logged-in users off the login and register pages.
+- **Login and register pages:** I built both with Signal Forms. The nav shows Log in and Register, or the username and Log out.
+- **Daily puzzle:** `core/puzzle-day.ts` works out the date in Skopje and picks the answer. It sorts the pool by id, shuffles it with a fixed seed per mode, and moves one item per day from the launch day, 2026-12-14.
+- **Comparison engine:** `game/compare.ts` compares four kinds of attributes: exact, partial, numeric and ordered. Rigs have an extra rule: the right Rig at the wrong tier counts as partial.
+- **Mode configs:** each mode has its own small config in `game/modes/`. Character compared role, affiliation, games and first appearance. Rig compared Rig, tier, cooldown and uses, and every Rig and tier pair is its own answer.
+- **Data services:** `DatasetService` loads the answer pools, `ResultsService` finds and saves results, and `GuessStorageService` keeps today's guesses in localStorage.
+- **Shared components:** I added the guess input with autocomplete, the guess row, the attribute tile (colour, icon and text, plus Higher or Lower), and a loading, error and empty state.
+- **Playing:** Character and Rig became playable. A win is saved when you're logged in, including a win you made as a guest before logging in. You can't replay a day you've already solved. Map and Amp said "not ready yet".
+- **Styles:** I added a dark theme with readable contrast, visible focus rings and a skip link.
 
 **Why**
 
-- The Supabase client became a token because a plain export could not be replaced in tests without touching the network.
-- Results are inserted only on a win, so `solved` is always true for now. There's no guess limit, as in Loldle.
-- The date check in the insert policy stops anyone from saving results for past or future days from the browser console. Yesterday is allowed too, so a win right at midnight still saves.
-- A Tier tile was added to Rig mode, which the proposal didn't list. Without it, two tiers with the same cooldown and uses can't be told apart. Remove it if it makes the mode too easy.
+- I turned the Supabase client into an injection token (`SUPABASE`), because a plain export couldn't be replaced in tests without touching the network.
+- I only save a result on a win, so `solved` is always true. There's no guess limit, as in Loldle.
+- The date check stops anyone from saving results for other days from the browser console. I allow yesterday too, so a win right at midnight still saves.
+- I added a Tier tile to Rig mode, which wasn't in my proposal. Without it, two tiers with the same cooldown and uses can't be told apart.
 
 **Checked**
 
-- `ng build` passes. `ng test` passes: 54 tests, including `puzzleDay` (midnight in Skopje, summer time, a UTC-8 device), selection (same day gives the same answer, no repeat in a cycle), one `compare` test per attribute type, and the Rig wrong-tier case.
-- Not yet checked: `schema.sql` hasn't been run, the dataset tables are empty, and nothing has been tried against the real Supabase project. The RLS test from PLAN section 3 still needs doing.
+- The build passes and 54 tests pass. They cover midnight in Skopje, summer time, a device in another time zone, the daily pick, every kind of comparison and the wrong-tier case.
+- At this point I hadn't run `schema.sql` or tried anything against the real database, and the game tables were empty.
 
-**Open decisions**
+**Still open that day**
 
-- Adding an item to a pool reshuffles it and changes past answers (PLAN 4b). Choosing seasons or a schedule table is still to do.
-- Supabase asks new users to confirm their email by default. The register page handles this, but turning it off under Authentication → Sign In / Providers makes testing faster.
-- The initial bundle is 499 kB, right at the 500 kB warning budget. Most of that is the Supabase client, which the nav needs on every page.
+- Adding an item reshuffled the pool and changed past answers. I solved this on Dec 20.
+- Supabase asks new users to confirm their email by default. The register page handles this.
+- The first load was 499 kB, right at the 500 kB warning limit.
 
 **AI use**
 
-- Claude Code wrote all of the above: schema, auth, puzzle-day, compare engine, mode configs, services, components, tests, and this entry.
+- Claude Code wrote all of this: the schema, auth, puzzle day, comparison engine, mode configs, services, components and tests.
 
-## 2026-12-13: Rig data added
+## 2026-12-13: I added the Rig data
 
-**What changed**
+**What I changed**
 
-- `rig_tiers` in `supabase/schema.sql`: `cooldown_seconds` is now text, and a new text column `range_m` holds the effect range. Each holds one number, or two as `'a, b'`: Blind's range is `'smoke range, trigger range'` (e.g. `'2.25, 1.5'`), and Barricade's cooldown is `'cooldown, install time'` (e.g. `'90, 3.5'`). Blind from Recharge (tier 5) on carries a second cooldown value of 30 (e.g. `'180, 30'`), and every X-Ray tier a second value of 8 (e.g. `'10, 8'`). Every cooldown in the seed is quoted as a string, even single numbers. A check constraint keeps that format. `alter table` statements bring a table made by an earlier run up to date.
-- `supabase/seed/rigs.sql` now holds real rows: 6 Rigs (Stun, Blind, Heal, X-Ray, Barricade, Jammer) × 8 tiers = 48 Rig answers, taken from the Outlast Wiki (see `RIGS_DATA.md`).
-- `DatasetService` reads `cooldown_seconds` as text and keeps the first number, so the Cooldown tile still compares numbers.
+- I filled `supabase/seed/rigs.sql` with 6 Rigs (Stun, Blind, Heal, X-Ray, Barricade, Jammer) × 8 tiers, so 48 answers. The numbers come from the Outlast Wiki, and `RIGS_DATA.md` shows where.
+- I changed `cooldown_seconds` to text and added a text column `range_m`. Each holds one number, or two written as `'a, b'`:
+  - Blind's range is its smoke range and trigger range.
+  - Barricade's cooldown is its cooldown and install time.
+  - Blind has a second cooldown value of 30 from tier 5, and X-Ray has a second value of 8 at every tier.
+- A check constraint keeps that format, and `schema.sql` updates a table made by an earlier run.
+- `DatasetService` read the text and kept only the first number, so the Cooldown tile still compared numbers.
 
 **Why**
 
-- Blind has two ranges and Barricade has an install time. Separate nullable columns (`trigger_range_m`, `install_time_s`) were tried first, then dropped: putting the second value next to the first, as text, is simpler to read and to enter.
-- The trade-off is that the database can't compare these values as numbers, so the app parses them.
+- Some Rigs have two values where the table had room for one. I tried separate nullable columns first and dropped them, because one text value is easier to read and to enter.
+- The trade-off is that the database can't compare these values as numbers, so the app has to parse them.
 
-**Open decisions**
+**Decisions about the data**
 
-- X-Ray's `cooldown_seconds` holds its total charge, and Jammer's holds its start cooldown (the real one depends on the target).
-- Conditional effects (Stun tier 5, Blind tier 5) aren't stored.
-- The Knife (Imposter Rig) is left out.
-- Range isn't shown in the game yet: Rig mode still compares Rig, tier, cooldown and uses.
-
-**AI use**
-
-- Claude Code wrote the schema change, the seed file and this entry.
-
-## 2026-12-13: Partial tiles show only "Partial"
-
-**What changed**
-
-- A partial tile now reads "~ Partial" instead of "~ Partly right", and the guess summary for screen readers says "partial" too.
-- The tile shows a Higher/Lower arrow only on a wrong verdict, so a partial tile never shows one, even if a mode's compare rule returns an arrow with it.
-- New test in `attribute-tile.spec.ts` checks this.
+- X-Ray's cooldown holds its total charge, and the Jammer's holds its start cooldown, because the real one depends on the target.
+- I don't store conditional effects (Stun tier 5 and Blind tier 5).
+- I left out the Knife, which is an Imposter Rig.
 
 **AI use**
 
-- Claude Code made the change, the test and this entry.
+- Claude Code wrote the schema change and the seed file.
 
-## 2026-12-13: Rig mode shows Range and both cooldown values
+## 2026-12-13: I simplified the partial tiles
 
-**What changed**
+**What I changed**
 
-- Rig guesses now have a Range column (from `rig_tiers.range_m`), after Uses.
-- Cooldown and Range keep every number from the database instead of only the first, so Barricade shows "72 s, 3.5 s" (cooldown, install time) and Blind shows "4.25 m, 1.5 m" (smoke range, trigger range).
-- New `compareNumberLists` rule for these columns: every number equal → correct; first number different → wrong with a Higher/Lower arrow for that first number; first number equal but the rest different (e.g. Barricade 72, 3.5 vs 72, 2.5, or Blind 180 vs 180, 30) → partial, with no arrow.
-- Tests for the new rule, the parsing and the Rig mode columns.
+- A partial tile now says "Partial" instead of "Partly right". The guess summary for screen readers says "partial" too.
+- A tile only shows a Higher or Lower arrow when the guess is wrong, so a partial tile never shows one.
+- I added a test for this.
+
+**AI use**
+
+- Claude Code made the change and the test.
+
+## 2026-12-13: I made Rig mode show Range and both cooldown values
+
+**What I changed**
+
+- Rig guesses have a new Range column after Uses.
+- Cooldown and Range now show every number instead of only the first. Barricade shows "72 s, 3.5 s" and Blind shows "4.25 m, 1.5 m".
+- I added a rule for comparing two numbers (`compareNumberLists`):
+  - Every number the same: correct.
+  - First number different: wrong, with an arrow for that first number.
+  - First number the same but the rest different: partial, with no arrow.
+- I added tests for the rule, the parsing and the Rig columns.
 
 **Why**
 
-- One arrow can only point one way, so it follows the main value (the cooldown or the main range). Partial tells the player the main value is right but the second one isn't.
+- One arrow can only point one way, so it follows the main value. Partial tells the player that the main value is right but the second one isn't.
 
 **AI use**
 
-- Claude Code made the change, the tests and this entry.
+- Claude Code made the change and the tests.
 
-## 2026-12-13: Repo contents
+## 2026-12-13: I cleaned up what's in the repo
 
-**What changed**
+**What I changed**
 
-- `RIGS_DATA.md` (where the Rig numbers come from) is now in the repo.
-- `PLAN.md` is no longer tracked and is listed in `.gitignore`. The file stays on disk as personal notes.
-
-**AI use**
-
-- Claude Code made the change and this entry.
-
-## 2026-12-13: Character mode switched to affiliation, game origin, gender and career
-
-**What changed**
-
-- The `characters` table now has `affiliation`, `game_origin`, `gender` and `career` (a list). `role`, `games` and `first_appearance` are dropped. `schema.sql` drops and adds the columns itself when it is run again, which works because the table has no rows yet.
-- `game_origin` only accepts the four game names (a check constraint), and `career` must hold at least one career.
-- Character mode compares: Affiliation, Game origin and Gender exactly (correct or wrong, no Higher/Lower arrow); Career as a list, so all careers the same → correct, at least one shared → partial, none shared → wrong.
-- `supabase/seed/characters.sql` template rewritten for the new columns, with notes on how to fill it in.
-- Tests for the new Character columns.
-
-**Why**
-
-- These columns were chosen to describe the characters better. Game origin is just which game a character comes from, so an arrow toward an older or newer game wasn't wanted.
-
-**AI use**
-
-- Claude Code made the change, the tests and this entry.
-
-## 2026-12-13: Text comparisons ignore case
-
-**What changed**
-
-- Exact and list comparisons now ignore upper/lower case and spaces at the start or end, so 'Murkoff' matches 'murkoff' and 'REAGENT' counts as a shared career with 'Reagent'.
-- This is in the shared comparison engine (`compare.ts`), so the Map and Amp modes get it too.
-- Tests for the new rule.
-
-**Why**
-
-- A capital letter typed differently in the dataset shouldn't turn a right answer into a wrong tile.
-
-**AI use**
-
-- Claude Code made the change, the tests and this entry.
-
-## 2026-12-13: Affiliation is a list, with partial matches
-
-**What changed**
-
-- `characters.affiliation` is now a list (`text[]`), like `career`. A character can belong to more than one group, e.g. `'{"Ex-Pop", "Murkoff"}'`.
-- The Affiliation tile works like Career: all groups the same → correct, at least one shared → partial, none shared → wrong.
-- `schema.sql` turns an existing text `affiliation` into a one-item list, so a table that already has rows keeps them.
-- The 51 rows in `supabase/seed/characters.sql` now write affiliation as a list.
-- Tests for the Affiliation partial.
-
-**Why**
-
-- Some characters belong to more than one group, and sharing one of them should count as partly right.
-
-**AI use**
-
-- Claude Code made the change, the tests and this entry.
-
-## 2026-12-14: Streaks, stats page and home page (PLAN tasks for Dec 13)
-
-**What changed**
-
-- `schema.sql`: the `update_streaks` trigger runs after a solved result is saved. It updates `current_streak` (+1 the day after `last_solved_date`, unchanged on the same day, back to 1 after a gap), `longest_streak`, and `perfect_streak` (days with all four modes solved). It is `security definer` because players can't update `profiles` themselves, and it locks the profile row so two results saved at once can't both read the old streak.
-- `game/stats.ts`: `shownStreak` shows a stored streak as 0 once its last day is older than yesterday (the database only updates streaks on a win, so after a missed day the number is stale). `summarizeByMode` counts solved puzzles, average and best guesses per mode. Both have unit tests.
-- `/stats`: current, longest and perfect streak, and a per-mode table (solved, average guesses, best). It re-reads the profile when it opens, so the streaks are current.
-- `/` (home): four mode cards (new `mode-card` component) with today's status: solved in N guesses, in progress, not played yet, or coming soon for Map and Amp. A logged-in player sees their current streak (new `streak-badge` component); a guest sees a prompt to log in.
-- The status comes from the saved result when logged in, otherwise from this device: the game board now stores a "solved" flag in localStorage next to the guesses.
-- After a win is saved, the app re-reads the profile, so the new streak shows without a reload.
-
-**Checked**
-
-- `ng test`: 81 tests pass. `ng build` passes.
-- Not checked yet: the trigger against the real database. Run `schema.sql` again, win a puzzle, and check `profiles` in the table editor.
-
-**Open decisions**
-
-- The initial bundle is now 500.47 kB, 470 bytes over the 500 kB warning budget (a warning, not an error). Either raise the warning budget in `angular.json` or find what to trim.
-- A result saved for yesterday after one for today (the midnight case) doesn't change the streak.
-
-**AI use**
-
-- Claude Code wrote the trigger, the helpers, the components, the tests and this entry.
-
-## 2026-12-14: What broke this week and how it was fixed
-
-> Draft written by Claude Code from the entries above and the git history. Rewrite it in your own words before you submit.
-
-- **Character database.** The first columns (role, games, first appearance) didn't describe the characters well, so they were replaced by affiliation, game origin, gender and career. The first edit of the seed file didn't run: a column name had a space in it (`game origin`), it listed columns the table didn't have, and a semicolon in the middle cut the statement short. The table and the seed were changed together, and `schema.sql` now updates an existing table itself. Career and then affiliation became lists, because some characters have more than one, so sharing one counts as partial.
-- **Rigs database.** Some Rigs have two values where the table had room for one: Blind has a smoke range and a trigger range, Barricade has a cooldown and an install time. Separate nullable columns were tried first and dropped; the values are now text holding one or two numbers (e.g. '90, 3.5'), with a check constraint on the format.
-- **How the game shows database attributes.** The game first kept only the first number of a cooldown and didn't load range at all, so Barricade's install time and every Rig's range were missing from the guesses. Rig guesses now show both numbers and have a Range column. One arrow can't describe two numbers, so the arrow follows the first value, and a match on the first value but not the second shows partial. Partial tiles never show Higher or Lower, Game origin lost its arrows, and text comparisons now ignore case ('Murkoff' and 'murkoff' were counted as different).
-- **The Supabase client couldn't be tested.** It was a plain export, so tests would have hit the network. Fixed by making it an injection token (`SUPABASE`) and adding a fake client for tests.
-- **Repo contents.** `RIGS_DATA.md` was left untracked and `PLAN.md` was tracked by mistake; fixed, and `PLAN.md` is now in `.gitignore`.
-
-## 2026-12-14: Live site URL
-
-**What changed**
-
-- `README.md` now links the live site: https://outlastle.netlify.app/
-- Filled in the open to-dos in earlier entries: the Supabase region (Frankfurt), and how the database is handled (all through Supabase, no MySQL version).
-
-**AI use**
-
-- Claude Code made these edits.
-
-## 2026-12-16: Seed file templates for maps and Amps
-
-**What changed**
-
-- Added `supabase/seed/maps.sql` and `supabase/seed/amps.sql`, laid out like the characters and rigs seeds: column notes and a re-runnable insert. They hold no data yet, only a commented-out example row.
-
-**Why**
-
-- The Map and Amp modes need seed data. The templates are based only on the columns and checks in `schema.sql`, so the real rows still have to be filled in.
-
-**Amps: `cost` replaced by `has_invasion_effect`**
-
-- `schema.sql` and `seed/amps.sql`: the `cost` column is gone, and `has_invasion_effect` (true or false) takes its place. `schema.sql` also updates an existing `amps` table, as long as it is empty.
-
-**Maps: `area` renamed to `environment`**
-
-- `schema.sql` and `seed/maps.sql`: same column, new name. `schema.sql` also renames it in an existing `maps` table, keeping any rows.
-
-**Checked**
-
-- Not run against the database yet.
-
-**AI use**
-
-- Claude Code wrote both templates, made the column changes and wrote this entry.
-
-## 2026-12-16: Amp data
-
-**What changed**
-
-- `supabase/seed/amps.sql` now holds the 27 Reagent Amps and 6 Imposter Gadgets from the Outlast Wiki's Amps page: name, category (Tool, Skill, Medicine), unlock level, and whether the wiki lists an effect in Invasion.
-- `effect_type` is our own grouping, because the wiki has none: Stealth, Throwables, Access, Recharge, Items, Speed, Healing, Survival. Each one is explained at the top of the file.
-
-**Why**
-
-- The Amp mode needs seed data.
-- The 6 Imposter Gadgets on the same page are in the same table, because they are the Imposters' version of Amps. Their category is Gadget, and `has_invasion_effect` is true for all of them because they only exist in Invasion. Four effect types are used only by Gadgets: Disruption, Trap, Detection, Lure.
-
-**Open decisions**
-
-- Slippers and Noise Reduction have the same value in every column, so a guess can't tell them apart.
-
-**Checked**
-
-- A script compared category, unlock level and Invasion effect with the wiki page for the 27 Reagent Amps, and the Gadgets' names and number. The seed has not been run against the database yet.
-
-**AI use**
-
-- Claude Code read the wiki page, chose the effect types, and wrote the rows and this entry.
-
-## 2026-12-16: Trials map data
-
-**What changed**
-
-- `supabase/seed/maps.sql` now holds 66 trials from the Outlast Wiki's Trial Environments pages: name, environment, Prime Asset, number of objectives, release season, and type (TRIAL or MK-CHALLENGE).
-- `schema.sql`: `release_season` is now text (e.g. 'Season 0', 'Full Release', 'Season 7.2') and `size` is 'TRIAL' or 'MK-CHALLENGE' instead of small, medium or large. It also updates an existing `maps` table, as long as it is empty.
-- `schema.sql`: the `release_season` check no longer allows 'Closed Beta' and 'Early Access', because the seed calls both 'Season 0'.
-- `schema.sql` and `seed/maps.sql`: `size` is renamed to `type`, because it holds TRIAL or MK-CHALLENGE. `schema.sql` also renames it in an existing table.
-
-**Why**
-
-- The Map mode needs seed data, and the old columns couldn't hold these values.
-- Objectives: 'Introductory difficulty' objectives and sub-objectives aren't counted. Trials without an objective list use the number of rows in the Hints table.
-- 'Season N.1' means the first update after season N's launch that added trials, and 'Season N.2' the second. This matches Red Barrels' own numbering for Season 7 (7.1 in September 2026, 7.2 in October). The wiki only gives dates, so the labels come from those. Trials from the closed beta and early access are Season 0.
-
-**Open decisions**
-
-- `release_season` is text, so a Higher/Lower arrow in the Map mode needs an order defined in code.
-- Escape, 1960 is left out: it is no longer playable and the wiki lists no objectives for it.
-
-**Checked**
-
-- By script: ids and names are unique, and the example rows match, except for two season labels changed afterwards: Change the Program is Season 7.1 (official numbering) and Kill the Snitch is Season 0. The seed has not been run against the Supabase database yet.
-- By script: every row of all four seed files fits the columns and checks in `schema.sql`.
-
-**AI use**
-
-- Claude Code read the wiki pages, worked out the season labels, and wrote the rows, the schema change and this entry.
-
-## 2026-12-16: Dates shown as day.month.year
-
-**What changed**
-
-- The home page and the play page show the puzzle date as `16.12.2026` instead of `2026-12-16`, using a new `displayDate` helper in `core/puzzle-day.ts`.
-
-**Why**
-
-- Only the displayed text changes. The database, the saved guesses in localStorage and the daily pick keep `YYYY-MM-DD`, because they compare and store dates in that form.
-
-**Checked**
-
-- Unit test for `displayDate`; `ng test` and `ng build` pass.
-
-**AI use**
-
-- Claude Code made the change, the test and this entry.
-
-## 2026-12-16: Map and Amp modes are playable
-
-**What changed**
-
-- New mode configs `game/modes/map.ts` and `game/modes/amp.ts`, loaders for both tables in `data/dataset.service.ts`, and both modes switched on in `game/modes/mode.ts`. All four daily puzzles can now be played.
-- Map columns: Environment, Prime Asset, Objectives (Higher/Lower), Release season (Higher/Lower), Type.
-- Amp columns: Category, Unlock level (Higher/Lower), Invasion effect (Yes/No), Effect type.
-
-**Why**
-
-- Release season is text in the database, so `seasonRank` turns it into a position in time: Season 0, Full Release, Season 1, Season 1.1, and so on. Higher means the answer came out later. This settles the open decision in the "Trials map data" entry.
-- With all four modes on, a perfect day (and so the perfect streak) is possible for the first time.
-
-**Checked**
-
-- `ng test`: 86 tests pass. `ng build` passes, with the same bundle budget warning as before.
-- The live Supabase tables return 66 maps and 33 Amps with the columns the app asks for.
-- Not checked yet: playing both modes in the browser.
-
-**AI use**
-
-- Claude Code wrote the configs, the loaders, the tests and this entry.
-
-## 2026-12-17: Rig duration added
-
-**What changed**
-
-- `rig_tiers` in `supabase/schema.sql` has a new text column `duration_seconds`: how long the Rig's effect lasts. It holds one number or `Unlimited`.
-- `supabase/seed/rigs.sql` fills it for all 48 tiers. Tiers 1-3, then 4-8: Stun 5 and 8, Blind 15 and 20, Heal 2 and 4. Jammer 4 and 2.5 (its hack speed). X-Ray is 8 and Barricade `Unlimited` at every tier.
-
-**Why**
-
-- The column is on `rig_tiers` and not `rigs`, because the Extended Duration upgrade (tier 4) changes the value for Stun, Blind and Heal, and Improved Jammer (also tier 4) changes it for the Jammer.
-- The wiki's Rigs page lists no duration for the Jammer, so its hack speed is stored instead. That is the time for most targets; a Secret Room door takes 6 seconds, then 5. Stun uses the duration against normal enemies (the wiki gives 5.5 seconds against Reagent Imposters).
-- The column is nullable, so `schema.sql` can add it to a table that already has rows.
-
-**Still open**
-
-- X-Ray's 8 seconds is also the second number in its `cooldown_seconds`.
-
-**Checked**
-
-- By script: all 48 rows have 7 values and a duration the column's check accepts. The files have not been run against the Supabase database by Claude Code.
-
-**AI use**
-
-- Claude Code read the wiki page and wrote the rows, the schema change and this entry.
-
-## 2026-12-17: Rig mode shows Duration
-
-**What changed**
-
-- Rig guesses have a Duration column (from `rig_tiers.duration_seconds`), after Range, with Higher/Lower arrows. The home page's Rig text mentions it too.
-
-**Why**
-
-- `Unlimited` (Barricade) is read as infinity, so it counts as higher than every number and still gets an arrow.
-- For the Jammer, the column shows its hack speed, because it has no duration.
-
-**Before deploying**
-
-- The live `rig_tiers` table didn't have `duration_seconds` when this was written. Rig mode can't load until the column is added in Supabase.
-
-**Checked**
-
-- `ng test`: 88 tests pass. `ng build` passes, with the same bundle budget warning as before.
-- Three guesses in the browser, at desktop and phone width, with the durations simulated because the live column was missing.
-
-**AI use**
-
-- Claude Code wrote the column, the tests and this entry.
-
-## 2026-12-19: Admin pages (PLAN tasks for Dec 17–19)
-
-**What changed**
-
-- `supabase/schema.sql`: a function `is_admin()` and two policies, "Admins read all profiles" and "Admins read all results". Admins can read every profile and result, but can't add or change any.
-- `adminGuard` is real now: guests go to `/login` (and come back afterwards), players go home, admins get through. An Admin link shows in the nav for admins only.
-- `/admin`: every user in a table (new shared `user-table` component), with a search box that filters by username as you type. A line under the box says how many users are shown, and screen readers announce it.
-- `/admin/users/:id`: the user's streaks, results per mode and full history, newest first.
-- New `UsersService` (`data/users.service.ts`) reads the profiles. The per-mode table from `/stats` moved into a shared `mode-summary` component, so `/stats` and the user page both use it.
-
-**Why**
-
-- `is_admin()` is `security definer`: a policy on `profiles` that read `profiles` directly would call itself forever. Inside the function the read skips RLS, so it can check the caller's role.
-- The guard only hides the pages. A player who calls the API from the console still gets only their own rows, because the database checks `is_admin()` itself.
-- The search filters the list already loaded in the browser, with no new request per keystroke. That's fine for a class-sized user list; with thousands of users it should search in the database instead.
-- The Admin role is set by hand in the SQL editor (the command is at the top of `schema.sql`). There is still no update policy on `profiles`, so nobody can make themselves an admin from the browser.
-
-**RLS test (PLAN section 3), on the live site, 2026-12-19**
-
-- Ran `schema.sql`'s new function and policies in the Supabase SQL editor, and made `FilipTest2` an admin there.
-- Then, in the browser console, logged in, a script read `profiles` and `game_results` straight from the Supabase API with the login token (`select=*`, no filters):
-- As player `FilipTest1`: 1 profile (its own) and 9 results, all its own. Results 4 and 5 were missing.
-- As admin `FilipTest2`: all 4 profiles and all 11 results. Results 4 and 5 belong to `BathroomToaster`, so the player really was blocked from another user's rows.
-- Pasting into Chrome's console first needs `allow pasting` typed in. The first try also failed because the Markdown fence lines got pasted along with the code.
-
-**Checked**
-
-- `ng test`: 99 tests pass, with new ones for the guard, the search filter and both admin pages. `ng build` passes; the bundle budget warning is now 1.24 kB over (was 470 bytes).
-- In the browser as a guest: `/admin/users/abc` goes to `/login?returnUrl=%2Fadmin%2Fusers%2Fabc`, and there's no Admin link. Not checked yet: the `/admin` pages themselves, logged in as an admin.
-
-**AI use**
-
-- Claude Code wrote the function, policies, guard, pages, tests and this entry.
-
-## 2026-12-19: Plan for Dec 19–22 changed to friends, leaderboard and nice to haves
-
-**What changed (PLAN.md only, no code)**
-
-- Dec 19–22 is now friends (send, accept, decline and cancel requests, friends list, remove), a leaderboard for you and your friends, and the proposal's four nice to haves: share result, hint, archive, and the stable-answers fix the archive needs.
-- Section 2 has the new routes `/friends`, `/leaderboard`, `/archive` and `/archive/:date/:mode`.
-- Section 3 has a `friendships` table, its RLS rules, and two `security definer` functions, `find_player()` and `friends_leaderboard()`.
-
-**Why**
-
-- Friends get read access through functions instead of through `profiles` and `game_results` policies. A policy grants whole rows, so a friend would see every column; the functions return only the username, guesses and streaks. They also stand in for the "views for per-user stats" the proposal planned for MySQL.
-- `find_player()` only matches an exact username, so a player can't use it to list every account.
-
-**Gaps found by comparing PLAN.md with PROPOSAL.md**
-
-- Stats charts (a must have) were planned for Dec 15–17 and aren't built yet. They're carried over to the top of Dec 19–22.
-- The proposal's edge case "adding new items to the pool without changing past days' answers" was in section 4b but never scheduled. It's now its own task, before the archive, because an archive is useless if past answers change.
-- The proposal's known trade-off (answers can be worked out in the browser, so a player could cheat) wasn't written down anywhere. It's now on the Dec 25–26 list, along with a summary of what changed from the proposal.
-- Not carried over: asking both professors about sharing the database with the Databases course. That was about the MySQL plan, and Supabase replaced it (Dec 8 entry).
-
-**AI use**
-
-- Claude Code compared the two files and wrote the new plan section and this entry.
-
-## 2026-12-20: Share result button
-
-**What changed**
-
-- After a win, a "Copy result" button copies the result to the clipboard: the mode, the date, the guess count, and one row of squares per guess, oldest first (🟩 correct, 🟨 partial, 🟥 wrong), plus the site's link.
-- `game/share.ts` builds the text (`resultText`). The new shared component `shared/share-button` does the copying. The game board shows it in the result box.
-
-**Why**
-
-- The text never includes item names or tile values, so sharing can't spoil the answer for friends.
-- "Copied!" appears in a live region, so screen readers announce it. If the browser blocks the clipboard, the text is shown in a box to copy by hand.
-- There's no button on "Already solved today" (solved on another device), because there are no guesses on this device to build a grid from.
-
-**Checked**
-
-- New unit tests for the text and for the button (copied, and clipboard blocked). `ng test` and `ng build` pass.
-
-**AI use**
-
-- I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result.
-
-## 2026-12-20: Stable daily answers (append-only cycles)
-
-**What changed**
-
-- `characters`, `maps`, `rig_tiers` and `amps` have a new column `added_on` (a Skopje date). Existing rows are `2026-12-13`, the day before launch; new rows get the day they're added.
-- The loaders read it onto each item as `addedOn`. It isn't one of any mode's attributes, so players never see it in the game.
-- `pickDaily` now works in cycles. A cycle steps through its pool once, one item per day, shuffled with the mode's seed plus the cycle number. A cycle's pool is every item added before the cycle starts.
-
-**Why**
-
-- Before, adding one item reshuffled the whole pool and changed past and future answers (PLAN 4b, and the proposal's edge case). Now an item added today waits for the next cycle, so no past day and no day in the current cycle changes. The archive needs this.
-- The pool counts items added _before_ a cycle starts, not on the same day. Otherwise an item added during the day a cycle began would change an answer people had already seen that morning.
-- The first cycle keeps the same seed and items as before, so no current answer moved when this went live. Amp's first cycle is the shortest and ends on Jan 15.
-
-**Rejected options**
-
-- **Schedule table:** works, but needs answers filled in ahead of time and a second copy of the pick logic in SQL.
-- **Seasons:** close to this, but someone has to decide when each season starts. Cycles start by themselves when the last one runs out.
-
-**Rules this depends on**
-
-- Never delete a dataset row: that shrinks an old cycle's pool and changes its answers.
-- Never set `added_on` by hand, and never backdate it: that puts an item into an old cycle.
-
-**Checked**
-
-- New tests: adding an item leaves every day of the current cycle the same; a new item joins in the next cycle; the first cycle matches the old answers; no repeats within a cycle. `ng test` and `ng build` pass.
-- The SQL is run in Supabase: all four tables return `added_on`.
-
-**AI use**
-
-- I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result and added the doc comment on `pickDaily`.
-
-## 2026-12-20: Hints
-
-**What changed**
-
-- After 5 wrong guesses, a "Show hint" button appears under the guess box. It reveals one attribute of the answer: game origin for Character, environment for Trials map, which Rig for Rig (you still have to find the tier), and category for Amp. Before that, a line says how many wrong guesses are left until the hint.
-- Each mode's config names its hint attribute (`hintKey`), and `buildPool` turns it into the label and display text, using the same formatting as the tiles.
-- Opening the hint is remembered in localStorage for that day and mode, so a refresh keeps it shown. Focus moves to the hint when it opens, because the button disappears.
-- The share text says "Solved in N guesses with a hint" when the hint was used.
-
-**Decisions**
-
-- A win with a hint still counts for streaks. The share text is where it shows, so the database doesn't change.
-- The hint is only remembered on the device it was opened on, so a player could open it on one device and play on another. That's fine for a friend-group game.
-- I picked attributes that narrow the answer down without naming it.
-
-**Checked**
-
-- Unit tests for the Rig and Map hints and for the share text with a hint. `ng test` and `ng build` pass.
-
-**AI use**
-
-- I made the changes myself, following step-by-step instructions and code samples from Claude Code. Claude Code's sample tests had a bug (an apostrophe inside single quotes); it also fixed that, the missing `hintKey` in three modes, the hint styles, and a misplaced comment, and reviewed the result.
-
-## 2026-12-20: Spaces in the shared result grid
-
-**What changed**
-
-- The squares in each row of the shared result now have one space between them (`🟥 🟨 🟩`), and the share test expects that.
-
-**Why**
-
-- Without spaces the rows looked squished together when pasted into a chat.
+- I added `RIGS_DATA.md` to the repo.
+- I stopped tracking `PLAN.md` and listed it in `.gitignore`. It stays on my computer as personal notes.
 
 **AI use**
 
 - Claude Code made the change.
 
-## 2026-12-20: Plan change: Endless mode instead of the archive, and a streak per mode
+## 2026-12-13: I changed what Character mode compares
 
-**What changed (PLAN.md only, no code yet)**
+**What I changed**
 
-- The archive of past days is dropped. In its place, Endless mode (`/endless/:mode`): unlimited rounds with a random answer each time, never saved and never counted for streaks.
-- New: a separate streak for each game mode in Endless mode: rounds solved in a row, with a current and best number. The daily streak stays as it is.
-- Share result, hints and stable answers are ticked off in the plan.
-
-**Why**
-
-- Endless mode is much more enjoyable and replayable than an archive. An archive would be fun, but it would take away from the fun of keeping up the daily streak and the fear of missing out: if past days can be played later, missing one doesn't matter.
-- Endless rounds aren't saved, so the daily puzzle stays the only thing that counts for streaks.
-- The per-mode streak is for Endless only, so the daily streak stays the one shared streak that the fear of missing out is about.
-- The stable-answers fix was planned for the archive, but it's still useful: adding data never changes a day's answer.
-
-**AI use**
-
-- Claude Code updated PLAN.md and wrote this entry, using my reasons for the change.
-
-## 2026-12-20: Endless streak per mode (helpers and storage)
-
-**What changed**
-
-- `game/endless.ts`: `randomAnswer` picks a round's answer (never the same twice in a row), and `afterGuess`, `afterGiveUp` and `resumeStreak` work out a mode's Endless streak.
-- `data/endless-storage.service.ts`: keeps each mode's streak (current, best, and whether a round is open) in localStorage under `outlastle:endless:<mode>`, and ignores broken values.
-- The per-mode streak columns I'd started adding to the daily stats table were taken out again: per-mode streaks are for Endless only.
-
-**Decisions**
-
-- In Endless you can always keep guessing, so nothing would ever break a streak. A "Give up" button that reveals the answer resets the streak to 0.
-- Leaving a round after guessing in it (refresh, closing the tab) counts as giving up, so you can't skip a hard round by reloading. Opening Endless and leaving without guessing doesn't count.
-- The streak is kept in localStorage, not the database, because Endless rounds are never saved. It works for guests too, but only on that device.
-
-**Checked**
-
-- Unit tests for the pick, the streak rules and the storage. `ng test` (123 tests) and `ng build` pass.
-
-**AI use**
-
-- Claude Code wrote the helpers, the storage service and their tests, and took out my per-mode columns from the daily stats table (they also had their headers in the wrong order and broke the build without a `today` input).
-
-## 2026-12-20: Endless board
-
-**What changed**
-
-- `features/endless/endless-board.ts` and `.html`: the board for Endless rounds. Same guess box, tiles and hint as the daily board, a random answer each round, a "Next round" button after a win, a "Give up" button that shows the answer, and the mode's streak, best and rounds solved this visit.
-- Guesses are kept in memory, so a refresh starts a new round. Only the streak is saved, in localStorage.
-- New component tests: solving two rounds gives a streak of 2 and saves it; giving up shows the answer and resets the streak but keeps the best; leaving a round after a wrong guess resets the streak when the page opens again.
-
-**Decisions**
-
-- `guessIds`, `hintShown` and `gaveUp` are `linkedSignal`s with the answer as their source, so setting a new answer in `nextRound()` clears the guesses, closes the hint and the result box with no extra code.
-- The streak is loaded once when the board opens and is only saved after a guess or a give-up, so working it out stays free of side effects.
-
-**Checked**
-
-- `ng test` (126 tests) and `ng build` pass. The page and route came in the next entry, and the browser check is there.
-
-**AI use**
-
-- I wrote the board following Claude Code's instructions and code. Claude Code then fixed a missing `EndlessStreak` import that broke the build, a heading that showed "Solved in…" twice (and also when giving up), a stale doc comment, and a save inside the streak signal's computation, then added the component tests.
-
-## 2026-12-20: Endless page and route, and old to-dos closed
-
-**What changed**
-
-- `features/endless/endless.ts`: the Endless page. It loads the mode's pool and shows the board, says Endless has its own streak and doesn't count for the daily streak, and links back to the daily puzzle. Unknown modes get the same "Unknown mode" message as `/play`.
-- `app.routes.ts`: `/endless/:mode`, lazy-loaded, titled "Endless · Outlastle".
-- `game-board.html`: "Keep playing in Endless mode" under the result after a win, and under "Already solved today".
-- `angular.json`: the initial bundle warning budget went from 500 kB to 550 kB (the error limit stays 1 MB). This settles the open decision from Dec 14. The first load is about 502 kB, and most of it is Angular and the Supabase client, which the nav needs on every page, so there was nothing to trim without making login state load late.
-
-**Old to-dos, checked through the DEVLOG**
-
-- Dec 11, Netlify: refreshing `/play/rig`, `/stats` and an unknown path on the live site returns 200, so the SPA fallback works, and the live URL is in the README. The live site is still the Dec 14 version on purpose: I'm not redeploying for now to save Netlify build credits, so the newer features are only on GitHub until then.
-- Dec 13, database: `schema.sql` was run and RLS was tested live on Dec 19 (see the admin entry). Stable answers were settled on Dec 20.
-- Dec 13, Range not shown in Rig mode: done the same day ("Rig mode shows Range and both cooldown values").
-- Dec 14, streak trigger against the real database, and Dec 19, `/admin` pages as an admin: I checked these myself on the live Supabase project; Netlify and Supabase are both fine.
-- Dec 16, playing Map and Amp in the browser: both played to a win on the local server (Amp on Dec 20 for the hints, Map today).
-- The data notes (Slippers and Noise Reduction look the same, the Knife and Escape 1960 left out, X-Ray and Jammer values, the midnight streak case) are accepted decisions, not to-dos.
-
-**Checked**
-
-- `ng test` (126 tests) and `ng build` pass, with no budget warning now.
-- In the browser on the local server, as a guest:
-  - `/endless/rig`: two solved rounds show "Streak: 2 · Best: 2" and save it; "Next round" clears the table and moves focus to the guess box; "Give up" shows "You gave up." and the answer, moves focus to it, and drops the streak to 0 while the best stays.
-  - Refreshing after a guess in an unfinished round shows the streak as 0, with the best kept.
-  - `/endless/map` has its own streak (0), and `/endless/nope` says "Unknown mode".
-  - Solving today's `/play/map` shows the "Keep playing in Endless mode" link to `/endless/map`.
-
-**AI use**
-
-- Claude Code wrote the page, route, link and budget change, went through the DEVLOG for open to-dos, ran the checks and wrote this entry. The Netlify and Supabase status comes from me.
-
-## 2026-12-20: Gluskin, Manera and Dennis told apart
-
-**What changed**
-
-- `supabase/seed/characters.sql`: Eddie Gluskin's career is now Patient and Enforcer, and Frank Manera's is Patient and Cannibal. Dennis stays Patient only.
+- I replaced role, games and first appearance with game origin, gender and career. Affiliation stays.
+- Affiliation, game origin and gender are compared exactly, with no arrows. Career is a list: all the same is correct, at least one shared is partial, none shared is wrong.
+- `game_origin` only accepts the four game names, and every character needs at least one career.
+- `schema.sql` makes the column changes itself when it's run again.
+- I rewrote the seed template for the new columns and added tests for them.
 
 **Why**
 
-- Eddie Gluskin, Frank Manera and Dennis had the same affiliation, game origin, gender and career, so guessing one when another was the answer showed four green tiles without being correct. A script compared all 51 characters the way the game does (lists ignore order, case doesn't matter): these three were the only match, and after the change there are none.
-- "Enforcer" is spelled the same as on Marta, so the two share a career for partial matches.
-- Dennis isn't the only Patient-only character (The Twins are too), but his game origin is different, so they never look the same.
-
-**Checked**
-
-- The duplicate check script finds 0 groups of identical characters in the seed. The live table needs the update below run in the Supabase SQL editor (or the whole seed file run again).
+- These columns describe the characters better. Game origin only says which game a character comes from, so I didn't want an arrow toward an older or newer game.
 
 **AI use**
 
-- I chose the new careers. Claude Code edited the seed, ran the check, wrote the SQL update and this entry.
+- Claude Code made the change and the tests.
 
-## 2026-12-20: Endless from the home page, saved to the database, and split stats
+## 2026-12-13: I made text comparisons ignore case
 
-**What changed**
+**What I changed**
 
-- Home page: every mode card has two buttons, Daily and Endless, so Endless is there from the start. The card title is no longer a link. The intro mentions Endless.
-- `supabase/schema.sql`: new `endless_stats` table, one row per player and mode (rounds solved, total guesses, current and best streak). Players can only read their own rows and admins can read all; nobody can write the table directly. The app calls the new `record_endless_round(mode, guesses, solved)` function, which adds a solved round or resets the streak after giving up, on the server.
-- `EndlessStatsService` reads the table and calls the function. On the Endless board, a logged-in player sees their saved streak, and every solved or given-up round is recorded; if saving fails, the result box says so. Guests keep the streak in localStorage as before, and the Endless page tells them to log in to save it.
-- `/stats` is now in two parts: **Daily puzzles** (the streaks and the by-mode table, unchanged for now) and **Endless** (rounds solved, average guesses and best streak for each mode). `/admin/users/:id` shows the Endless table too.
-- Shared `EndlessSummary` table component and `summarizeEndless`, and a `.button-link` style for links that look like buttons.
+- Comparisons now ignore upper and lower case, and spaces at the start or end. 'Murkoff' matches 'murkoff'.
+- This is in the shared comparison engine, so every mode gets it. It has tests.
 
-**Decisions**
+**Why**
 
-- Endless gets its own table instead of rows in `game_results`, so daily results and the daily streaks are never affected, and the stats are kept as running totals instead of a row per round.
-- The numbers are worked out in the database function, not in the browser, so a player can't set their own streak from the console. They could still send made-up rounds, since the answer is picked in the browser; for a friend-group game that's acceptable.
-- Leaving a round after guessing still counts as giving up. For a logged-in player it is recorded the next time Endless opens on the same device.
-- The button labels are "Daily Rig puzzle" and "Endless Rig" for screen readers, so the four cards' buttons can be told apart; they start with the visible word, so voice control still works.
-
-**Checked**
-
-- `ng test` (136 tests) and `ng build` pass. New tests cover the summary, the saved streak, recording a solved round, giving up and a round left open, a failed save, the card buttons, and the admin user page's Endless table.
-- In the browser on the local server, as a guest: the home cards show Daily and Endless at desktop and phone width, and Endless on the Rig card opens `/endless/rig` with the log-in note.
-- Not checked yet: the new SQL hasn't been run, so saving rounds and the Endless part of `/stats` haven't been tried against the real database.
+- A capital letter typed differently in the data shouldn't turn a right answer into a wrong tile.
 
 **AI use**
 
-- I asked for Endless on the home page, database-backed Endless streaks and the split stats page. Claude Code wrote the SQL, the service, the board, home, stats and admin changes, the tests and this entry.
+- Claude Code made the change and the tests.
 
-## 2026-12-21: Friends, player search and confirm password
+## 2026-12-13: I made affiliation a list
 
-**What changed**
+**What I changed**
 
-- `supabase/schema.sql`: new Friends block.
-  - `friends` table (`user_id`, `friend_id`, `created_at`), one row per friend you've added. You can only read, add and remove your own rows.
-  - `is_friend(target)`, a `security definer` function like `is_admin()`. New policies use it so you can read the profile, `game_results` and `endless_stats` of anyone you've added. Nobody can change them.
-  - `search_users(query)`: id and username of up to 10 players whose username contains the text (at least 2 characters, ignoring case, never you). It only returns those two columns, so searching doesn't open up anyone's profile.
-- Header: once logged in, a "Find players" search box sits left of the username. Results show **Add** for other players and a **Stats** link for friends. After adding, focus moves to the new Stats link, and screen readers hear how many players were found and who was added. Escape or clicking outside closes the results.
-- `/stats`: friends take the right-hand eighth of the page (a 7 : 1 grid; on a phone the list drops below the stats). Hovering over a friend, or tabbing to them, shows their daily streaks (current, longest, perfect). The streaks stay open while the pointer moves onto them, and Escape hides them. Clicking a friend opens their stats.
-- New `/users/:id` page (logged in only): the friend's stats laid out like `/stats` (Daily puzzles, then Endless), with a button to remove them. Anyone you haven't added shows as "You can only see the stats of players you've added as friends".
-- The streaks and by-mode table moved into a shared `DailyStats` component, used by `/stats` and the friend page.
-- Register: a **Confirm password** field. The account is only created when it matches the password exactly, character for character; otherwise it says "The passwords don't match."
+- A character can now belong to more than one group, for example Ex-Pop and Murkoff. Affiliation is compared like career, so sharing one group is partial.
+- `schema.sql` turns an existing text value into a list with one item, so no rows are lost.
+- All 51 characters in `supabase/seed/characters.sql` now write affiliation as a list.
+- I added tests for the partial match.
 
-**Plan change**
+**Why**
 
-- The plan had friend *requests* (pending, then accepted) and kept friends' tables closed, showing only a leaderboard through functions. I asked instead for players to be searchable and added straight away, and for a friend's whole stats page. So adding is one-way, like following: adding someone lets you see their stats; they don't have to add you back, and it doesn't let them see yours. The `/friends` page and the request count in the nav are dropped; the leaderboard is still to do.
-
-**Checked**
-
-- `ng test` (149 tests) and `ng build` pass. New tests cover the search box (no search under 2 characters, matches, adding, Escape), the friends list (empty, link and streaks, Escape), the friend page (stats, not a friend, remove) and confirm password (mismatch blocks sign-up, exact match signs up).
-- In the browser on the local server: the register page shows Confirm password, and different passwords show the error.
-- After I ran the Endless and Friends SQL in Supabase: logged out, `friends` and `endless_stats` return nothing and `search_users()` and `record_endless_round()` refuse the call.
-- In the browser on the local server, logged in as FilipTest2: searching "te" found FilipTest1 and BathroomToaster but not me; Add put FilipTest1 in the friends column and moved focus to the Stats link; the friend was still there after a reload; hovering showed their daily streaks; clicking opened their stats page; Remove took me back to `/stats` with no friends. No console errors.
-- Fixed while checking: there was a small gap between a friend's name and their streaks, so the streaks closed while the pointer moved onto them. The gap is now covered.
-- Not checked: that a player can't open the stats of someone they haven't added. My test account is an admin, and admins can read everyone. Logged out, those tables return nothing.
+- Some characters belong to more than one group, and sharing one should count for something.
 
 **AI use**
 
-- I asked for friends, the header search, the friends column on `/stats` and confirm password. Claude Code wrote the SQL, the service, the components, the tests and this entry.
+- Claude Code made the change and the tests.
 
-## 2026-12-21: Terminal design and beta notice
+## 2026-12-14: I added streaks, the stats page and the home page
 
-**What changed**
+**What I changed**
 
-- Restyled the site after my "Sinyala Terminal" design mock-up (a single HTML file made with Tailwind). The design is ported into the app's own SCSS and CSS variables, not by adding Tailwind.
-  - Dim green CRT palette, with IBM Plex Mono for body text, Oswald for headings and Share Tech Mono for labels (Google Fonts, linked in `index.html`).
-  - Mode links in the header look like terminal tabs. Cards and the result box are recessed "terminal" panels. The guess box has a `>_` prompt.
-  - Tiles use the mock-up's muted green, amber and crimson cells. They still show the ✓ / ~ / ✗ icon and text, so colour is never the only signal.
-  - Home page has the "Murkoff Corporation // Project Lathe" kicker above a large title.
-- New status bar above the navigation (`shared/status-bar`): today's puzzle date, a countdown to the next puzzle (midnight, Skopje time), and a **Screen effects** switch.
-- CRT overlays (scanlines, vignette, rolling refresh bar, colour fringe) are decoration only: `aria-hidden`, they never catch clicks, and the switch turns them off. The choice is saved on the device.
-- New footer on every page: "Outlastle is currently in beta", plus a fan-made disclaimer.
-
-**Design decisions**
-
-- The mock-up's muted grey-green text (`#5c6e62`) only reaches 3.5:1 contrast, below WCAG AA. Muted text uses `#8fa396` instead (6.9:1), and the corner vignette is lighter than in the mock-up so text near the edges stays readable.
-- With `prefers-reduced-motion`, the flicker and rolling bar are off. In Windows high-contrast mode the overlays are hidden.
-- The mock-up's own game logic, local stats and Random Trial were not copied. Only the look was used; the app's Supabase game stays as it is.
-- The countdown counts from Skopje's wall clock, so on the two days a year the clocks change it is an hour off for that day.
+- **Streaks:** a database trigger updates the current, longest and perfect streak after a win is saved. The current streak goes up by 1 the day after the last win, stays the same on the same day, and goes back to 1 after a gap. A perfect day needs all four modes. The trigger locks the profile row, so two results saved at once can't both read the old streak.
+- **Showing a streak:** the database only updates streaks on a win, so after a missed day the saved number is out of date. `shownStreak` shows it as 0 once the last win is older than yesterday.
+- **Stats page:** `/stats` shows the three streaks and a table with solved puzzles, average guesses and best result per mode.
+- **Home page:** four mode cards show today's status: solved in N guesses, in progress, not played yet, or coming soon (Map and Amp). Logged-in players see their streak, and guests are asked to log in.
+- When you're logged in, the status comes from your saved results. Otherwise it comes from your device, so I now store a "solved" flag next to the guesses.
+- The app reads the profile again after a win, so the new streak shows without a reload.
 
 **Checked**
 
-- 153 tests pass, including 4 new ones for the status bar (countdown, switch, saved setting). The build passes.
-- In the browser: home, a play page, the switch (turns the effects off and saves it) and a phone-width layout. No console errors.
-- Not checked: guess tiles with real guesses, since a guess on the test account would save a real result for today.
+- 81 tests pass and the build passes. I hadn't tried the trigger on the real database yet. I did that later (see Dec 20).
+
+**Known limits**
+
+- If a result for yesterday is saved after one for today, which can happen around midnight, it doesn't change the streak.
+- The first load went 470 bytes over the 500 kB warning limit.
 
 **AI use**
 
-- Claude Code ported the mock-up into the Angular styles and wrote the status bar and footer. I chose the design, and asked for the beta notice.
+- Claude Code wrote the trigger, the helpers, the components and the tests.
 
-## 2026-12-21: Header on one line, cleaner home cards, bigger board cells
+## 2026-12-14: What broke in the first week and how I fixed it
 
-**What changed**
+- **Character database.** My first columns (role, games, first appearance) didn't describe the characters well, so I replaced them. The first edit of the seed file didn't run, for three reasons: a column name had a space in it (`game origin`), it listed columns the table didn't have, and a semicolon in the middle cut the statement short. I then changed the table and the seed together, and `schema.sql` now updates an existing table itself. Career and then affiliation became lists, because some characters have more than one.
+- **Rigs database.** Some Rigs have two values where the table had room for one. I tried separate columns and dropped them. The values are now text with one or two numbers, and the database checks the format.
+- **Missing Rig values in the game.** The game kept only the first number of a cooldown and didn't load range at all. Rig guesses now show both numbers and have a Range column.
+- **Confusing arrows and tiles.** One arrow can't describe two numbers, so it now follows the first one. Partial tiles never show an arrow, and game origin has none.
+- **Text comparisons.** 'Murkoff' and 'murkoff' counted as different. Comparisons now ignore case.
+- **Testing the Supabase client.** It was a plain export, so tests would have used the network. It's now an injection token, with a fake client for tests.
+- **Repo contents.** `RIGS_DATA.md` was missing from the repo and `PLAN.md` was tracked by mistake. I fixed both.
 
-- Text has a slightly stronger red/cyan colour fringe (chromatic aberration). Mode tabs and outlined buttons get a softer version. The Screen effects switch still turns it off.
-- The header fits on one line on screens 1024px and wider, even for an admin (six tabs, search, name and Log out). The tabs and gaps are tighter, the search box is narrower, and a long username is cut short with "…". Smaller screens still wrap.
-- Home cards show only the mode name, today's status and the Daily / Endless buttons. The descriptions are gone.
-- Guess boards (Daily and Endless): the table now spans the same width as the guess box, with its outer edges lined up with the input. All columns are the same width, cells are taller (5rem) so values fit, and the guessed name is a box like the tiles. On a phone the table keeps a minimum width and scrolls sideways.
-- Fixed: the footer was drawn over the guess drop-down list.
-- I also reworded the home page intro myself.
+**AI use**
+
+- Claude Code made most of these fixes, as the entries above say, and drafted this summary from them and the git history.
+
+## 2026-12-14: I added the live URL
+
+**What I changed**
+
+- The README now links the live site: https://outlastle.netlify.app/
+- I filled in two open notes in earlier entries: the Supabase region, and that there is no MySQL version.
+
+**AI use**
+
+- Claude Code made these edits.
+
+## 2026-12-16: I prepared the database for maps and Amps
+
+**What I changed**
+
+- I added seed templates for maps and Amps, laid out like the other two, with notes for each column.
+- **Amps:** I replaced the `cost` column with `has_invasion_effect` (true or false).
+- **Maps:** I renamed `area` to `environment`.
+- `schema.sql` makes both changes in an existing database.
+
+**Why**
+
+- Both modes needed data before I could make them playable.
+
+**AI use**
+
+- Claude Code wrote the templates and made the column changes.
+
+## 2026-12-16: I added the Amp data
+
+**What I changed**
+
+- I added 27 Reagent Amps and 6 Imposter Gadgets from the Outlast Wiki: name, category, unlock level, and whether they have an effect in Invasion.
+- The wiki has no effect types, so the Amps are grouped into Stealth, Throwables, Access, Recharge, Items, Speed, Healing and Survival. The seed file explains each one.
+
+**Why**
+
+- I put the Gadgets in the same table because they are the Imposters' version of Amps. Their category is Gadget, and they all count as having an Invasion effect because they only exist there. Four effect types are only for Gadgets: Disruption, Trap, Detection and Lure.
+
+**Known limit**
+
+- Slippers and Noise Reduction have the same value in every column, so a guess can't tell them apart.
 
 **Checked**
 
-- 153 tests pass and the build passes.
-- In the browser at 1024px and 1280px wide, logged in as an admin: the header is one line (60px tall). The board's left and right edges line up with the guess box to within 1px.
-- The board was checked with three wrong Daily Rig guesses, with database writes blocked in the page. Those guesses were then removed from the browser's storage, so today's Rig puzzle is unplayed again.
+- A script compared the rows with the wiki page.
 
 **AI use**
 
-- Claude Code made the changes I asked for and checked them in the browser.
+- Claude Code read the wiki page, chose the effect types, wrote the rows and ran the script.
 
-## 2026-12-21: Activity calendar on the stats pages, Give up button
+## 2026-12-16: I added the Trials map data
 
-**What changed**
+**What I changed**
 
-- New **Activity** calendar in the Daily puzzles part of `/stats` and a friend's stats page, between the streaks and "By mode". It works like GitHub's contribution graph.
-  - One square per day for the past year (53 Monday-to-Sunday weeks, ending today).
-  - The square gets greener for each daily board solved that day, from 1 to 4.
-  - A day turns gold when any board was solved on the first guess.
-  - Below it: a summary line ("N boards solved on M days in the past year, K gold days…") and a Less → More / First try legend.
-- The logic is a pure function in `game/activity.ts`. The calendar is `shared/activity-calendar`.
-- The **Give up** button in Endless now looks like the outlined Endless button on the home page, instead of a text link.
+- I added 66 trials from the Outlast Wiki: name, environment, Prime Asset, number of objectives, release season and type.
+- `release_season` is now text, for example 'Season 0', 'Full Release' or 'Season 7.2'.
+- I renamed `size` to `type`. It now holds TRIAL or MK-CHALLENGE instead of small, medium or large.
+- Closed beta and early access trials are both Season 0, so the database no longer accepts those two names.
+
+**Why**
+
+- The old columns couldn't hold these values.
+- I don't count sub-objectives or objectives for introductory difficulty. If a trial has no objective list, I use the number of rows in the wiki's Hints table.
+- 'Season N.1' is the first update after a season's launch that added trials, and 'Season N.2' is the second. This matches Red Barrels' own numbering for Season 7. The wiki only gives dates, so I worked the labels out from those.
+- I left out Escape, 1960, because it's no longer playable and the wiki lists no objectives for it.
+
+**Checked**
+
+- Scripts checked that ids and names are unique, and that every row in all four seed files fits the database. I corrected two season labels afterwards: Change the Program is Season 7.1 and Kill the Snitch is Season 0.
+
+**AI use**
+
+- Claude Code read the wiki pages, worked out the season labels, wrote the rows and the schema change, and ran the scripts.
+
+## 2026-12-16: I changed how dates are shown
+
+**What I changed**
+
+- The home and play pages show dates as `16.12.2026` instead of `2026-12-16`, with a new `displayDate` helper and a test.
+
+**Why**
+
+- Only the text on the page changes. The database, saved guesses and daily pick keep `YYYY-MM-DD`, because they compare and store dates in that form.
+
+**AI use**
+
+- Claude Code made the change and the test.
+
+## 2026-12-16: I made the Map and Amp modes playable
+
+**What I changed**
+
+- I added the configs and loaders for both modes and switched them on, so all four daily puzzles can be played.
+- Map compares environment, Prime Asset, objectives, release season and type. Objectives and release season show Higher or Lower.
+- Amp compares category, unlock level, Invasion effect and effect type. Unlock level shows Higher or Lower.
+
+**Why**
+
+- Release season is text, so `seasonRank` turns it into a position in time. Higher means the answer came out later.
+- With all four modes on, a perfect day is possible for the first time.
+
+**Checked**
+
+- 86 tests pass and the build passes. The live database returns 66 maps and 33 Amps.
+
+**AI use**
+
+- Claude Code wrote the configs, the loaders and the tests.
+
+## 2026-12-17: I added Duration to the Rig data
+
+**What I changed**
+
+- `rig_tiers` has a new column `duration_seconds`: how long a Rig's effect lasts. It holds one number or `Unlimited`, and all 48 tiers have a value.
+
+| Rig | Tiers 1–3 | Tiers 4–8 |
+| --- | --- | --- |
+| Stun | 5 | 8 |
+| Blind | 15 | 20 |
+| Heal | 2 | 4 |
+| Jammer (hack speed) | 4 | 2.5 |
+| X-Ray | 8 | 8 |
+| Barricade | Unlimited | Unlimited |
+
+**Why**
+
+- The column is on the tiers and not on the Rigs, because the tier 4 upgrade changes the value for Stun, Blind, Heal and the Jammer.
+- I store the Jammer's hack speed, because the wiki lists no duration for it. It's the time for most targets; a Secret Room door takes longer.
+- Stun uses its duration against normal enemies, not against Reagent Imposters.
+
+**Known limit**
+
+- X-Ray's 8 seconds is also the second number in its cooldown.
+
+**Checked**
+
+- A script checked all 48 rows.
+
+**AI use**
+
+- I decided that the Jammer should use its hack speed. Claude Code read the wiki page and wrote the rows and the schema change.
+
+## 2026-12-17: I added Duration to Rig mode
+
+**What I changed**
+
+- Rig guesses have a Duration column after Range, with Higher and Lower arrows. The home page's Rig text mentioned it too.
+
+**Why**
+
+- `Unlimited` counts as higher than every number, so Barricade still gets an arrow.
+
+**Checked**
+
+- 88 tests pass and the build passes. I tried three guesses in the browser at desktop and phone width. The durations were made up, because the live table didn't have the column yet.
+
+**AI use**
+
+- Claude Code wrote the column and the tests, and did the browser check.
+
+## 2026-12-19: I added the admin pages
+
+**What I changed**
+
+- **Database:** a function `is_admin()` and two policies let admins read every profile and result. They can't add or change any.
+- **Guard:** `adminGuard` now really checks. Guests go to the login page, players go home, and admins get through. Only admins see the Admin link.
+- **`/admin`:** a table of all users, with a search box that filters by username as you type. Screen readers hear how many users are shown.
+- **`/admin/users/:id`:** one user's streaks, results per mode and full history, newest first.
+- I added `UsersService`, a shared `user-table` component, and a shared `mode-summary` table that `/stats` uses too.
+
+**Why**
+
+- `is_admin()` is `security definer`. A policy on `profiles` that read `profiles` directly would call itself forever.
+- The guard only hides the pages. The real protection is in the database: a player who calls the API directly still only gets their own rows.
+- The search filters the list that's already loaded. That's fine for a small user list, but with thousands of users it should search in the database.
+- I set the admin role by hand in the SQL editor. There's no update policy on `profiles`, so nobody can make themselves an admin.
+
+**My RLS test on the live site**
+
+1. I ran the new function and policies in Supabase and made `FilipTest2` an admin.
+2. In the browser console, I ran a script that read `profiles` and `game_results` straight from the Supabase API with my login token and no filters.
+3. As the player `FilipTest1`, I got 1 profile (my own) and 9 results, all my own.
+4. As the admin `FilipTest2`, I got all 4 profiles and all 11 results. The 2 extra results belong to another user, so the player really was blocked.
+
+I had to type `allow pasting` in Chrome's console first. My first try also failed, because I had pasted the Markdown fence lines along with the code.
+
+**Checked**
+
+- 99 tests pass and the build passes. As a guest, `/admin/users/abc` goes to the login page.
+
+**AI use**
+
+- Claude Code wrote the function, policies, guard, pages, tests and the console script. I ran the SQL and the RLS test.
+
+## 2026-12-19: I changed my plan for Dec 19–22
+
+**What I changed (plan only, no code)**
+
+- The new plan has friends with requests, a friends leaderboard, the nice-to-haves from my proposal (sharing a result, a hint and an archive) and the fix that keeps past answers stable. Parts of this changed again on Dec 20 and 21.
+
+**What I found by comparing my plan with my proposal**
+
+- The stats charts, a must-have, weren't built yet.
+- Adding items without changing past answers was never scheduled, so I made it its own task.
+- I hadn't written down the known cheating trade-off anywhere.
+- I no longer needed to ask both professors about sharing a database with the Databases course, because that was about the MySQL plan.
+
+**AI use**
+
+- Claude Code compared the two files and wrote the new plan section.
+
+## 2026-12-20: I added the share result button
+
+**What I changed**
+
+- After a win, a "Copy result" button copies the mode, the date, the number of guesses, a grid of squares (🟩 correct, 🟨 partial, 🟥 wrong) and the site's link.
+- `game/share.ts` builds the text, and the shared `share-button` component copies it.
+
+**Why**
+
+- The text never includes names or values, so sharing can't spoil the answer.
+- Screen readers announce "Copied!". If the browser blocks the clipboard, the text shows in a box to copy by hand.
+- There's no button for a puzzle solved on another device, because this device doesn't have the guesses.
+
+**Checked**
+
+- New tests cover the text, copying, and a blocked clipboard. The tests and build pass.
+
+**AI use**
+
+- I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result.
+
+## 2026-12-20: I made the daily answers stable
+
+**What I changed**
+
+- Every game data table has a new column `added_on`. Existing rows have the day before launch, and new rows get the day they're added. Players never see it.
+- `pickDaily` now works in cycles. A cycle goes through its pool once, one item per day. Its pool is every item added before the cycle started.
+
+**Why**
+
+- Before this, adding one item reshuffled the whole pool and changed past and future answers. Now a new item waits for the next cycle.
+- Items added on the day a cycle starts wait too. Otherwise they could change an answer people had already seen that morning.
+- The first cycle uses the same seed and items as before, so no current answer changed. Amp's first cycle is the shortest and ends on Jan 15.
+
+**What I rejected**
+
+- **A schedule table:** I'd have to fill in answers ahead of time and keep a second copy of the picking logic in SQL.
+- **Seasons:** someone has to decide when each one starts. Cycles start by themselves.
+
+**Rules I have to follow**
+
+- I must never delete a row from the game data, because that changes old answers.
+- I must never set `added_on` by hand or backdate it.
+
+**Checked**
+
+- New tests cover adding an item, joining in the next cycle, the unchanged first cycle, and no repeats. I ran the SQL in Supabase, and all four tables return `added_on`.
+
+**AI use**
+
+- I made the changes myself, following step-by-step instructions and code samples from Claude Code, which also reviewed the result and added the comment on `pickDaily`.
+
+## 2026-12-20: I added hints
+
+**What I changed**
+
+- After 5 wrong guesses, a "Show hint" button reveals one attribute of the answer: game origin for Character, environment for Trials map, the Rig for Rig (you still have to find the tier), and category for Amp. Before that, a line says how many wrong guesses are left.
+- Each mode's config names its hint attribute (`hintKey`).
+- The device remembers that you opened the hint, so it stays after a refresh. Keyboard focus moves to the hint when it opens.
+- The shared result says "with a hint" when you used one.
+
+**What I decided**
+
+- A win with a hint still counts for streaks. It shows in the shared text, so the database didn't have to change.
+- The hint is only remembered on one device, so someone could open it on one and play on another. That's fine for a friend group.
+- I picked attributes that narrow the answer down without naming it.
+
+**Checked**
+
+- New tests cover the Rig and Map hints and the shared text. The tests and build pass.
+
+**AI use**
+
+- I made the changes myself, following step-by-step instructions and code samples from Claude Code. Its sample tests had a bug (an apostrophe inside single quotes). It fixed that, the missing `hintKey` in three modes, the hint styles and a misplaced comment, and reviewed the result.
+
+## 2026-12-20: I spaced out the shared result
+
+**What I changed**
+
+- The squares in the shared result looked squished together in a chat, so they now have a space between them. The test expects this too.
+
+**AI use**
+
+- Claude Code made the change.
+
+## 2026-12-20: I formatted the code
+
+**What I changed**
+
+- I ran Prettier over the code, in two commits. The app works the same as before.
+
+## 2026-12-20: I chose Endless mode instead of the archive
+
+**What I changed (plan only, no code yet)**
+
+- I dropped the archive of past days. In its place I planned Endless mode: unlimited rounds with a random answer, which never count for the daily streak.
+- Each mode gets its own Endless streak: rounds solved in a row, with a current and a best number.
+
+**Why**
+
+- I think Endless is much more enjoyable and replayable than an archive. An archive would be fun, but it would take away from keeping up the daily streak and the fear of missing out. If you can play past days later, missing one doesn't matter.
+- I only want streaks per mode in Endless, so the daily streak stays the one that matters.
+- The stable answers are still useful without an archive, because adding data never changes a day's answer.
+
+**AI use**
+
+- I made the decision and gave the reasons. Claude Code updated the plan.
+
+## 2026-12-20: I added the Endless streak logic
+
+**What I changed**
+
+- `game/endless.ts` picks a random answer, never the same one twice in a row, and works out the streak after a win or giving up.
+- `EndlessStorageService` keeps each mode's streak in localStorage and ignores broken values.
+- I had started adding streak columns to the daily stats table. They're gone again, because streaks per mode are only for Endless.
+
+**What I decided**
+
+- You can always keep guessing in Endless, so nothing would ever end a streak. A "Give up" button shows the answer and resets it to 0.
+- Leaving a round after guessing counts as giving up, so you can't skip a hard one by refreshing. Leaving without guessing doesn't count.
+
+**Checked**
+
+- 123 tests pass and the build passes.
+
+**AI use**
+
+- Claude Code wrote the logic, the storage and the tests. It also took out my daily columns, which had their headers in the wrong order and broke the build.
+
+## 2026-12-20: I built the Endless board
+
+**What I changed**
+
+- The Endless board has the same guess box, tiles and hint as the daily one, plus "Next round" and "Give up" buttons and your streak, best and rounds solved.
+- Guesses are only kept in memory, so a refresh starts a new round.
+- New tests cover solving two rounds, giving up, and leaving a round.
+
+**Why it's built this way**
+
+- The guesses, hint and give-up state are `linkedSignal`s that depend on the answer. Setting a new answer clears all of them with no extra code.
+- The streak is loaded once and only saved after a guess or giving up, so working it out has no side effects.
+
+**Checked**
+
+- 126 tests pass and the build passes.
+
+**AI use**
+
+- I wrote the board following Claude Code's instructions and code. Claude Code then fixed a missing import that broke the build, a heading that showed "Solved in…" twice, an outdated comment, and a save in the wrong place. It also added the tests.
+
+## 2026-12-20: I added the Endless page and closed old to-dos
+
+**What I changed**
+
+- I added the page and route `/endless/:mode`. It explains that Endless has its own streak and links back to the daily puzzle.
+- The daily board links to Endless after a win.
+- I raised the first-load warning limit from 500 kB to 550 kB. The app was at about 502 kB, mostly Angular and the Supabase client, which every page needs.
+
+**Old to-dos I closed**
+
+- Refreshing deep links on the live site works.
+- The live site is still the Dec 14 version on purpose. I'm not redeploying for now, to save Netlify credits.
+- I checked the streak trigger and the admin pages myself on the live Supabase project.
+- Map and Amp have both been played to a win in the browser.
+- I accept the data limits I noted earlier, so they aren't to-dos.
+
+**Checked**
+
+- 126 tests pass and the build passes. In the browser, as a guest: two wins gave a streak of 2, giving up reset it but kept the best, refreshing after a guess reset it, each mode had its own streak, and an unknown mode showed a message.
+
+**AI use**
+
+- Claude Code wrote the page, route, link and limit change, went through the old to-dos and ran the browser checks. I checked Netlify and Supabase.
+
+## 2026-12-20: I told Gluskin, Manera and Dennis apart
+
+**What I changed**
+
+- Eddie Gluskin's career is now Patient and Enforcer, and Frank Manera's is Patient and Cannibal. Dennis stays Patient only.
+
+**Why**
+
+- All three had the same values in every column, so a wrong guess could show four green tiles. A script compared all 51 characters. These three were the only match, and now there are none.
+- "Enforcer" is spelled as it is for Marta, so the two share a career.
+
+**AI use**
+
+- I chose the new careers. Claude Code edited the data and ran the script.
+
+## 2026-12-20: I put Endless on the home page and saved it to the database
+
+**What I changed**
+
+- Every card on the home page has a Daily and an Endless button.
+- A new `endless_stats` table holds rounds solved, total guesses, and current and best streak for each player and mode. Players can read their own rows and admins can read all. Nobody can write to it directly: the app calls `record_endless_round()`, which does the counting on the server.
+- Logged-in players see their saved streak, and every round is recorded. If saving fails, the result box says so. Guests keep their streak on the device.
+- `/stats` now has two parts, Daily puzzles and Endless. The admin page for a user shows Endless too.
+
+**Why**
+
+- Endless has its own table so it can never affect the daily results or streaks.
+- The numbers are worked out in the database, so a player can't set their own streak. They could still send made-up rounds, because the answer is picked in the browser. I accept that for a friend group.
+- For a logged-in player, a round left after guessing is recorded as given up the next time Endless opens on that device.
+- Screen readers hear "Daily Rig puzzle" and "Endless Rig", so the buttons on the four cards can be told apart.
+
+**Checked**
+
+- 136 tests pass and the build passes. I checked the home page and the Endless link in the browser as a guest.
+
+**AI use**
+
+- I asked for Endless on the home page, saved streaks and the split stats page. Claude Code wrote the SQL, the code and the tests.
+
+## 2026-12-21: I added friends, player search and confirm password
+
+**What I changed**
+
+- **Database:** a `friends` table, where you can only read, add and remove your own rows. New policies let you read the profile and results of anyone you've added, but not change them.
+- **Search:** logged-in players have a "Find players" box in the header. It returns up to 10 usernames and nothing else about them. You can add a player from the results, or open their stats if you've already added them.
+- **Friends on `/stats`:** a column on the right lists your friends. Hovering over one, or tabbing to them, shows their daily streaks, and clicking opens their stats. On a phone the list is below the stats.
+- **Friend page:** `/users/:id` shows a friend's stats like your own, with a button to remove them. For anyone you haven't added, it says you can only see friends' stats.
+- **Register:** a Confirm password field. The account is only created when both passwords match exactly.
+- The streaks and the table per mode moved into a shared `DailyStats` component.
+
+**Why I changed the plan**
+
+- I had planned friend requests that need accepting. Now you search for a player and add them straight away, and you can see a friend's whole stats page. Adding is one-way, like following: you see their stats, but they don't see yours.
+- That made the `/friends` page and the request count unnecessary, so I dropped them.
+
+**What broke**
+
+- A small gap between a friend's name and their streaks made the streaks close when the pointer moved onto them. The gap is now covered.
+
+**Checked**
+
+- 149 tests pass and the build passes.
+- I ran the SQL in Supabase. When logged out, the friends and Endless tables return nothing and both functions refuse the call.
+- With me logged in as FilipTest2, searching, adding, hovering, opening and removing a friend all worked.
+- Not checked: that a normal player can't open the stats of someone they haven't added. My test account is an admin, and admins can read everyone.
+
+**AI use**
+
+- I asked for all of these features. Claude Code wrote the SQL, the code and the tests, and did the browser checks.
+
+## 2026-12-21: I gave the site a terminal design
+
+**What I changed**
+
+- I restyled the site from my own "Sinyala Terminal" mock-up. The mock-up used Tailwind, but I kept the app's own SCSS.
+  - It has a dim green palette and three new fonts: IBM Plex Mono, Oswald and Share Tech Mono.
+  - The mode links look like terminal tabs, the cards look like panels, and the guess box has a `>_` prompt.
+  - The tiles have muted green, amber and red colours, and keep their icons and text.
+  - The home page has a "Murkoff Corporation // Project Lathe" line above a large title.
+- A new status bar shows the puzzle date, a countdown to the next puzzle, and a Screen effects switch.
+- The screen effects (scanlines, dark corners, a rolling bar, a colour fringe) are only decoration. The switch turns them off and the device remembers it.
+- A new footer says the site is currently in beta and is fan-made.
+
+**What I decided**
+
+- The mock-up's grey-green text was too faint (3.5:1 contrast), so I used a lighter one (6.9:1).
+- The moving effects are off for people who prefer reduced motion, and all effects are hidden in Windows high-contrast mode.
+- I only took the look from the mock-up, not its game logic.
+- On the two days a year when the clocks change, the countdown is an hour off.
+
+**Checked**
+
+- 153 tests pass and the build passes. I checked the home page, a play page, the switch and the phone layout in the browser.
+
+**AI use**
+
+- I made the design choice and asked for the beta notice. Claude Code ported the design and wrote the status bar and footer.
+
+## 2026-12-21: I tidied the header, home cards and boards
+
+**What I changed**
+
+- Text has a slightly stronger red and cyan colour fringe.
+- The header fits on one line from 1024px wide, even for an admin. A very long username is cut short with "…".
+- The home cards no longer have descriptions.
+- The guess boards are as wide as the guess box and line up with it. The columns are equal and the cells are bigger. On a phone the board scrolls sideways.
+- I reworded the home page intro myself.
+
+**What broke**
+
+- The footer was drawn over the guess drop-down list. I fixed that.
+
+**Checked**
+
+- 153 tests pass and the build passes. I measured the header and the board's alignment in the browser. I also made three test guesses with saving blocked, and removed them afterwards.
+
+**AI use**
+
+- Claude Code made the changes I asked for, except the intro, and checked them in the browser.
+
+## 2026-12-21: I added the activity calendar
+
+**What I changed**
+
+- The stats pages have a calendar of the past year, like GitHub's contribution graph. A day gets greener for each daily board solved, and turns gold if any board was solved on the first guess. A summary line and a legend are below it.
+- The Give up button in Endless now looks like the Endless button on the home page.
 
 **Accessibility**
 
-- The calendar is a real table with a caption, weekday row headers and "Week of …" column headers. Every square has its day written out for screen readers (for example "21.12.2026: 3 boards solved, one on the first try"), and the same text shows on hover.
-- It sits in a labelled region that scrolls sideways on a phone.
-- The legend is hidden from screen readers, since each square already says what it means.
+- The calendar is a real table, and every day is written out for screen readers. The same text shows on hover. On a phone it scrolls sideways.
 
 **Checked**
 
-- 162 tests pass, including new ones for the calendar logic and the component. The build passes.
-- In the browser: the calendar shows my one solved day (20.12) in green. The month labels read Jan to Dec, with no overlap. The Give up button matches. No console errors.
-- Not checked in the browser: a gold square, as the test account has no first-try solve. This is covered by the tests.
+- 162 tests pass and the build passes. The calendar showed my one solved day in green. A gold day is only covered by the tests, because my test account has no first-try win.
 
 **AI use**
 
-- Claude Code built the calendar and the button change I asked for.
+- I asked for the calendar and the button change. Claude Code built both.
