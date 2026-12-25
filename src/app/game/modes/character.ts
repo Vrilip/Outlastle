@@ -10,12 +10,6 @@ export interface Character extends GameItem {
   career: readonly string[];
 }
 
-/**
- * The games a character can come from. The characters table only accepts
- * these names in game_origin (a check constraint in schema.sql).
- */
-export const GAMES = ['Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials'] as const;
-
 export const characterMode: ModeConfig<Character> = {
   key: 'character',
   seed: 0x0c4a2a01,

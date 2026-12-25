@@ -17,6 +17,10 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
   imports: [AsyncState, EndlessSummary, ModeSummary, RouterLink, StreakBadge],
   template: `
     <p><a routerLink="/admin">← All users</a></p>
+    @if (!data.hasValue() || !data.value().user) {
+      <!-- The username replaces this once it has loaded. -->
+      <h1>User</h1>
+    }
     <app-async-state
       [loading]="data.isLoading()"
       [error]="data.error() ? 'Could not load this user. Check your connection.' : null"
@@ -64,7 +68,7 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
             <div
               class="table-scroll"
               role="region"
-              aria-labelledby="user-history-heading"
+              aria-label="Solved puzzles, newest first"
               tabindex="0"
             >
               <table class="data-table">

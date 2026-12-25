@@ -29,7 +29,7 @@ const SEARCH_DELAY_MS = 250;
     '(keydown.escape)': 'closeAndFocus()',
   },
   template: `
-    <div role="search" class="user-search">
+    <div role="search" aria-label="Players" class="user-search">
       <label for="user-search-input" class="sr-only">Find players by username</label>
       <input
         #searchInput
@@ -46,7 +46,10 @@ const SEARCH_DELAY_MS = 250;
           @if (matches.isLoading()) {
             <p>Searching…</p>
           } @else if (matches.error()) {
-            <p class="form-error">Couldn't search. Check your connection.</p>
+            <div role="alert">
+              <p class="form-error">Couldn't search. Check your connection.</p>
+              <button type="button" (click)="matches.reload()">Try again</button>
+            </div>
           } @else if (found().length === 0) {
             <p>No players found.</p>
           } @else {

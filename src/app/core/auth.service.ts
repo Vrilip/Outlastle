@@ -22,9 +22,12 @@ export class AuthService {
   private readonly db = inject(SUPABASE);
   private readonly session = signal<Session | null>(null);
   private readonly profileState = signal<Profile | null>(null);
+  private readonly profileErrorState = signal(false);
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly profile = this.profileState.asReadonly();
+  /** True when the profile couldn't be read, so pages can offer to try again. */
+  readonly profileError = this.profileErrorState.asReadonly();
   readonly isLoggedIn = computed(() => this.user() !== null);
 
   /** Resolves once the session saved in the browser has been read. Guards wait for it. */
@@ -81,6 +84,7 @@ export class AuthService {
 
   private async loadProfile(id: string | undefined): Promise<void> {
     if (!id) {
+      this.profileErrorState.set(false);
       this.profileState.set(null);
       return;
     }
@@ -89,6 +93,7 @@ export class AuthService {
       .select('*')
       .eq('id', id)
       .maybeSingle<Profile>();
+    this.profileErrorState.set(error !== null);
     this.profileState.set(error ? null : data);
   }
 }

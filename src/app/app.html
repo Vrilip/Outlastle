@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
 <!-- CRT screen overlays: decoration only, switched off with the FX button. -->
 <div class="crt crt-vignette" aria-hidden="true"></div>
 <div class="crt crt-scanlines" aria-hidden="true"></div>
@@ -55,7 +55,7 @@
   }
 </header>
 
-<main id="main" tabindex="-1">
+<main #main id="main" tabindex="-1">
   <router-outlet />
 </main>
 

@@ -45,8 +45,9 @@
     <section class="result">
       <h2>Already solved today</h2>
       <p>
-        You solved today's puzzle in {{ saved.value()?.guesses }} guesses. A new one comes at
-        midnight, Skopje time.
+        You solved today's puzzle in {{ saved.value()?.guesses }}
+        {{ saved.value()?.guesses === 1 ? 'guess' : 'guesses' }}. A new one comes at midnight,
+        Skopje time.
       </p>
       <p>
         <a [routerLink]="['/endless', pool().key]">Keep playing in Endless mode</a>

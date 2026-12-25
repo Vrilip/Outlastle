@@ -35,6 +35,16 @@
   </div>
 }
 
+@if (saved.isLoading()) {
+  <p class="lede" role="status">Loading your saved streak…</p>
+} @else if (saved.error()) {
+  <div role="alert">
+    <p class="form-error">Couldn't load your saved streak, so this is the one on this device.</p>
+    @if (canReloadStreak()) {
+      <button type="button" (click)="saved.reload()">Try again</button>
+    }
+  </div>
+}
 <p class="lede">
   Streak: {{ streak().current }} · Best: {{ streak().best }} · Rounds solved this visit:
   {{ roundsSolved() }}

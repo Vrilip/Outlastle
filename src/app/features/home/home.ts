@@ -24,6 +24,14 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
     </p>
 
     @if (auth.isLoggedIn()) {
+      @if (loadFailed()) {
+        <div class="home-error" role="alert">
+          <p class="form-error">
+            Couldn't load your streak or today's results. Check your connection.
+          </p>
+          <button type="button" (click)="retry()">Try again</button>
+        </div>
+      }
       @if (auth.profile()) {
         <dl class="home-streak">
           <div app-streak-badge label="Current streak" [days]="streak()"></div>
@@ -64,6 +72,10 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
       margin: 0 auto 1.5rem;
       text-align: center;
     }
+    .home-error {
+      margin: 0 0 1.5rem;
+      text-align: center;
+    }
     .home-streak {
       display: flex;
       justify-content: center;
@@ -92,6 +104,15 @@ export class Home {
     params: () => this.auth.user()?.id,
     loader: ({ params }) => this.results.list(params, this.today.date),
   });
+
+  protected readonly loadFailed = computed(
+    () => this.auth.profileError() || this.savedToday.error() !== undefined,
+  );
+
+  protected retry(): void {
+    if (this.auth.profileError()) void this.auth.refreshProfile();
+    if (this.savedToday.error()) this.savedToday.reload();
+  }
 
   protected readonly streak = computed(() => {
     const p = this.auth.profile();
@@ -122,6 +143,8 @@ export class Home {
         status: 'started',
         statusText: `In progress: ${plural(guesses, 'guess', 'guesses')}`,
       };
+    // It may have been solved on another device, so don't say "not played" before we know.
+    if (this.savedToday.isLoading()) return { status: 'new', statusText: 'Checking…' };
     return { status: 'new', statusText: 'Not played yet' };
   }
 }

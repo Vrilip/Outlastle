@@ -18,6 +18,10 @@ import { EndlessSummary } from '../../shared/endless-summary/endless-summary';
   imports: [AsyncState, DailyStats, EndlessSummary, RouterLink],
   template: `
     <p><a routerLink="/stats">← My stats</a></p>
+    @if (!data.hasValue() || !data.value().user) {
+      <!-- The username replaces this once it has loaded. -->
+      <h1>Friend's stats</h1>
+    }
     <app-async-state
       [loading]="data.isLoading()"
       [error]="data.error() ? 'Could not load these stats. Check your connection.' : null"

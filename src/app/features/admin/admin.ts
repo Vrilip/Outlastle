@@ -20,7 +20,7 @@ import { UserTable } from '../../shared/user-table/user-table';
       emptyText="No users yet."
       (retry)="users.reload()"
     >
-      <div role="search" class="user-search">
+      <div role="search" aria-label="All users" class="user-search">
         <label for="user-search">Search by username</label>
         <input
           id="user-search"

@@ -22,11 +22,13 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'Log in · Outlastle',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login').then((m) => m.Login),
   },
   {
     path: 'register',
     title: 'Register · Outlastle',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register').then((m) => m.Register),
   },
   {

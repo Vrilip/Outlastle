@@ -50,6 +50,7 @@ describe('UserStats', () => {
   it("explains when the player isn't a friend", async () => {
     const { el } = await setup(null);
     expect(el.textContent).toContain("You can only see the stats of players you've added");
+    expect(el.querySelector('h1')?.textContent).toBe("Friend's stats");
   });
 
   it('removes the friend and goes back to My stats', async () => {

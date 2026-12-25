@@ -812,3 +812,56 @@ I had to type `allow pasting` in Chrome's console first. My first try also faile
 **AI use**
 
 - Claude Code added my notes to the plan.
+
+## 2026-12-25: I checked the requirements, fixed bugs and finished the README
+
+**Bugs found and fixed**
+
+- **Skip link:** "Skip to content" took keyboard users from a puzzle to the home page. It now moves to the content of the page you're on.
+- **Login and register:** both pages worked, but you could still open them while already logged in, because `guestGuard` wasn't connected to the routes. Now it is. A new test checks that every guarded route has its guard.
+- **Text in the corners:** the dark corners from my Dec 21 design were drawn on top of the page and made text there too faint (about 1.8:1 contrast). They're now behind the content. Placeholder text is lighter too.
+- **Long usernames** ran off the side of a phone screen. They now wrap.
+- **Admin and user pages:** two sections had the same name for screen readers, and some pages had no main heading while loading or on an error.
+- **Wording:** "Solved in 1 guesses" now says "1 guess".
+
+**Loading and error messages I added**
+
+- **Home:** the cards say "Checking…" until today's results are in, and a failed load shows an error with a retry.
+- **Endless:** the saved streak has a loading message and an error. You can only retry between rounds, because loading in the middle of one would record it as given up.
+- **Player search:** a failed search is announced and can be retried.
+
+**Cleanup and documentation**
+
+- I removed the unused `GAMES` list, the unused `.panel` style and an empty placeholder file.
+- I fixed a wrong note in `RIGS_DATA.md`.
+- I extended the README with what you can do in the app, the data shape, how to make an admin, and which AI tools I used.
+
+**What changed from my proposal**
+
+- **Backend:** Supabase instead of MySQL with a Node and Express API.
+- **Character:** affiliation, game origin, gender and career, instead of role, affiliation, game and first appearance.
+- **Trials map:** environment instead of area, and type instead of size.
+- **Rig:** I added tier, range and duration.
+- **Amp:** Invasion effect instead of cost.
+- **Archive:** Endless mode instead.
+- **Added:** friends, player search and the activity calendar.
+- **Charts:** drawn in HTML and CSS instead of with a chart library (see the next entry).
+- **SQL views:** not used. The trigger keeps the streaks in `profiles`, and `game/stats.ts` works out the averages and charts from the saved results.
+- **HTTP interceptors:** not needed. The Supabase client adds the login token to each request itself.
+- **Not built:** the friends leaderboard, which was a nice-to-have.
+
+**Known trade-off**
+
+- The browser works out the answer from the date and a fixed seed, so a determined player could find it and cheat. The browser also sends the number of guesses. I accept this for a friend group, because it means I don't need a server that picks and checks answers.
+
+**Checked**
+
+- 176 tests pass and the build passes. Every test case in my plan was already covered.
+- The accessibility checker axe found no problems on any page, at desktop or phone width. The logged-in pages used made-up data, not a real account.
+- axe can't judge text under the screen effects, so I calculated that contrast. Tile text is at least 5.8:1. Muted text is 6.6:1, and just under the 4.5:1 minimum only on the darkest scanlines.
+- An Endless guess works with only the keyboard.
+- Not checked: a real phone, a screen reader, and that a normal account can't see a non-friend's stats.
+
+**AI use**
+
+- Claude Code ran the checks, made the fixes, and wrote the tests and the README.

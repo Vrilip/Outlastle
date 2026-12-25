@@ -67,6 +67,18 @@ describe('UserSearch', () => {
     expect(el.querySelector('[role="status"]')?.textContent).toContain('2 players found.');
   });
 
+  it('shows an error with a retry when the search fails', async () => {
+    const { el, friends, type, fixture } = await setup();
+    friends.search.mockRejectedValueOnce(new Error('offline'));
+    await type('fr');
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("Couldn't search");
+    alert!.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(el.querySelectorAll('li')).toHaveLength(2);
+  });
+
   it('adds a friend and swaps the button for a stats link', async () => {
     const { el, friends, type, fixture } = await setup();
     await type('st');

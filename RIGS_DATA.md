@@ -1,6 +1,6 @@
 # Rig data (for the Supabase `rig_tiers` table)
 
-Source: [Outlast Wiki: Rigs](https://outlast.fandom.com/wiki/Rigs), read on Dec 13, 2026. Local reference file, not committed.
+Source: [Outlast Wiki: Rigs](https://outlast.fandom.com/wiki/Rigs), read on Dec 13, 2026. Reference only: the game reads `supabase/seed/rigs.sql`.
 
 Values are **cumulative**: each tier includes every upgrade bought before it. Every rig unlocks at level 2 and every upgrade costs 2 vouchers. The Knife (Imposter rig) is left out for now.
 

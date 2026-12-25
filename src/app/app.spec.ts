@@ -24,6 +24,17 @@ describe('App', () => {
     expect(compiled.querySelector('nav[aria-label="Main"]')).toBeTruthy();
   });
 
+  it('the skip link moves focus to the content without leaving the page', async () => {
+    const fixture = TestBed.createComponent(App);
+    document.body.append(fixture.nativeElement);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    el.querySelector('.skip-link')!.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(document.activeElement?.id).toBe('main');
+  });
+
   it('shows Log in and Register to a guest', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

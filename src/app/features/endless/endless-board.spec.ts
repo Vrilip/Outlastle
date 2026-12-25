@@ -135,6 +135,35 @@ describe('EndlessBoard', () => {
       expect(el.textContent).toContain('Streak: 0 · Best: 7');
     });
 
+    it('says so when the saved streak cannot be loaded, and retries only between guesses', async () => {
+      const get = vi.fn(async () => saved(4, 7)).mockRejectedValueOnce(new Error('offline'));
+      const { el, guess, click } = await setup(
+        { id: 'u1' },
+        { get, record: async () => saved(0, 7) },
+      );
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+        "Couldn't load your saved streak",
+      );
+      const retry = () =>
+        [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Try again');
+      expect(retry()).toBeDefined();
+      // Mid-round, reloading would count the open round as given up.
+      await guess('blind-t1');
+      expect(retry()).toBeUndefined();
+      // A saved round brings the real streak back, so the message goes away.
+      await click('Give up');
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+      expect(el.textContent).toContain('Streak: 0 · Best: 7');
+    });
+
+    it('loads the saved streak when trying again', async () => {
+      const get = vi.fn(async () => saved(4, 7)).mockRejectedValueOnce(new Error('offline'));
+      const { el, click } = await setup({ id: 'u1' }, { get });
+      await click('Try again');
+      expect(el.textContent).toContain('Streak: 4 · Best: 7');
+      expect(el.querySelector('[role="alert"]')).toBeNull();
+    });
+
     it('says so when a round could not be saved', async () => {
       const record = vi.fn(async () => {
         throw new Error('offline');

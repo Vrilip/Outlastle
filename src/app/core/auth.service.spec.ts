@@ -21,6 +21,25 @@ describe('AuthService', () => {
     await auth.ready;
     expect(auth.user()?.id).toBe('u1');
   });
+
+  it('says when the profile cannot be read, and clears that once it can', async () => {
+    let error: object | null = { message: 'offline' };
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: async () => ({ data: error ? null : { id: 'u1' }, error }),
+    };
+    const db = { ...fakeSupabase({ user: { id: 'u1' } }), from: () => query };
+    TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: db }] });
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    await auth.refreshProfile();
+    expect(auth.profileError()).toBe(true);
+    error = null;
+    await auth.refreshProfile();
+    expect(auth.profileError()).toBe(false);
+    expect(auth.profile()?.id).toBe('u1');
+  });
 });
 
 describe('friendlyAuthError', () => {

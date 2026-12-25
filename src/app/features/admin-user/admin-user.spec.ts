@@ -71,7 +71,7 @@ describe('AdminUser page', () => {
 
   it('says so when there is no such user', async () => {
     const el = await render(null);
-    expect(el.querySelector('h1')).toBeNull();
+    expect(el.querySelector('h1')?.textContent).toBe('User');
     expect(el.textContent).toContain('There is no user with this id.');
   });
 });

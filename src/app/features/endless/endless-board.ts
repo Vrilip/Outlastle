@@ -62,7 +62,7 @@ export class EndlessBoard {
    * A logged-in player's saved Endless row for this mode. A round left open last
    * visit (by this device) is recorded as given up first, like a guest's.
    */
-  private readonly saved = resource({
+  protected readonly saved = resource({
     params: () => {
       const userId = this.userId();
       return userId ? { userId, mode: this.mode() } : undefined;
@@ -74,6 +74,11 @@ export class EndlessBoard {
       return this.endlessStats.record(params.mode, 0, false);
     },
   });
+
+  /** Not in the middle of a round: loading would record the open round as given up. */
+  protected readonly canReloadStreak = computed(
+    () => this.guessIds().length === 0 || this.solved() || this.gaveUp(),
+  );
 
   /** Shown when a finished round couldn't be saved to the player's stats. */
   protected readonly saveError = signal<string | null>(null);
@@ -202,7 +207,8 @@ export class EndlessBoard {
     if (!this.userId()) return;
     this.saveError.set(null);
     this.endlessStats.record(this.mode(), this.guessIds().length, solved).then(
-      (row) => this.streak.set(streakFromRow(row)),
+      // Also clears an earlier loading error; the streak shown follows this row.
+      (row) => this.saved.set(row),
       () =>
         this.saveError.set('This round couldn’t be saved to your stats. Check your connection.'),
     );
