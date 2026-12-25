@@ -887,3 +887,13 @@ I had to type `allow pasting` in Chrome's console first. My first try also faile
 **AI use**
 
 - I asked for the charts. Claude Code built them and wrote the tests.
+
+## 2026-12-25: I added my own favicon
+
+**What I changed**
+
+- The browser tab shows a new icon instead of the default Angular one. It's the Outlast Wiki's favicon, rotated 15 degrees to the left, saved in `public/favicon.ico` at 16, 32 and 48 pixels.
+
+**AI use**
+
+- I chose the icon and the rotation. Claude Code rotated it and added it.
