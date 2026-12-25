@@ -56,6 +56,12 @@ describe('AdminUser page', () => {
     expect(history).toEqual(['15.12.2026 Character 2', '14.12.2026 Rig 5']);
   });
 
+  it('shows the charts of daily guesses', async () => {
+    const el = await render(USER);
+    const charts = el.querySelector('section[aria-labelledby="user-guesses-heading"]');
+    expect(charts?.querySelectorAll('app-stats-chart')).toHaveLength(2);
+  });
+
   it('shows the Endless stats in their own section', async () => {
     const el = await render(USER);
     const endless = el.querySelector('section[aria-labelledby="user-endless-heading"]');

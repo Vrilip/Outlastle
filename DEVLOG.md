@@ -865,3 +865,25 @@ I had to type `allow pasting` in Chrome's console first. My first try also faile
 **AI use**
 
 - Claude Code ran the checks, made the fixes, and wrote the tests and the README.
+
+## 2026-12-25: I added the stats charts
+
+**What I changed**
+
+- My stats page, a friend's stats page and the admin page for a user have two new charts:
+  - Average guesses per mode.
+  - How many daily puzzles were solved in 1, 2, 3… guesses, with percentages. 10 or more share one bar, because Character can take over 20.
+- If nothing is solved yet, a short message shows instead.
+- `shared/stats-chart` is a reusable bar chart, `shared/daily-charts` puts the two together, and `guessDistribution` does the counting.
+
+**Why I didn't use a chart library**
+
+- My proposal suggested something like Chart.js. It draws on a canvas, which screen readers can't read, and it's an extra dependency for two simple bar charts. My charts are real tables with CSS bars, and every value is written next to its bar.
+
+**Checked**
+
+- 183 tests pass and the build passes. axe found no problems on the three pages at desktop, tablet and phone width, using made-up results. I haven't checked them with a real account's results yet.
+
+**AI use**
+
+- I asked for the charts. Claude Code built them and wrote the tests.

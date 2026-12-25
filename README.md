@@ -8,7 +8,7 @@ A daily guessing game for The Outlast Trials, in the style of Wordle and Loldle.
 
 - **Daily:** guess the answer for each mode. Every guess shows, attribute by attribute, whether you are correct (✓), partly right (~) or wrong (✗), with Higher / Lower for numbers and seasons. A hint unlocks after 5 wrong guesses, and a solved puzzle can be shared as a grid of squares.
 - **Endless:** as many rounds as you like, with its own streak for each mode. It never counts for the daily streak.
-- **With an account:** results and streaks are saved. The stats page has streaks, a year of activity, results per mode and Endless stats. You can also search for players and add them as friends to see their stats.
+- **With an account:** results and streaks are saved. The stats page has streaks, a year of activity, results per mode, charts of your guesses and Endless stats. You can also search for players and add them as friends to see their stats.
 - **Admins** can search all users and open anyone's stats and history.
 
 Guests can play everything; their guesses and Endless streaks stay on their own device.
@@ -43,7 +43,7 @@ A local copy uses the same Supabase project as the live site, so results saved w
 | `/play/:mode` | One puzzle (`character`, `map`, `rig`, `amp`) | Everyone |
 | `/endless/:mode` | Endless rounds of one mode | Everyone |
 | `/login`, `/register` | Log in, sign up | Guests |
-| `/stats` | My streaks, activity, results per mode, Endless stats and friends | Logged in |
+| `/stats` | My streaks, activity, results and charts per mode, Endless stats and friends | Logged in |
 | `/users/:id` | A friend's stats | Logged in, friends only |
 | `/admin` | User list with live search | Admin |
 | `/admin/users/:id` | One user's streaks and history | Admin |

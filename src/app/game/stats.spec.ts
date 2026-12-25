@@ -1,4 +1,4 @@
-import { plural, ResultRow, shownStreak, summarizeByMode } from './stats';
+import { plural, ResultRow, shownStreak, summarizeByMode, guessDistribution } from './stats';
 
 describe('shownStreak', () => {
   it('shows the streak when the last solve was today', () => {
@@ -70,5 +70,33 @@ describe('plural', () => {
     expect(plural(1, 'day', 'days')).toBe('1 day');
     expect(plural(0, 'day', 'days')).toBe('0 days');
     expect(plural(3, 'day', 'days')).toBe('3 days');
+  });
+});
+
+describe('guessDistribution', () => {
+  const solvedIn = (guesses: number, solved = true) => ({
+    mode: 'rig' as const,
+    puzzle_date: '2026-12-14',
+    guesses,
+    solved,
+  });
+
+  it('has a bar for 1 to 9 guesses, and one for 10 or more', () => {
+    const labels = guessDistribution([]).map((b) => b.label);
+    expect(labels).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+']);
+  });
+
+  it('counts solved puzzles with their share, grouping long ones in 10+', () => {
+    const bars = guessDistribution([1, 3, 3, 9, 10, 27].map((g) => solvedIn(g)));
+    expect(bars.map((b) => b.count)).toEqual([1, 0, 2, 0, 0, 0, 0, 0, 1, 2]);
+    expect(bars[2].percent).toBe(33);
+  });
+
+  it('leaves out unsolved rows, and gives 0% when nothing is solved', () => {
+    expect(guessDistribution([solvedIn(2, false)])[1]).toEqual({
+      label: '2',
+      count: 0,
+      percent: 0,
+    });
   });
 });

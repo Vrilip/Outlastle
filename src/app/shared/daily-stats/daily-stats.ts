@@ -3,16 +3,18 @@ import { Profile } from '../../core/auth.service';
 import { todaysPuzzle } from '../../core/puzzle-day';
 import { ResultRow, shownStreak } from '../../game/stats';
 import { ActivityCalendar } from '../activity-calendar/activity-calendar';
+import { DailyCharts } from '../daily-charts/daily-charts';
 import { ModeSummary } from '../mode-summary/mode-summary';
 import { StreakBadge } from '../streak-badge/streak-badge';
 
 /**
- * A player's daily-puzzle stats: their streaks, an activity calendar, then their results by mode.
+ * A player's daily-puzzle stats: their streaks, an activity calendar,
+ * their results by mode, then charts of their guesses.
  * Used on /stats and on a friend's stats page, under an h2.
  */
 @Component({
   selector: 'app-daily-stats',
-  imports: [ActivityCalendar, ModeSummary, StreakBadge],
+  imports: [ActivityCalendar, DailyCharts, ModeSummary, StreakBadge],
   template: `
     <h3>Streaks</h3>
     <dl class="streaks">
@@ -30,6 +32,9 @@ import { StreakBadge } from '../streak-badge/streak-badge';
 
     <h3>By mode</h3>
     <app-mode-summary [results]="results()" [caption]="caption()" />
+
+    <h3>Guesses</h3>
+    <app-daily-charts [results]="results()" />
   `,
   styles: `
     .streaks {

@@ -7,6 +7,7 @@ import { UsersService } from '../../data/users.service';
 import { MODES } from '../../game/modes/mode';
 import { shownStreak } from '../../game/stats';
 import { AsyncState } from '../../shared/async-state/async-state';
+import { DailyCharts } from '../../shared/daily-charts/daily-charts';
 import { EndlessSummary } from '../../shared/endless-summary/endless-summary';
 import { ModeSummary } from '../../shared/mode-summary/mode-summary';
 import { StreakBadge } from '../../shared/streak-badge/streak-badge';
@@ -14,7 +15,7 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 /** One user's streaks, results per mode and full history, for admins. */
 @Component({
   selector: 'app-admin-user',
-  imports: [AsyncState, EndlessSummary, ModeSummary, RouterLink, StreakBadge],
+  imports: [AsyncState, DailyCharts, EndlessSummary, ModeSummary, RouterLink, StreakBadge],
   template: `
     <p><a routerLink="/admin">← All users</a></p>
     @if (!data.hasValue() || !data.value().user) {
@@ -53,6 +54,11 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
         <section aria-labelledby="user-modes-heading">
           <h2 id="user-modes-heading">By mode</h2>
           <app-mode-summary [results]="data.value().results" caption="Daily results by mode" />
+        </section>
+
+        <section aria-labelledby="user-guesses-heading">
+          <h2 id="user-guesses-heading">Guesses</h2>
+          <app-daily-charts [results]="data.value().results" />
         </section>
 
         <section aria-labelledby="user-endless-heading">

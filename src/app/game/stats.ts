@@ -44,6 +44,32 @@ export function summarizeByMode(rows: readonly ResultRow[]): ModeSummary[] {
   });
 }
 
+/** Solves that took this many guesses or more share the last bar of the distribution. */
+const LAST_BUCKET = 10;
+
+export interface GuessBucket {
+  /** "1" to "9", then "10+". */
+  label: string;
+  count: number;
+  /** Share of all solved puzzles, rounded to a whole number. */
+  percent: number;
+}
+
+/** How many puzzles were solved in 1 guess, 2 guesses, and so on, over all modes. */
+export function guessDistribution(rows: readonly ResultRow[]): GuessBucket[] {
+  const solved = rows.filter((r) => r.solved);
+  return Array.from({ length: LAST_BUCKET }, (_, i) => {
+    const guesses = i + 1;
+    const last = guesses === LAST_BUCKET;
+    const count = solved.filter((r) => Math.min(r.guesses, LAST_BUCKET) === guesses).length;
+    return {
+      label: last ? `${guesses}+` : `${guesses}`,
+      count,
+      percent: solved.length ? Math.round((count / solved.length) * 100) : 0,
+    };
+  });
+}
+
 /** "1 day", "3 days". */
 export function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
