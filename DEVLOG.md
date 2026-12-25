@@ -802,3 +802,13 @@ I had to type `allow pasting` in Chrome's console first. My first try also faile
 **AI use**
 
 - I asked for the calendar and the button change. Claude Code built both.
+
+## 2026-12-24: I updated my plan
+
+**What I changed (plan only, no code)**
+
+- I added two reminders: rewrite this DEVLOG in my own words, and build the stats charts.
+
+**AI use**
+
+- Claude Code added my notes to the plan.
