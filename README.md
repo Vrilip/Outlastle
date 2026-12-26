@@ -80,7 +80,7 @@ The project URL and publishable (anon) key are in `src/environments/environment.
 
 ## AI tools used
 
-**Claude Code** was used throughout. `CLAUDE.md` holds the coding instructions it was given, and `.mcp.json` connects it to the Angular CLI. Each entry in `DEVLOG.md` ends with an **AI use** note saying what it did for that change.
+**Claude Code** was used throughout. `CLAUDE.md` holds the coding instructions it was given, and `.mcp.json` connects it to the Angular CLI. Each entry in `DEVLOG.md` ends with an **AI** note saying what it did for that change.
 
 - **Written by Claude Code, from my requests:** most of the code, tests and SQL, the game data gathered from the wiki, and drafts of the documentation.
 - **Written by me, following its instructions and code samples:** the share button, stable daily answers, hints and the Endless board. Claude Code reviewed and corrected these.
