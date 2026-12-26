@@ -55,15 +55,14 @@ ul {
 li {
   padding: 0.5rem 0.75rem;
   cursor: pointer;
-
   border-left: 3px solid transparent;
 
   &:hover {
-    background: rgb(143 163 150 / 14%);
+    background: rgb(var(--glow) / 14%);
   }
 
   &.active {
-    background: rgb(143 163 150 / 22%);
+    background: rgb(var(--glow) / 22%);
     border-left-color: var(--accent);
   }
 }

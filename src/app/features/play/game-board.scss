@@ -6,9 +6,9 @@
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   padding: 1.25rem 1.5rem;
-  background: linear-gradient(180deg, rgb(20 26 22 / 92%) 0%, rgb(16 21 18 / 96%) 100%);
+  background: var(--panel);
   box-shadow:
-    0 0 28px rgb(143 163 150 / 20%),
+    0 0 28px rgb(var(--glow) / 20%),
     inset 0 0 32px rgb(10 13 11 / 78%);
 
   h2 {
@@ -41,9 +41,6 @@
     text-align: center;
     padding: 0 0.25rem 0.35rem;
     border-bottom: 1px solid var(--border);
-  }
-
-  thead th {
     vertical-align: bottom;
     overflow-wrap: anywhere;
   }
@@ -73,5 +70,5 @@
   border: 1px solid var(--partial);
   border-radius: var(--radius);
   background: var(--partial-bg);
-  color: #f3e4c3;
+  color: var(--partial-text);
 }

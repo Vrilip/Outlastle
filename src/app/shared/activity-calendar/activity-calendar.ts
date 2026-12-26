@@ -86,7 +86,7 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
       padding: 0.75rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: #0b0f0c;
+      background: var(--surface-sunken);
     }
     .cal {
       border-collapse: separate;

@@ -55,7 +55,7 @@ export interface ChartBar {
       padding: 1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: #0b0f0c;
+      background: var(--surface-sunken);
     }
     table {
       width: 100%;

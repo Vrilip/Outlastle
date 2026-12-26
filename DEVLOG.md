@@ -919,3 +919,28 @@ I had to type `allow pasting` in Chrome's console first. My first try also faile
 **AI use**
 
 - I asked for the tests. Claude Code wrote and checked them.
+
+## 2026-12-26: I fixed and tidied the styles
+
+**Bugs found and fixed**
+
+- **Scanlines:** they stayed on when Screen effects was off, because their flicker animation overrode the rule that hides them. The switch now stops the animation too.
+- **Colour fringe:** the mode tabs and outlined buttons kept it when the effects were off. The switch now clears it everywhere.
+- **Outlined buttons:** Endless turned solid on hover and looked just like Daily, because the general button style was more specific. It now stays outlined. Give up uses the same style.
+
+The Dec 21 entry says the switch turns the effects off. That was only partly true until now.
+
+**Tidying**
+
+- Colours that were typed out in several places are now variables: the dark panel background, the panel gradient, the amber text and the green glow.
+- I merged the split rules for `h1` and the board's table headings.
+- Two comments gave the wrong contrast for tile text. It's at least 7.7:1, not 9.7:1.
+
+**Checked**
+
+- 225 tests pass and the build passes.
+- The styles of every element were compared before and after on five pages, and none changed. The three fixes were checked in the browser on the home page.
+
+**AI use**
+
+- I asked for a check of the SCSS and for the fixes. Claude Code found the bugs, fixed them and tidied the styles.

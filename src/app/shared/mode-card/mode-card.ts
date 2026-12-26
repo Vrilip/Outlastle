@@ -38,7 +38,7 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
       padding: 1.1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: linear-gradient(180deg, rgb(20 26 22 / 92%) 0%, rgb(16 21 18 / 96%) 100%);
+      background: var(--panel);
       box-shadow:
         inset 0 1px 0 rgb(180 196 185 / 12%),
         inset 0 0 32px rgb(10 13 11 / 78%),

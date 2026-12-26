@@ -17,7 +17,7 @@ import { Component, computed, input } from '@angular/core';
       padding: 0.75rem 1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: #0b0f0c;
+      background: var(--surface-sunken);
     }
     dt {
       color: var(--text-muted);

@@ -59,12 +59,12 @@ nav {
   }
 
   &.active {
-    background: rgb(143 163 150 / 16%);
+    background: rgb(var(--glow) / 16%);
     border-color: var(--accent);
     color: var(--text);
     box-shadow:
-      0 0 18px rgb(143 163 150 / 25%),
-      inset 0 0 10px rgb(143 163 150 / 10%);
+      0 0 18px rgb(var(--glow) / 25%),
+      inset 0 0 10px rgb(var(--glow) / 10%);
   }
 }
 
@@ -143,5 +143,5 @@ main {
   border: 1px solid var(--partial);
   border-radius: var(--radius);
   background: var(--partial-bg);
-  color: #f3e4c3;
+  color: var(--partial-text);
 }

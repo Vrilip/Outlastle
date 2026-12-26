@@ -1,10 +1,12 @@
 // "Sinyala terminal" theme: a dim green CRT look. Colours meet WCAG AA contrast on the dark background
-// (checked: body text 14.5:1, muted text 6.9:1, tile text 9.7:1 or more).
+// (checked: body text 14.5:1, muted text 6.9:1, tile text 7.7:1 or more).
 :root {
   color-scheme: dark;
   --bg: #0a0d0b;
   --surface: #101512;
   --surface-raised: #141a16;
+  --surface-sunken: #0b0f0c;
+  --panel: linear-gradient(180deg, rgb(20 26 22 / 92%) 0%, rgb(16 21 18 / 96%) 100%);
   --border: #3d4d44;
   --border-strong: #6b7f72;
   --text: #d8e0da;
@@ -12,12 +14,15 @@
   --text-bright: #b4c4b9;
   --accent: #8fa396;
   --accent-hover: #b4c4b9;
+  // The accent colour as plain numbers, for see-through glows: rgb(var(--glow) / 25%).
+  --glow: 143 163 150;
   --on-accent: #0a0d0b;
   --correct: #4e8061;
   --correct-bg: #22402e;
   --correct-text: #9fd3b0;
   --partial: #b3802d;
   --partial-bg: #3d2c12;
+  --partial-text: #f3e4c3;
   --wrong: #963c44;
   --wrong-bg: #3e1b1f;
   --error-text: #f0a0a6;
@@ -40,8 +45,8 @@ body {
   min-height: 100vh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgb(143 163 150 / 8%) 0%, transparent 60%),
-    linear-gradient(180deg, #0a0d0b 0%, #101512 100%);
+    radial-gradient(ellipse at 50% 0%, rgb(var(--glow) / 8%) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--surface) 100%);
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-body);
@@ -50,9 +55,11 @@ body {
   text-shadow: var(--chroma);
 }
 
-// The FX switch in the header turns the CRT look off, including the colour fringe on text.
+// The Screen effects switch turns the CRT look off. Clearing the variables removes the
+// colour fringe everywhere it is used, not only from body text.
 body.fx-off {
-  text-shadow: none;
+  --chroma: none;
+  --chroma-soft: none;
 }
 
 ::selection {
@@ -85,13 +92,14 @@ h3 {
 }
 
 h1 {
+  margin-top: 0;
   // A long username must wrap instead of running off a phone screen.
   overflow-wrap: anywhere;
   font-size: clamp(1.9rem, 5vw, 2.75rem);
   text-shadow:
     -1.2px 0 rgb(255 35 60 / 32%),
     1.2px 0 rgb(35 225 255 / 30%),
-    0 0 16px rgb(143 163 150 / 30%);
+    0 0 16px rgb(var(--glow) / 30%);
 }
 
 body.fx-off h1 {
@@ -110,10 +118,6 @@ body.fx-off h1 {
 
 main:focus {
   outline: none;
-}
-
-h1 {
-  margin-top: 0;
 }
 
 .lede {
@@ -145,7 +149,7 @@ button,
   &:hover:not(:disabled) {
     background: var(--accent-hover);
     border-color: var(--accent-hover);
-    box-shadow: 0 0 18px rgb(143 163 150 / 25%);
+    box-shadow: 0 0 18px rgb(var(--glow) / 25%);
     color: var(--on-accent);
   }
 
@@ -182,8 +186,9 @@ button,
   border-color: var(--border-strong);
   color: var(--text);
 
-  &:hover {
-    background: rgb(143 163 150 / 16%);
+  // As specific as the hover style of .button-link above, which would win otherwise.
+  &:hover:not(:disabled) {
+    background: rgb(var(--glow) / 16%);
     border-color: var(--accent);
     color: var(--text);
   }
@@ -197,7 +202,7 @@ input[type='search'] {
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: #0b0f0c;
+  background: var(--surface-sunken);
   color: var(--text);
   width: 100%;
   transition:
@@ -210,7 +215,7 @@ input[type='search'] {
 
   &:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 16px rgb(143 163 150 / 25%);
+    box-shadow: 0 0 16px rgb(var(--glow) / 25%);
   }
 
   &[aria-invalid='true'] {
@@ -331,9 +336,9 @@ input[type='search'] {
   height: 11vh;
   background: linear-gradient(
     to bottom,
-    rgb(143 163 150 / 0%) 0%,
-    rgb(143 163 150 / 3.5%) 50%,
-    rgb(143 163 150 / 0%) 100%
+    rgb(var(--glow) / 0%) 0%,
+    rgb(var(--glow) / 3.5%) 50%,
+    rgb(var(--glow) / 0%) 100%
   );
   animation: crt-roll 9s linear infinite;
 }
@@ -347,6 +352,8 @@ input[type='search'] {
 }
 
 body.fx-off .crt {
+  // The flicker animates the opacity, so it has to stop for this to apply.
+  animation: none;
   opacity: 0;
 }
 

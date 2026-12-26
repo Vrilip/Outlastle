@@ -98,7 +98,7 @@ export function timeToReset(now: Date): string {
       color: var(--text-bright);
     }
     .fx-toggle:hover:not(:disabled) {
-      background: rgb(143 163 150 / 16%);
+      background: rgb(var(--glow) / 16%);
       color: var(--text);
       box-shadow: none;
     }

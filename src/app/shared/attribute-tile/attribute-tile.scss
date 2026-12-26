@@ -11,7 +11,7 @@
   animation: tile-in 0.35s ease-out both;
 }
 
-// Text colours on each background meet WCAG AA (9.7:1 or more).
+// Text colours on each background meet WCAG AA (7.7:1 or more).
 :host(.tile--correct) {
   background: linear-gradient(180deg, #29513a 0%, var(--correct-bg) 100%);
   border: 1px solid var(--correct);
@@ -22,7 +22,7 @@
 :host(.tile--partial) {
   background: linear-gradient(180deg, #4a3516 0%, var(--partial-bg) 100%);
   border: 1px solid var(--partial);
-  color: #f3e4c3;
+  color: var(--partial-text);
   box-shadow: inset 0 0 12px rgb(179 128 45 / 18%);
 }
 
