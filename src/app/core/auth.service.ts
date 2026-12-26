@@ -1,5 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { Session } from '@supabase/supabase-js';
+import { GuessStorageService } from '../data/guess-storage.service';
+import { isConnectionError } from './connection-error';
 import { SUPABASE } from './supabase.client';
 
 /** A row of the `profiles` table. */
@@ -20,11 +22,18 @@ export interface Profile {
 @Service()
 export class AuthService {
   private readonly db = inject(SUPABASE);
+  private readonly guesses = inject(GuessStorageService);
   private readonly session = signal<Session | null>(null);
   private readonly profileState = signal<Profile | null>(null);
   private readonly profileErrorState = signal(false);
 
-  readonly user = computed(() => this.session()?.user ?? null);
+  /**
+   * Supabase sends the session again on every tab switch and token refresh. Comparing
+   * by id keeps the same user object, so pages don't reload their data each time.
+   */
+  readonly user = computed(() => this.session()?.user ?? null, {
+    equal: (a, b) => a?.id === b?.id,
+  });
   readonly profile = this.profileState.asReadonly();
   /** True when the profile couldn't be read, so pages can offer to try again. */
   readonly profileError = this.profileErrorState.asReadonly();
@@ -77,9 +86,14 @@ export class AuthService {
 
   private setSession(session: Session | null): void {
     const previousId = this.user()?.id;
-    this.session.set(session);
     const id = session?.user.id;
-    if (id !== previousId) void this.loadProfile(id);
+    // Before the user changes, so the pages that react to it find the claimed games.
+    if (id && id !== previousId) this.guesses.claimGuestGames(id);
+    this.session.set(session);
+    if (id !== previousId) {
+      this.profileState.set(null);
+      void this.loadProfile(id);
+    }
   }
 
   private async loadProfile(id: string | undefined): Promise<void> {
@@ -93,13 +107,17 @@ export class AuthService {
       .select('*')
       .eq('id', id)
       .maybeSingle<Profile>();
+    // The player may have logged out, or switched account, while this was loading.
+    if (this.user()?.id !== id) return;
     this.profileErrorState.set(error !== null);
-    this.profileState.set(error ? null : data);
+    // After an error, keep the profile we already have.
+    if (!error) this.profileState.set(data);
   }
 }
 
 /** Turns Supabase's error messages into ones a player can act on. */
 export function friendlyAuthError(message: string): string {
+  if (isConnectionError(message)) return 'Could not connect. Check your connection and try again.';
   if (/invalid login credentials/i.test(message)) return 'Wrong email or password.';
   if (/already registered/i.test(message)) return 'An account with that email already exists.';
   if (/email not confirmed/i.test(message))

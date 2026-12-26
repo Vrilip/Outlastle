@@ -1,4 +1,5 @@
 import { inject, Service } from '@angular/core';
+import { isConnectionError } from '../core/connection-error';
 import { SUPABASE } from '../core/supabase.client';
 import { isModeKey, ModeKey } from '../game/modes/mode';
 import { ResultRow } from '../game/stats';
@@ -54,7 +55,11 @@ export class ResultsService {
     const { error } = await this.db
       .from('game_results')
       .insert({ user_id: userId, mode, puzzle_date: puzzleDate, guesses, solved: true });
-    if (error && error.code !== UNIQUE_VIOLATION)
-      throw new Error(`Could not save your result: ${error.message}`);
+    if (!error || error.code === UNIQUE_VIOLATION) return;
+    throw new Error(
+      isConnectionError(error.message)
+        ? 'Could not save your result. Check your connection and try again.'
+        : `Could not save your result: ${error.message}`,
+    );
   }
 }

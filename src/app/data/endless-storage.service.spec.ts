@@ -29,4 +29,25 @@ describe('EndlessStorageService', () => {
     );
     expect(storage.load('rig')).toEqual(NO_STREAK);
   });
+
+  it('keeps accounts apart', () => {
+    storage.save('rig', { current: 3, best: 5, open: true }, 'u1');
+    expect(storage.load('rig', 'u1').current).toBe(3);
+    expect(storage.load('rig', 'u2')).toEqual(NO_STREAK);
+    expect(storage.load('rig')).toEqual(NO_STREAK);
+  });
+
+  it('ignores unsent rounds the database would refuse', () => {
+    const good = { guesses: 2, solved: true };
+    const bad = [
+      { guesses: 0, solved: true },
+      { guesses: 1001, solved: true },
+      { solved: true },
+      1,
+    ];
+    localStorage.setItem('outlastle:endless:rig:u1:unsent', JSON.stringify([...bad, good]));
+    expect(storage.loadUnsent('rig', 'u1')).toEqual([good]);
+    localStorage.setItem('outlastle:endless:rig:u1:unsent', 'not json');
+    expect(storage.loadUnsent('rig', 'u1')).toEqual([]);
+  });
 });

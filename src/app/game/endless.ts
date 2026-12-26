@@ -46,6 +46,12 @@ export function afterGiveUp(streak: EndlessStreak): EndlessStreak {
   return { ...streak, current: 0, open: false };
 }
 
+/** A finished Endless round: solved, or given up. */
+export interface EndlessRound {
+  guesses: number;
+  solved: boolean;
+}
+
 /** One row of `endless_stats`: a player's Endless numbers for one mode. */
 export interface EndlessStatRow {
   mode: ModeKey;

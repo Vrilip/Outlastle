@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { dbError, stubDb } from '../../testing/stub-db';
+import { SUPABASE } from '../core/supabase.client';
 import { ResultsService } from './results.service';
 
 const DATE = '2026-12-20';
@@ -58,5 +59,15 @@ describe('ResultsService', () => {
     );
     await expect(service().find('u1', 'amp', DATE)).rejects.toThrow('not allowed');
     await expect(service().list('u1')).rejects.toThrow('Could not load the results');
+  });
+
+  it('says to check the connection when a win cannot be sent', async () => {
+    const saveWin = vi.fn(async () => ({ error: { message: 'TypeError: Failed to fetch' } }));
+    TestBed.configureTestingModule({
+      providers: [{ provide: SUPABASE, useValue: { from: () => ({ insert: saveWin }) } }],
+    });
+    await expect(
+      TestBed.inject(ResultsService).saveWin('u1', 'rig', '2026-12-20', 1),
+    ).rejects.toThrow('Could not save your result. Check your connection and try again.');
   });
 });

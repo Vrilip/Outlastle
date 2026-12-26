@@ -53,13 +53,16 @@ export class GameBoard {
   private readonly hintText = viewChild<ElementRef<HTMLElement>>('hintText');
   private readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
 
+  /** The logged-in player's id, or undefined for a guest. Guesses are kept per account. */
+  private readonly userId = computed(() => this.auth.user()?.id);
+
   protected readonly answer = computed(() =>
     pickDaily(this.pool().items, this.pool().seed, this.day()),
   );
 
   /** Whether the hint was opened today, on this device. Survives a refresh. */
   protected readonly hintShown = linkedSignal(() =>
-    this.storage.isHintShown(this.pool().key, this.date()),
+    this.storage.isHintShown(this.pool().key, this.date(), this.userId()),
   );
 
   /** While unsolved, every guess so far is a wrong one. */
@@ -85,7 +88,9 @@ export class GameBoard {
   );
 
   /** Ids guessed so far, oldest first. Restored from localStorage, so a refresh keeps the board. */
-  protected readonly guessIds = linkedSignal(() => this.storage.load(this.pool().key, this.date()));
+  protected readonly guessIds = linkedSignal(() =>
+    this.storage.load(this.pool().key, this.date(), this.userId()),
+  );
 
   protected readonly solved = computed(() => {
     const answer = this.answer();
@@ -136,6 +141,7 @@ export class GameBoard {
 
   protected readonly saveState = linkedSignal<SaveState>(() => {
     this.pool();
+    this.userId();
     return 'idle';
   });
   protected readonly saveError = signal('');
@@ -157,7 +163,7 @@ export class GameBoard {
 
     // Remember the win on this device, so the home page can show it.
     effect(() => {
-      if (this.solved()) this.storage.markSolved(this.pool().key, this.date());
+      if (this.solved()) this.storage.markSolved(this.pool().key, this.date(), this.userId());
     });
 
     // The guess box disappears on a win, so move focus to the result instead of losing it.
@@ -176,12 +182,12 @@ export class GameBoard {
   protected pick(item: GameItem): void {
     if (this.solved() || this.solvedElsewhere()) return;
     this.guessIds.update((ids) => [...ids, item.id]);
-    this.storage.save(this.pool().key, this.date(), this.guessIds());
+    this.storage.save(this.pool().key, this.date(), this.guessIds(), this.userId());
     if (this.solved()) this.justSolved.set(true);
   }
 
   protected showHint(): void {
-    this.storage.markHintShown(this.pool().key, this.date());
+    this.storage.markHintShown(this.pool().key, this.date(), this.userId());
     this.hintShown.set(true);
     this.justShowedHint.set(true);
   }

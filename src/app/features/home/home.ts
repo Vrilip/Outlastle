@@ -134,8 +134,9 @@ export class Home {
   ): { status: ModeStatus; statusText: string } {
     if (!MODES[mode].ready) return { status: 'soon', statusText: 'Coming soon' };
     const date = this.today.date;
-    const guesses = savedGuesses ?? this.storage.load(mode, date).length;
-    if (savedGuesses !== undefined || this.storage.isSolved(mode, date)) {
+    const userId = this.auth.user()?.id;
+    const guesses = savedGuesses ?? this.storage.load(mode, date, userId).length;
+    if (savedGuesses !== undefined || this.storage.isSolved(mode, date, userId)) {
       return { status: 'solved', statusText: `Solved in ${plural(guesses, 'guess', 'guesses')}` };
     }
     if (guesses > 0)

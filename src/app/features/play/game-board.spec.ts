@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { LAUNCH_DAY, pickDaily } from '../../core/puzzle-day';
+import { GuessStorageService } from '../../data/guess-storage.service';
 import { ResultsService, SavedResult } from '../../data/results.service';
 import { buildPool } from '../../game/modes/mode';
 import { RigOption, rigMode, rigOptionId } from '../../game/modes/rig';
@@ -156,13 +157,25 @@ describe('GameBoard', () => {
     it('saves a win made as a guest after logging in', async () => {
       const { guess, stable } = await render();
       await guess(answer);
+      TestBed.inject(GuessStorageService).claimGuestGames('u1'); // AuthService does this at login
       user.set({ id: 'u1' });
       await stable();
       expect(saveWin).toHaveBeenCalledExactlyOnceWith('u1', 'rig', DATE, 1);
     });
 
+    it("does not save one account's win to another on the same browser", async () => {
+      user.set({ id: 'u1' });
+      await (await render()).guess(answer);
+      saveWin.mockClear();
+      user.set({ id: 'u2' });
+      const { input, names } = await render();
+      expect(saveWin).not.toHaveBeenCalled();
+      expect(names()).toEqual([]);
+      expect(input()).toBeDefined();
+    });
+
     it('does not save again when the win is already in the database', async () => {
-      localStorage.setItem(KEY, JSON.stringify([answer.id]));
+      localStorage.setItem(`${KEY}:u1`, JSON.stringify([answer.id]));
       user.set({ id: 'u1' });
       find.mockResolvedValue({ guesses: 1, solved: true });
       const { el } = await render();

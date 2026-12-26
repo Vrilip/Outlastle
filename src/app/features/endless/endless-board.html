@@ -11,7 +11,10 @@
       The answer was <strong>{{ answer()?.name }}</strong>.
     </p>
     @if (saveError(); as error) {
-      <p role="alert">{{ error }}</p>
+      <div role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="link-button" (click)="retrySave()">Try again</button>
+      </div>
     }
     <button type="button" (click)="nextRound()">Next round</button>
   </section>

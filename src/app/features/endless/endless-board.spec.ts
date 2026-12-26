@@ -126,7 +126,10 @@ describe('EndlessBoard', () => {
     });
 
     it('records a round left open last visit as given up', async () => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ current: 4, best: 7, open: true }));
+      localStorage.setItem(
+        `${STORAGE_KEY}:u1`,
+        JSON.stringify({ current: 4, best: 7, open: true }),
+      );
       const get = vi.fn(async () => saved(4, 7));
       const record = vi.fn(async () => saved(0, 7));
       const { el } = await setup({ id: 'u1' }, { get, record });
@@ -162,6 +165,47 @@ describe('EndlessBoard', () => {
       await click('Try again');
       expect(el.textContent).toContain('Streak: 4 · Best: 7');
       expect(el.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('still records leaving a round when the first try fails', async () => {
+      localStorage.setItem(
+        `${STORAGE_KEY}:u1`,
+        JSON.stringify({ current: 9, best: 9, open: true }),
+      );
+      const get = vi.fn(async () => saved(9, 9));
+      const record = vi.fn(async () => saved(0, 9)).mockRejectedValueOnce(new Error('offline'));
+      const { el, click } = await setup({ id: 'u1' }, { get, record });
+      await click('Try again');
+      expect(record).toHaveBeenCalledTimes(2);
+      expect(record).toHaveBeenLastCalledWith('rig', 0, false);
+      expect(get).not.toHaveBeenCalled();
+      expect(el.textContent).toContain('Streak: 0 · Best: 9');
+    });
+
+    it('does not count a round another account left open', async () => {
+      localStorage.setItem(
+        `${STORAGE_KEY}:u2`,
+        JSON.stringify({ current: 2, best: 2, open: true }),
+      );
+      const record = vi.fn(async () => saved(0, 7));
+      const { el } = await setup({ id: 'u1' }, { get: async () => saved(4, 7), record });
+      expect(record).not.toHaveBeenCalled();
+      expect(el.textContent).toContain('Streak: 4 · Best: 7');
+    });
+
+    it('saves a round again when asked, and moves focus to the result', async () => {
+      const record = vi.fn(async () => saved(1, 1)).mockRejectedValueOnce(new Error('offline'));
+      const { el, guess, click } = await setup({ id: 'u1' }, { get: async () => null, record });
+      document.body.append(el);
+      await guess('stun-t1');
+      await click('Try again');
+      expect(record.mock.calls).toEqual([
+        ['rig', 1, true],
+        ['rig', 1, true],
+      ]);
+      expect(el.querySelector('[role=alert]')).toBeNull();
+      expect(document.activeElement).toBe(el.querySelector('h2'));
+      el.remove();
     });
 
     it('says so when a round could not be saved', async () => {

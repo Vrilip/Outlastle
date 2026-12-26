@@ -944,3 +944,28 @@ The Dec 21 entry says the switch turns the effects off. That was only partly tru
 **AI use**
 
 - I asked for a check of the SCSS and for the fixes. Claude Code found the bugs, fixed them and tidied the styles.
+
+## 2026-12-26: I fixed how the app handles failed saves, logins and tab switches
+
+**Bugs found and fixed**
+
+- **A win could go to the wrong account.** Guesses were stored per browser, so if I solved a puzzle and logged out, the next account to log in there got my win. Guesses are now stored per account. Games played as a guest go to the first account that logs in, so logging in to save a win still works.
+- **An Endless streak could survive leaving a round.** If saving it failed, the app forgot the round and "Try again" brought the old streak back. The same mix-up between accounts could happen here too.
+- **An Endless win was lost if it couldn't be saved.** Rounds that fail to send now stay on the device and are sent first next time, in order. There's also a "Try again" button.
+- **Switching browser tabs reloaded the daily board**, because Supabase sends the login again each time. The app now sees that it's still the same player.
+- **The profile could be wrong.** It could come back after logging out, and it disappeared when a refresh failed.
+- **Being offline showed "Failed to fetch"** when logging in, registering or saving a win. The message now says to check the connection.
+
+**Known limits**
+
+- If an Endless win reaches the database but the reply gets lost, sending it again counts it twice. Fixing that needs a change to the database function.
+- The browser decides if a guess is right, so a player could send a fake result.
+
+**Checked**
+
+- 249 tests pass, 24 of them new, and the build passes. Putting nine of the mistakes back one at a time made the tests fail each time.
+- I had it tried in the browser with a made-up login and stand-in replies, not a real account.
+
+**AI use**
+
+- I asked for a check of the API handling and for the fixes. Claude Code found the bugs, fixed them and wrote the tests.

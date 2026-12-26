@@ -13,12 +13,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
-import { EndlessStatsService } from '../../data/endless-stats.service';
 import { EndlessStorageService } from '../../data/endless-storage.service';
+import { EndlessSyncService } from '../../data/endless-sync.service';
 import { GameItem } from '../../game/attribute-types';
 import {
   afterGiveUp,
   afterGuess,
+  EndlessRound,
   EndlessStatRow,
   EndlessStreak,
   randomAnswer,
@@ -52,15 +53,16 @@ export class EndlessBoard {
   private readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
   private readonly hintText = viewChild<ElementRef<HTMLElement>>('hintText');
   private readonly endlessStorage = inject(EndlessStorageService);
-  private readonly endlessStats = inject(EndlessStatsService);
+  private readonly endlessSync = inject(EndlessSyncService);
   private readonly auth = inject(AuthService);
 
-  /** The logged-in player's id, or undefined for a guest. A string, so a token refresh doesn't reload. */
+  /** The logged-in player's id, or undefined for a guest. */
   private readonly userId = computed(() => this.auth.user()?.id);
 
   /**
-   * A logged-in player's saved Endless row for this mode. A round left open last
-   * visit (by this device) is recorded as given up first, like a guest's.
+   * A logged-in player's saved Endless row for this mode. Rounds that
+   * couldn't be sent before go first. So does a round left open last visit (on
+   * this device), as given up, like a guest's.
    */
   protected readonly saved = resource({
     params: () => {
@@ -68,10 +70,13 @@ export class EndlessBoard {
       return userId ? { userId, mode: this.mode() } : undefined;
     },
     loader: async ({ params }): Promise<EndlessStatRow | null> => {
-      const local = this.endlessStorage.load(params.mode);
-      if (!local.open) return this.endlessStats.get(params.userId, params.mode);
-      this.endlessStorage.save(params.mode, resumeStreak(local));
-      return this.endlessStats.record(params.mode, 0, false);
+      const { userId, mode } = params;
+      const local = this.endlessStorage.load(mode, userId);
+      if (!local.open) return this.endlessSync.sync(userId, mode);
+      const row = this.endlessSync.sync(userId, mode, { guesses: 0, solved: false });
+      // Now kept as an unsent round, so it can't be lost even if this fails.
+      this.endlessStorage.save(mode, resumeStreak(local), userId);
+      return row;
     },
   });
 
@@ -117,7 +122,9 @@ export class EndlessBoard {
   protected readonly streak = linkedSignal<EndlessStatRow | null | undefined, EndlessStreak>({
     source: () => (this.saved.hasValue() ? this.saved.value() : undefined),
     computation: (row) =>
-      row === undefined ? resumeStreak(this.endlessStorage.load(this.mode())) : streakFromRow(row),
+      row === undefined
+        ? resumeStreak(this.endlessStorage.load(this.mode(), this.userId()))
+        : streakFromRow(row),
   });
 
   /** True once the player gave up this round; shows the answer like a win does. */
@@ -199,18 +206,31 @@ export class EndlessBoard {
 
   private setStreak(streak: EndlessStreak): void {
     this.streak.set(streak);
-    this.endlessStorage.save(this.mode(), streak);
+    this.endlessStorage.save(this.mode(), streak, this.userId());
   }
 
   /** Records a finished round for a logged-in player; the saved row becomes the streak shown. */
   private saveRound(solved: boolean): void {
-    if (!this.userId()) return;
+    this.send({ guesses: this.guessIds().length, solved });
+  }
+
+  /** Sends the rounds that couldn't be saved again. The button disappears, so focus moves to the result. */
+  protected retrySave(): void {
+    this.resultHeading()?.nativeElement.focus();
+    this.send();
+  }
+
+  private send(round?: EndlessRound): void {
+    const userId = this.userId();
+    if (!userId) return;
     this.saveError.set(null);
-    this.endlessStats.record(this.mode(), this.guessIds().length, solved).then(
+    this.endlessSync.sync(userId, this.mode(), round).then(
       // Also clears an earlier loading error; the streak shown follows this row.
       (row) => this.saved.set(row),
       () =>
-        this.saveError.set('This round couldn’t be saved to your stats. Check your connection.'),
+        this.saveError.set(
+          'This round couldn’t be saved to your stats yet. It’s kept on this device and sent with your next round.',
+        ),
     );
   }
 

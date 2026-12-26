@@ -30,6 +30,9 @@ import { FriendsList } from './friends-list';
             (retry)="results.reload()"
           >
             @if (auth.profile(); as profile) {
+              @if (auth.profileError()) {
+                <p>Your streaks couldn't be refreshed, so they may be out of date.</p>
+              }
               <app-daily-stats
                 [profile]="profile"
                 [results]="rows()"
