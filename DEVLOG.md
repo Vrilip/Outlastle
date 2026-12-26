@@ -897,3 +897,25 @@ I had to type `allow pasting` in Chrome's console first. My first try also faile
 **AI use**
 
 - I chose the icon and the rotation. Claude Code rotated it and added it.
+
+## 2026-12-26: I added tests for the daily board and the data services
+
+**What I changed**
+
+- **Daily board:** 11 tests cover guessing, keeping the board after a refresh, the hint, and saving a win. They also cover a win made as a guest, a failed save, and a puzzle already solved on another device.
+- **Data services:** 31 tests cover the six services that had none: results, saved guesses, Endless stats, friends, users and the game data.
+- `src/testing/stub-db.ts` gives the tests the real Supabase client with a stand-in network. They check the request that would be sent, for example that a result is looked up by user, mode and day, and never reach the real database.
+
+**Why**
+
+- These parts save the results and streaks, but had no tests of their own.
+
+**Checked**
+
+- 225 tests pass (42 new) and the build passes. No bugs turned up in the app.
+- To see if the new tests really catch mistakes, ten bugs were put into a copy of the code. All ten were caught.
+- Not covered: the streak trigger and the security policies, because they run inside the database.
+
+**AI use**
+
+- I asked for the tests. Claude Code wrote and checked them.
