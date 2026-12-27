@@ -277,12 +277,14 @@ Only the text on the page is different. The database, saved guesses and daily pi
 
 **Changed**
 
-- **Map and Amp went from "coming soon" to playable**, each with its own config and loader.
-- Map compares environment, Prime Asset, objectives, release season and type. Objectives and release season show Higher or Lower.
-- Amp compares category, unlock level, Invasion effect and effect type. Unlock level shows Higher or Lower.
-- With all four modes on, a perfect day is possible for the first time.
+- **Map and Amp:**
+  both went from "coming soon" to playable, so now all 4 modes work and a perfect day is actually possible.
+- **What Map compares:**
+  environment, Prime Asset, objectives, release season and type. Objectives and season show Higher or Lower.
+- **What Amp compares:**
+  category, unlock level, Invasion effect and effect type. Only unlock level shows Higher or Lower.
 
-**Decision:** release season is text, so `seasonRank` turns it into a position in time. Higher means the answer came out later.
+**Decision:** release season is text so it can't be compared like a number. `seasonRank` turns it into an order, Higher means the answer came out later.
 
 **AI:** Claude Code wrote the configs, the loaders and the tests.
 
@@ -379,27 +381,29 @@ This only changes the plan, no code.
 
 ## 2026-12-20 (later): Daily answers that stay put
 
-Until now, adding one item reshuffled the whole pool and changed past and future answers. I'd left that open on Dec 13.
+Before this, adding one new item reshuffled everything and changed past and future answers.
 
 **Changed**
 
-- **`pickDaily` works in cycles.** A cycle goes through its pool once, one item per day, and its pool is every item added before the cycle started. A new item waits for the next one.
-- **Every game data table has an `added_on` column.** Existing rows have the day before launch, and new rows get the day they're added. Players never see it.
+- **`pickDaily` works in cycles:**
+  a cycle goes through every item once, one per day. If I add something new it waits for the next cycle, so the current answers don't change.
+- **`added_on` column:**
+  every game table has the date an item was added, that's how it knows what goes in which cycle. Players never see it.
 
 **Decisions**
 
-- Items added on the day a cycle starts wait too. Otherwise they could change an answer people had already seen that morning.
-- The first cycle keeps the same seed and items, so no current answer changed. Amp's is the shortest and ends on Jan 15.
+- items added on the same day a cycle starts also wait, otherwise the answer could change after people already played that day
+- the first cycle keeps the same items and order so nothing changed for the current answers. Amp has the shortest one, ends on Jan 15
 
 **Rejected**
 
-- _A schedule table_: I'd have to fill in answers ahead of time and keep a second copy of the picking logic in SQL.
-- _Seasons_: someone has to decide when each one starts. Cycles start by themselves.
+- _A schedule table_: I'd have to fill in the answers ahead of time and have the picking logic in two places.
+- _Seasons_: someone has to start each one, cycles start on their own.
 
 **Rules for me from now on**
 
-- Never delete a row from the game data, because that changes old answers.
-- Never set `added_on` by hand or backdate it.
+- never delete a row from the game data, it changes old answers
+- never set `added_on` by hand
 
 **AI:** I made the changes myself, following step-by-step instructions and code samples from Claude Code. It also reviewed the result and added the comment on `pickDaily`.
 
@@ -510,17 +514,20 @@ All three had the same values in every column, so a wrong guess could show four 
 
 **Changed**
 
-- **Home page:** every card has a Daily and an Endless button.
-- **Streaks move from the device to the database** for logged-in players, and every round is recorded. If saving fails, the result box says so. Guests keep theirs on the device.
-- **New table, `endless_stats`:** rounds solved, total guesses, and current and best streak for each player and mode. Players can read their own rows, admins can read all, and nobody can write to it directly. The app calls `record_endless_round()`, which does the counting on the server.
-- **Stats:** `/stats` is split into Daily puzzles and Endless. The admin page for a user shows Endless too.
+- **Home page:**
+  every card has a Daily and an Endless button now.
+- **Streaks:**
+  for logged in players Endless streaks are saved in the database and not on the device. Guests still have theirs on the device.
+- **Database:**
+  new table `endless_stats` with rounds solved, total guesses, current and best streak for each player and mode. Nobody can write to it directly, the app calls `record_endless_round()` and the database does the counting.
+- **Stats:**
+  `/stats` is split into Daily puzzles and Endless, and admins can see Endless for a user too.
 
 **Decisions**
 
-- Endless has its own table so it can never affect the daily results or streaks.
-- The numbers are worked out in the database, so a player can't set their own streak. They could still send made-up rounds, because the answer is picked in the browser. I accept that for a friend group.
-- When a logged-in player leaves a round after guessing, it's recorded as given up the next time Endless opens on that device.
-- Screen readers hear "Daily Rig puzzle" and "Endless Rig", so the buttons on the four cards can be told apart.
+- Endless has its own table so it can't mess with the daily streaks
+- the database counts the streak so players can't just set their own. They could still send fake rounds cz the answer is picked in the browser, but that's fine for a friend group
+- if a logged in player leaves a round after guessing, it counts as giving up the next time they open Endless on that device
 
 **AI:** I asked for Endless on the home page, saved streaks and the split stats page. Claude Code wrote the SQL, the code and the tests.
 
@@ -557,9 +564,9 @@ I had planned friend requests that need accepting. Now you search for a player a
 
 **Decisions**
 
-- The mock-up's grey-green text was too faint (3.5:1 contrast), so it's a lighter one now (6.9:1).
-- Moving effects are off for people who prefer reduced motion, and all effects are hidden in Windows high-contrast mode.
-- Only the look comes from the mock-up, not its game logic.
+- the grey-green text from the mock-up was too hard to read so it's lighter now (contrast went from 3.5:1 to 6.9:1)
+- moving effects are off for people who have reduced motion on, and in Windows high-contrast mode all effects are hidden
+- only the look is from the mock-up, not the game logic
 
 **AI:** Prompted Gemini for hours to make a style as a templete, then made Claude Code ported the design and wrote the status bar and footer.
 
@@ -592,24 +599,32 @@ I had planned friend requests that need accepting. Now you search for a player a
 
 **Fixed**
 
-- **Skip link:** "Skip to content" took keyboard users from a puzzle to the home page. Now it goes to the content of the page you're on.
-- **Login and register:** you could still open both while logged in, because `guestGuard` was never connected to the routes. Now it is, and a new test checks that every guarded route has its guard.
-- **Text in the corners:** the dark corners from the Dec 21 design were drawn on top of the page and made text there too faint (about 1.8:1 contrast). They're behind the content now. Placeholder text is lighter too.
-- **Long usernames** ran off the side of a phone screen. Now they wrap.
-- **Admin and user pages:** two sections had the same name for screen readers, and some pages had no main heading while loading or on an error.
-- **Wording:** "Solved in 1 guesses" → "1 guess".
+- **Skip link:**
+  "Skip to content" sent keyboard users from a puzzle to the home page, now it stays on the page you're on.
+- **Login and register:**
+  you could still open both while logged in cz `guestGuard` was never connected to the routes. Now it is, and there's a test for it.
+- **Dark corners:**
+  they were drawn on top of the page so text there was hard to read. They're behind everything now.
+- **Long usernames:**
+  went off the screen on a phone, now they wrap.
+- **Admin and user pages:**
+  some headings were missing or had the same name for screen readers.
+- **Wording:**
+  "Solved in 1 guesses" is now "1 guess".
 
 **Added: loading and error messages**
 
-- **Home:** cards say "Checking…" until today's results are in, and a failed load shows an error with a retry.
-- **Endless:** the saved streak has a loading message and an error. Retrying only works between rounds, because loading in the middle of one would record it as given up.
-- **Player search:** a failed search is announced and can be retried.
+- **Home:**
+  cards say "Checking…" while loading, and if it fails you get an error with a retry.
+- **Endless:**
+  same thing for the saved streak. You can only retry between rounds, otherwise the round would count as given up.
+- **Player search:**
+  if the search fails it tells you and you can try again.
 
 **Cleaned up**
 
-- Removed the unused `GAMES` list, the unused `.panel` style and an empty placeholder file.
-- Corrected a wrong note in `RIGS_DATA.md`.
-- The README now also covers what you can do in the app, the data shape, how to make an admin, and which AI tools I used.
+- removed code that wasn't used, and fixed a wrong note in `RIGS_DATA.md`
+- README now has what you can do in the app, the data shape, how to make an admin and which AI tools I used
 
 **What changed from my proposal**
 
@@ -628,23 +643,24 @@ I had planned friend requests that need accepting. Now you search for a player a
 - **HTTP interceptors, not needed:** the Supabase client adds the login token to each request itself.
 - **Not built:** the friends leaderboard, which was a nice-to-have.
 
-**Known trade-off:** the browser works out the answer from the date and a fixed seed, so a determined player could find it and cheat. The browser also sends the number of guesses. I accept this for a friend group, because it means I don't need a server that picks and checks answers.
+**Known trade-off:** the browser picks the answer from the date and a fixed seed, and it also sends the number of guesses, so someone who really wants to can cheat. I'm fine with that for a friend group, cz otherwise I'd need a server to pick and check the answers.
 
 **AI:** Claude Code ran the checks, made the fixes, and wrote the tests and the README.
 
 ## 2026-12-25 (later): Stats charts
 
-On Dec 19 this was the must-have I still hadn't built.
+This was the last must-have from my proposal that wasn't built.
 
 **Changed**
 
-- **Two new charts** on my stats page, a friend's stats page and the admin page for a user:
-  - Average guesses per mode.
-  - How many daily puzzles were solved in 1, 2, 3… guesses, with percentages. 10 or more share one bar, because Character can take over 20.
-- If nothing is solved yet, a short message shows instead.
-- `shared/stats-chart` is a reusable bar chart, `shared/daily-charts` puts the two together, and `guessDistribution` does the counting.
+- **Two charts:**
+  average guesses per mode, and how many dailies were solved in 1, 2, 3... guesses. 10 or more is one bar cz Character can take over 20.
+- **Where:**
+  on my stats page, a friend's stats page and the admin page for a user. If nothing is solved yet it shows a short message.
+- **Code:**
+  `shared/stats-chart` is the bar chart, `shared/daily-charts` puts both together and `guessDistribution` does the counting.
 
-**Rejected:** _a chart library_. My proposal suggested something like Chart.js, but it draws on a canvas, which screen readers can't read, and it's an extra dependency for two simple bar charts. Mine are real tables with CSS bars, and every value is written next to its bar.
+**Rejected:** _a chart library_. In my proposal I said something like Chart.js, but it draws on a canvas which screen readers can't read, and it's a lot for two simple bar charts. Mine are tables with CSS bars and the number is next to each bar.
 
 **AI:** I asked for the charts. Claude Code built them and wrote the tests.
 
@@ -656,33 +672,38 @@ On Dec 19 this was the must-have I still hadn't built.
 
 ## 2026-12-26: Tests for the daily board and the data services
 
-These parts save the results and streaks, but had no tests of their own.
+These parts save the results and streaks but had no tests of their own.
 
 **Changed**
 
-- **Daily board:** 11 new tests for guessing, keeping the board after a refresh, the hint, saving a win, a win made as a guest, a failed save, and a puzzle already solved on another device.
-- **Data services:** 31 new tests for the six that had none: results, saved guesses, Endless stats, friends, users and the game data.
-- **`src/testing/stub-db.ts`:** gives the tests the real Supabase client with a stand-in network. They check the request that would be sent, for example that a result is looked up by user, mode and day, and never reach the real database.
+- **Daily board:**
+  11 new tests - guessing, refreshing, the hint, saving a win, winning as a guest, a failed save, and a puzzle already solved on another device.
+- **Data services:**
+  31 new tests for the six services that had none.
+- **`src/testing/stub-db.ts`:**
+  a fake network for the tests, so they check what would be sent but never touch the real database.
 
-**Not covered:** the streak trigger and the security policies, because they run inside the database.
+**Not covered:** the streak trigger and the security policies, cz they run inside the database.
 
 **AI:** I asked for the tests. Claude Code wrote and checked them.
 
 ## 2026-12-26 (later): Fixing the styles
 
-The Dec 21 entry says the switch turns the screen effects off. That was only partly true until now.
+The switch for the screen effects from Dec 21 didn't turn everything off.
 
 **Fixed**
 
-- **Scanlines** stayed on with Screen effects off, because their flicker animation overrode the rule that hides them. The switch now stops the animation too.
-- **Colour fringe** stayed on the mode tabs and outlined buttons. The switch now clears it everywhere.
-- **Outlined buttons:** Endless turned solid on hover and looked just like Daily, because the general button style was more specific. It stays outlined now, and Give up uses the same style.
+- **Scanlines:**
+  stayed on with effects off cz their animation overrode the rule that hides them. The switch stops the animation too now.
+- **Colour fringe:**
+  stayed on the mode tabs and some buttons, now it goes away everywhere.
+- **Outlined buttons:**
+  Endless turned solid on hover and looked the same as Daily, now it stays outlined. Give up uses the same style.
 
 **Tidied**
 
-- Colours that were typed out in several places are variables now: the dark panel background, the panel gradient, the amber text and the green glow.
-- The split rules for `h1` and the board's table headings are merged.
-- Two comments gave the wrong contrast for tile text. It's at least 7.7:1, not 9.7:1.
+- colours that were repeated in a lot of places are variables now
+- merged some style rules that were split up, and fixed two comments with the wrong contrast number
 
 **AI:** I asked for a check of the SCSS and for the fixes. Claude Code found the bugs, fixed them and tidied the styles.
 
@@ -690,16 +711,22 @@ The Dec 21 entry says the switch turns the screen effects off. That was only par
 
 **Fixed**
 
-- **A win could go to the wrong account.** Guesses were stored per browser, so if I solved a puzzle and logged out, the next account to log in there got my win. They're stored per account now. Games played as a guest go to the first account that logs in, so logging in to save a win still works.
-- **An Endless streak could survive leaving a round.** If saving it failed, the app forgot the round and "Try again" brought the old streak back. The same mix-up between accounts could happen here too.
-- **An Endless win was lost if it couldn't be saved.** Rounds that fail to send now stay on the device and go first next time, in order. There's also a "Try again" button.
-- **Switching browser tabs reloaded the daily board**, because Supabase sends the login again each time. The app now sees that it's still the same player.
-- **The profile could be wrong.** It could come back after logging out, and it disappeared when a refresh failed.
-- **Being offline showed "Failed to fetch"** when logging in, registering or saving a win. The message now says to check the connection.
+- **Wins going to the wrong account:**
+  guesses were saved per browser, so if I solved a puzzle and logged out, the next account to log in there got my win. Now they're saved per account. Guest games go to the first account that logs in.
+- **Keeping an Endless streak after leaving:**
+  if the save failed the app forgot the round, so you could leave and keep your streak. Not any more.
+- **Losing an Endless win:**
+  if a round can't be saved it stays on the device and gets sent later, in order. There's also a "Try again" button.
+- **Switching tabs:**
+  going to another browser tab and back reloaded the daily board, cz Supabase sends the login again. Now the app sees it's the same player.
+- **Profile:**
+  it could come back after logging out, or disappear if a refresh failed.
+- **Being offline:**
+  it only said "Failed to fetch", now it tells you to check your connection.
 
 **Known limits**
 
-- If an Endless win reaches the database but the reply gets lost, sending it again counts it twice. Fixing that needs a change to the database function.
-- The browser decides if a guess is right, so a player could send a fake result.
+- if an Endless win gets saved but the reply gets lost, sending it again counts it twice. Fixing it needs a change in the database function
+- the browser decides if a guess is right, so a player could send a fake result
 
 **AI:** I asked for a check of the API handling and for the fixes. Claude Code found the bugs, fixed them and wrote the tests.
