@@ -70,6 +70,28 @@ Each mode's attributes and how they are compared are a small config in `src/app/
 
 **Known limit:** 13 maps (in 5 groups) and 2 Amps have the same values as another item in every column, so a wrong guess can show only correct tiles. *Introduction* and *Farewell* are one example.
 
+## The hard part: the daily puzzle and the comparison
+
+**Picking the answer** (`src/app/core/puzzle-day.ts`). Everyone gets the same answer without a server choosing it:
+
+1. The date is worked out in Skopje time, so a phone in another time zone still gets the same day.
+2. Each mode has a fixed seed. The items are sorted by id and shuffled with that seed, so every device gets the same order.
+3. The game takes one item per day from that order. One time through is a cycle, so nothing repeats until every item has been the answer once. The next cycle is shuffled again with a new seed (the mode's seed plus the cycle number).
+4. A cycle only has items that were added before it started (`added_on`). A new item waits for the next cycle, so adding it never changes an answer from the past or the current cycle.
+
+**Comparing a guess** (`src/app/game/compare.ts`). Each attribute in `src/app/game/modes/` says how it is compared:
+
+| Type | Result | Example |
+| --- | --- | --- |
+| Exact | Correct or wrong | Environment |
+| Partial | Partial if the lists share something | Career |
+| Numeric | Wrong tiles show Higher or Lower | Unlock level |
+| Ordered | Same, by position in time | Release season |
+
+Rigs are the special case. Every Rig has 8 tiers, and each Rig and tier together is its own answer (48 in total), with that tier's own cooldown, uses, range and duration. The right Rig at the wrong tier is partial, and another Rig is wrong. When there are two numbers in one column (Barricade's cooldown is `90, 3.5`), the first one decides the arrow, and the tile is partial if only the second one is different.
+
+**Tested edge cases:** one second before and exactly at midnight in Skopje, summer time, a device in another time zone, adding an item in the middle of a cycle, going from one cycle to the next, and a streak after a missed day.
+
 ## Supabase
 
 The project URL and publishable (anon) key are in `src/environments/environment.ts`. That key is public by design; row-level security policies are what protect the data. The service-role key is never committed.
