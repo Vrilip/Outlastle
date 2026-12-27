@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { DailySyncService } from '../../data/daily-sync.service';
 import { ResultsService } from '../../data/results.service';
 import { ResultRow } from '../../game/stats';
 import { Home } from './home';
@@ -51,6 +52,21 @@ describe('Home', () => {
     await fixture.whenStable();
     expect(el.textContent).toContain('Solved in 4 guesses');
     expect(el.textContent).not.toContain('Checking…');
+  });
+
+  it('saves wins left on this device before it reads the results', async () => {
+    const calls: string[] = [];
+    const sync = vi.fn(async (id: string) => void calls.push(`sync ${id}`));
+    TestBed.configureTestingModule({
+      providers: [{ provide: DailySyncService, useValue: { sync } }],
+    });
+    const { fixture, el } = setup(async () => {
+      calls.push('list');
+      return [win];
+    });
+    await fixture.whenStable();
+    expect(calls).toEqual(['sync u1', 'list']);
+    expect(el.textContent).toContain('Solved in 4 guesses');
   });
 
   it('shows an error with a retry when the results cannot be loaded', async () => {

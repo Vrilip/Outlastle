@@ -730,3 +730,31 @@ The switch for the screen effects from Dec 21 didn't turn everything off.
 - the browser decides if a guess is right, so a player could send a fake result
 
 **AI:** I asked for a check of the API handling and for the fixes. Claude Code found the bugs, fixed them and wrote the tests.
+
+## 2026-12-27: Last check before submitting
+
+**Fixed**
+
+- **Guest wins not being saved:**
+  if you solved a puzzle as a guest and then logged in, it only got saved if you opened that puzzle again. The home page said "Solved" but the streak didn't count. Now it saves as soon as you log in, yesterday's puzzle too.
+- **Date in the header:**
+  it stayed on the old day after midnight until you refreshed.
+- **Scrolling:**
+  a new page could open halfway down, now it starts at the top.
+- **Player search:**
+  a friend you removed could still show "Stats" and not "Add".
+- **Stats page:**
+  if the streaks didn't load, the daily results were hidden too. Now they still show and there's a "Try again" button.
+
+**Data**
+
+- 4 characters were only in the live database and not in the repo: Nick Tremblay, Night Hunter, Otto and Arora Kress, and Pouncer. Now `characters.sql` has all 55.
+- on a new database the daily puzzle had no answers, cz every row counted as added after the launch. The seed files fix that now, the live database stays the same.
+
+**README:** added Gemini to the AI tools and fixed the number of characters.
+
+**Known limits**
+
+- 13 maps have the same values as another map in every column, so a wrong guess can be all green. Introduction and Farewell for example. To fix it I'd need another column.
+
+**AI:** I asked for a check of the whole project and for the fixes. Claude Code found the problems, fixed them, wrote the tests and wrote this entry in my style.

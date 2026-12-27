@@ -4,7 +4,6 @@
 --
 -- id          lowercase slug, e.g. 'example-character'. Never change it once added.
 -- game_origin one of: 'Outlast', 'Outlast: Whistleblower', 'Outlast 2', 'The Outlast Trials'
---             (see GAMES in src/app/game/modes/character.ts)
 --             The first of these four games the wiki lists for the character.
 --             Comics and The Murkoff Collections don't count.
 -- affiliation a list, even with one group: '{"Ex-Pop"}' or '{"Ex-Pop", "Murkoff"}'
@@ -45,6 +44,7 @@ insert into public.characters (id, name, affiliation, game_origin, gender, caree
   ('dennis',             'Dennis',             '{"Variants"}',    'Outlast: Whistleblower', 'Male', '{"Patient"}'),
 
   -- Outlast 2
+  ('nick-tremblay',      'Nick Tremblay',      '{"Scalled"}',     'Outlast 2', 'Male',   '{"Enforcer"}'),
   ('blake-langermann',   'Blake Langermann',   '{"Independent"}', 'Outlast 2', 'Male',   '{"Journalist", "Cameraman"}'),
   ('lynn-langermann',    'Lynn Langermann',    '{"Independent"}', 'Outlast 2', 'Female', '{"Journalist"}'),
   ('ethan',              'Ethan',              '{"Testament of the New Ezekiel"}', 'Outlast 2', 'Male',   '{"Villager"}'),
@@ -85,6 +85,9 @@ insert into public.characters (id, name, affiliation, game_origin, gender, caree
   ('pitcher',            'Pitcher',            '{"Ex-Pop"}', 'The Outlast Trials', 'Male',   '{"Soldier", "Specialist Ex-Pop"}'),
   ('pusher',             'Pusher',             '{"Ex-Pop", "Murkoff"}', 'The Outlast Trials', 'Male',   '{"Murkoff Employee", "Specialist Ex-Pop"}'),
   ('scapegoat',          'Scapegoat',          '{"Ex-Pop", "Reagents", "Victims"}', 'The Outlast Trials', 'Male',   '{"Reagent", "Specialist Ex-Pop"}'),
+  ('night-hunter',       'Night Hunter',       '{"Ex-Pop"}', 'The Outlast Trials', 'Male',   '{"Soldier", "Test Subject", "Specialist Ex-Pop"}'),
+  ('otto-and-arora-kress', 'Otto and Arora Kress', '{"Ex-Pop", "Murkoff", "Kress Chemical"}', 'The Outlast Trials', 'Varies', '{"Politician", "Chemist", "Executive", "Test Subject", "Prime Asset"}'),
+  ('pouncer',            'Pouncer',            '{"Ex-Pop"}', 'The Outlast Trials', 'Female', '{"Patient", "Specialist Ex-Pop"}'),
   ('screamer',           'Screamer',           '{"Ex-Pop"}', 'The Outlast Trials', 'Male',   '{"Test Subject", "Specialist Ex-Pop"}')
 on conflict (id) do update set
   name        = excluded.name,
@@ -92,3 +95,9 @@ on conflict (id) do update set
   game_origin = excluded.game_origin,
   gender      = excluded.gender,
   career      = excluded.career;
+
+-- On a brand-new database, count these rows as launch items, or the first cycle would be
+-- empty and there would be no daily answer. Does nothing once the table has launch items,
+-- so it never backdates an item added later.
+update public.characters set added_on = '2026-12-13'
+where not exists (select from public.characters where added_on <= '2026-12-13');

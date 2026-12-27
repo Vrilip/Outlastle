@@ -16,16 +16,18 @@ import { StreakBadge } from '../streak-badge/streak-badge';
   selector: 'app-daily-stats',
   imports: [ActivityCalendar, DailyCharts, ModeSummary, StreakBadge],
   template: `
-    <h3>Streaks</h3>
-    <dl class="streaks">
-      <div app-streak-badge label="Current streak" [days]="currentStreak()"></div>
-      <div app-streak-badge label="Longest streak" [days]="profile().longest_streak"></div>
-      <div app-streak-badge label="Perfect streak" [days]="perfectStreak()"></div>
-    </dl>
-    <p class="lede">
-      A day counts toward the streak when at least one puzzle is solved. A perfect day needs all
-      four modes solved.
-    </p>
+    @if (streaks(); as streaks) {
+      <h3>Streaks</h3>
+      <dl class="streaks">
+        <div app-streak-badge label="Current streak" [days]="streaks.current"></div>
+        <div app-streak-badge label="Longest streak" [days]="streaks.longest"></div>
+        <div app-streak-badge label="Perfect streak" [days]="streaks.perfect"></div>
+      </dl>
+      <p class="lede">
+        A day counts toward the streak when at least one puzzle is solved. A perfect day needs all
+        four modes solved.
+      </p>
+    }
 
     <h3>Activity</h3>
     <app-activity-calendar [results]="results()" />
@@ -46,17 +48,20 @@ import { StreakBadge } from '../streak-badge/streak-badge';
   `,
 })
 export class DailyStats {
-  readonly profile = input.required<Profile>();
+  /** Holds the streaks. Null when it couldn't be loaded: the rest still shows. */
+  readonly profile = input.required<Profile | null>();
   readonly results = input.required<readonly ResultRow[]>();
   readonly caption = input('Daily results by mode');
 
   private readonly today = todaysPuzzle().date;
 
-  protected readonly currentStreak = computed(() =>
-    shownStreak(this.profile().current_streak, this.profile().last_solved_date, this.today),
-  );
-
-  protected readonly perfectStreak = computed(() =>
-    shownStreak(this.profile().perfect_streak, this.profile().last_perfect_date, this.today),
-  );
+  protected readonly streaks = computed(() => {
+    const p = this.profile();
+    if (!p) return null;
+    return {
+      current: shownStreak(p.current_streak, p.last_solved_date, this.today),
+      longest: p.longest_streak,
+      perfect: shownStreak(p.perfect_streak, p.last_perfect_date, this.today),
+    };
+  });
 }

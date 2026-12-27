@@ -10,14 +10,18 @@ const friend = { id: 'f1', username: 'friend_one' } as Profile;
 describe('UserSearch', () => {
   async function setup() {
     const changes = signal(0);
+    const saved = [friend];
     const friends = {
       changes,
       search: vi.fn(async () => [
         { id: 'f1', username: 'friend_one' },
         { id: 's2', username: 'stranger' },
       ]),
-      list: vi.fn(async () => [friend]),
-      add: vi.fn(async () => changes.update((v) => v + 1)),
+      list: vi.fn(async () => [...saved]),
+      add: vi.fn(async (_userId: string, id: string) => {
+        saved.push({ id, username: 'stranger' } as Profile);
+        changes.update((v) => v + 1);
+      }),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -37,7 +41,16 @@ describe('UserSearch', () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
       await fixture.whenStable();
     };
-    return { el, friends, type, fixture };
+    /** What the friend's stats page does when you remove them there. */
+    const removeElsewhere = async (id: string) => {
+      saved.splice(
+        saved.findIndex((f) => f.id === id),
+        1,
+      );
+      changes.update((v) => v + 1);
+      await fixture.whenStable();
+    };
+    return { el, friends, type, fixture, removeElsewhere };
   }
 
   it('has a labelled search box', async () => {
@@ -89,6 +102,15 @@ describe('UserSearch', () => {
     expect(el.querySelector('[role="status"]')?.textContent).toContain(
       'stranger added to your friends.',
     );
+  });
+
+  it('offers Add again after that friend is removed on another page', async () => {
+    const { el, type, fixture, removeElsewhere } = await setup();
+    await type('st');
+    el.querySelectorAll('li')[1].querySelector('button')!.click();
+    await fixture.whenStable();
+    await removeElsewhere('s2');
+    expect(el.querySelectorAll('li')[1].querySelector('button')?.textContent).toContain('Add');
   });
 
   it('closes the results with Escape', async () => {

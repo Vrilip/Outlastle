@@ -6,7 +6,7 @@ A daily guessing game for The Outlast Trials, in the style of Wordle and Loldle.
 
 ## What you can do
 
-- **Daily:** guess the answer for each mode. Every guess shows, attribute by attribute, whether you are correct (✓), partly right (~) or wrong (✗), with Higher / Lower for numbers and seasons. A hint unlocks after 5 wrong guesses, and a solved puzzle can be shared as a grid of squares.
+- **Daily:** guess the answer for each mode. Every guess shows, attribute by attribute, whether you are correct (✓), partial (~) or wrong (✗), with Higher / Lower for numbers and seasons. A hint unlocks after 5 wrong guesses, and a solved puzzle can be shared as a grid of squares.
 - **Endless:** as many rounds as you like, with its own streak for each mode. It never counts for the daily streak.
 - **With an account:** results and streaks are saved. The stats page has streaks, a year of activity, results per mode, charts of your guesses and Endless stats. You can also search for players and add them as friends to see their stats.
 - **Admins** can search all users and open anyone's stats and history.
@@ -54,7 +54,7 @@ The game data is read from Supabase; answers are picked in the browser from the 
 
 | Table | Rows | Compared attributes |
 | --- | --- | --- |
-| `characters` | 51 | Affiliation (list), game origin, gender, career (list) |
+| `characters` | 55 | Affiliation (list), game origin, gender, career (list) |
 | `maps` | 66 | Environment, Prime Asset, objectives, release season, type (Trial or MK-Challenge) |
 | `rigs` + `rig_tiers` | 6 Rigs × 8 tiers | Rig, tier, cooldown, uses, range, duration |
 | `amps` | 33 | Category, unlock level, Invasion effect, effect type |
@@ -68,6 +68,8 @@ The game data is read from Supabase; answers are picked in the browser from the 
 
 Each mode's attributes and how they are compared are a small config in `src/app/game/modes/`.
 
+**Known limit:** 13 maps (in 5 groups) and 2 Amps have the same values as another item in every column, so a wrong guess can show only correct tiles. *Introduction* and *Farewell* are one example.
+
 ## Supabase
 
 The project URL and publishable (anon) key are in `src/environments/environment.ts`. That key is public by design; row-level security policies are what protect the data. The service-role key is never committed.
@@ -80,8 +82,12 @@ The project URL and publishable (anon) key are in `src/environments/environment.
 
 ## AI tools used
 
-**Claude Code** was used throughout. `CLAUDE.md` holds the coding instructions it was given, and `.mcp.json` connects it to the Angular CLI. Each entry in `DEVLOG.md` ends with an **AI** note saying what it did for that change.
+**Claude Code** was used throughout. `CLAUDE.md` holds the coding instructions it was given, and `.mcp.json` connects it to the Angular CLI. The **AI** notes in `DEVLOG.md` say what it did for each change.
+
+**Gemini** was used to make the mock-up that the visual design is based on.
+
+What Claude Code did and what I did:
 
 - **Written by Claude Code, from my requests:** most of the code, tests and SQL, the game data gathered from the wiki, and drafts of the documentation.
 - **Written by me, following its instructions and code samples:** the share button, stable daily answers, hints and the Endless board. Claude Code reviewed and corrected these.
-- **Decided by me:** the game and its modes, which attributes to compare, corrections to the data, Endless instead of an archive, how friends and stats work, and the visual design, which started from my own HTML mock-up.
+- **Decided by me:** the game and its modes, which attributes to compare, corrections to the data, Endless instead of an archive, how friends and stats work, and the visual design, which started from the HTML mock-up I made with Gemini.

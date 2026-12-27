@@ -2,6 +2,7 @@ import { Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { displayDate, todaysPuzzle } from '../../core/puzzle-day';
+import { DailySyncService } from '../../data/daily-sync.service';
 import { GuessStorageService } from '../../data/guess-storage.service';
 import { ResultsService } from '../../data/results.service';
 import { MODE_KEYS, ModeKey, MODES } from '../../game/modes/mode';
@@ -94,15 +95,19 @@ import { StreakBadge } from '../../shared/streak-badge/streak-badge';
 export class Home {
   protected readonly auth = inject(AuthService);
   private readonly results = inject(ResultsService);
+  private readonly dailySync = inject(DailySyncService);
   private readonly storage = inject(GuessStorageService);
 
   protected readonly today = todaysPuzzle();
   protected readonly shownDate = displayDate(this.today.date);
 
-  /** Today's saved results, for a logged-in player. Idle for guests. */
+  /** Today's saved results, once any win still on this device is saved. Idle for guests. */
   private readonly savedToday = resource({
     params: () => this.auth.user()?.id,
-    loader: ({ params }) => this.results.list(params, this.today.date),
+    loader: async ({ params }) => {
+      await this.dailySync.sync(params);
+      return this.results.list(params, this.today.date);
+    },
   });
 
   protected readonly loadFailed = computed(

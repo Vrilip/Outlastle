@@ -1,5 +1,6 @@
 import { Component, computed, inject, resource } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
+import { DailySyncService } from '../../data/daily-sync.service';
 import { EndlessStatsService } from '../../data/endless-stats.service';
 import { ResultsService } from '../../data/results.service';
 import { AsyncState } from '../../shared/async-state/async-state';
@@ -29,18 +30,19 @@ import { FriendsList } from './friends-list';
             loadingText="Loading your daily stats…"
             (retry)="results.reload()"
           >
-            @if (auth.profile(); as profile) {
-              @if (auth.profileError()) {
-                <p>Your streaks couldn't be refreshed, so they may be out of date.</p>
-              }
-              <app-daily-stats
-                [profile]="profile"
-                [results]="rows()"
-                caption="Your daily results by mode"
-              />
-            } @else {
-              <p>Your streaks couldn't be loaded.</p>
+            @if (!auth.profile()) {
+              <div role="alert">
+                <p>Your streaks couldn't be loaded.</p>
+                <button type="button" (click)="auth.refreshProfile()">Try again</button>
+              </div>
+            } @else if (auth.profileError()) {
+              <p>Your streaks couldn't be refreshed, so they may be out of date.</p>
             }
+            <app-daily-stats
+              [profile]="auth.profile()"
+              [results]="rows()"
+              caption="Your daily results by mode"
+            />
           </app-async-state>
         </section>
 
@@ -94,12 +96,15 @@ import { FriendsList } from './friends-list';
 export class Stats {
   protected readonly auth = inject(AuthService);
   private readonly resultsService = inject(ResultsService);
+  private readonly dailySync = inject(DailySyncService);
   private readonly endlessStats = inject(EndlessStatsService);
 
   /** All the player's results. Also re-reads the profile, so the streaks are current. */
   protected readonly results = resource({
     params: () => this.auth.user()?.id,
     loader: async ({ params }) => {
+      // A win that still can't be saved shouldn't hide the saved ones.
+      await this.dailySync.sync(params).catch(() => undefined);
       const [rows] = await Promise.all([
         this.resultsService.list(params),
         this.auth.refreshProfile(),

@@ -33,6 +33,21 @@ describe('StatusBar', () => {
     expect(localStorage.getItem('outlastle_fx')).toBe('off');
   });
 
+  it('moves on to the new puzzle date at midnight', () => {
+    // One second before midnight in Skopje.
+    vi.useFakeTimers({ now: new Date('2026-12-27T22:59:59Z') });
+    try {
+      const fixture = TestBed.createComponent(StatusBar);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Puzzle 27.12.2026');
+      vi.advanceTimersByTime(2000);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Puzzle 28.12.2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('starts with the effects off when that was saved', async () => {
     localStorage.setItem('outlastle_fx', 'off');
     const fixture = TestBed.createComponent(StatusBar);

@@ -122,3 +122,9 @@ on conflict (id) do update set
   objectives     = excluded.objectives,
   release_season = excluded.release_season,
   type           = excluded.type;
+
+-- On a brand-new database, count these rows as launch items, or the first cycle would be
+-- empty and there would be no daily answer. Does nothing once the table has launch items,
+-- so it never backdates an item added later.
+update public.maps set added_on = '2026-12-13'
+where not exists (select from public.maps where added_on <= '2026-12-13');

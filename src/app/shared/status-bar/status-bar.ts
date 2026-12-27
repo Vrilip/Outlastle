@@ -1,4 +1,4 @@
-import { Component, DestroyRef, DOCUMENT, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { displayDate, PUZZLE_TIME_ZONE, todaysPuzzle } from '../../core/puzzle-day';
 
 const FX_KEY = 'outlastle_fx';
@@ -31,7 +31,7 @@ export function timeToReset(now: Date): string {
         <span class="status-dot" aria-hidden="true"></span>
         <span>Sinyala terminal</span>
         <span class="status-sep" aria-hidden="true">|</span>
-        <span>Puzzle {{ date }}</span>
+        <span>Puzzle {{ date() }}</span>
       </p>
       <div class="status-right">
         <!-- Not a live region: a screen reader shouldn't hear it every second. -->
@@ -107,12 +107,14 @@ export function timeToReset(now: Date): string {
 export class StatusBar {
   private readonly document = inject(DOCUMENT);
 
-  protected readonly date = displayDate(todaysPuzzle().date);
-  protected readonly countdown = signal(timeToReset(new Date()));
+  /** Ticks every second, so the date moves on at midnight along with the countdown. */
+  private readonly now = signal(new Date());
+  protected readonly date = computed(() => displayDate(todaysPuzzle(this.now()).date));
+  protected readonly countdown = computed(() => timeToReset(this.now()));
   protected readonly fx = signal(this.readFx());
 
   constructor() {
-    const timer = setInterval(() => this.countdown.set(timeToReset(new Date())), 1000);
+    const timer = setInterval(() => this.now.set(new Date()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
 
     effect(() => this.document.body.classList.toggle('fx-off', !this.fx()));

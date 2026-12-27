@@ -169,12 +169,11 @@ export class UserSearch {
     loader: ({ params }) => this.friends.list(params.id),
   });
 
-  protected readonly friendIds = computed(
-    () =>
-      new Set([
-        ...(this.friendList.hasValue() ? this.friendList.value().map((f) => f.id) : []),
-        ...this.addedIds(),
-      ]),
+  /** Once loaded, only the list counts, so a friend removed on another page can be added again. */
+  protected readonly friendIds = computed<ReadonlySet<string>>(() =>
+    this.friendList.hasValue()
+      ? new Set(this.friendList.value().map((f) => f.id))
+      : this.addedIds(),
   );
 
   protected readonly found = computed(() => (this.matches.hasValue() ? this.matches.value() : []));
