@@ -758,3 +758,18 @@ The switch for the screen effects from Dec 21 didn't turn everything off.
 - 13 maps have the same values as another map in every column, so a wrong guess can be all green. Introduction and Farewell for example. To fix it I'd need another column.
 
 **AI:** I asked for a check of the whole project and for the fixes. Claude Code found the problems, fixed them, wrote the tests and wrote this entry in my style.
+
+## 2026-12-27 (later): Cleaning up the code
+
+**Changed**
+
+- **Daily and Endless boards:**
+  both had their own copy of the guess table and the hint, so changing something meant doing it twice. Now they share `guess-table` and `hint-box`. The game works the same as before.
+- **Coming soon:**
+  removed it, all 4 modes are playable so it never showed.
+- **Page titles:**
+  every daily page was called "Play" in the browser tab, now it says which mode it is, like "Daily Rig".
+- **README:**
+  added a part about how the daily answer gets picked and how guesses are compared.
+
+**AI:** I asked for what could still be improved and for the changes. Claude Code made them, wrote the tests and wrote this entry in my style.
