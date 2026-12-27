@@ -1,7 +1,16 @@
-import { Routes } from '@angular/router';
+import { ResolveFn, Routes } from '@angular/router';
 import { adminGuard } from './core/admin.guard';
 import { authGuard } from './core/auth.guard';
 import { guestGuard } from './core/guest.guard';
+import { isModeKey, MODES } from './game/modes/mode';
+
+/** e.g. "Daily Rig · Outlastle", so tabs, history and screen readers can tell the modes apart. */
+function modeTitle(kind: 'Daily' | 'Endless'): ResolveFn<string> {
+  return (route) => {
+    const mode = route.paramMap.get('mode') ?? '';
+    return `${isModeKey(mode) ? `${kind} ${MODES[mode].title}` : 'Unknown mode'} · Outlastle`;
+  };
+}
 
 export const routes: Routes = [
   {
@@ -11,12 +20,12 @@ export const routes: Routes = [
   },
   {
     path: 'play/:mode',
-    title: 'Play · Outlastle',
+    title: modeTitle('Daily'),
     loadComponent: () => import('./features/play/play').then((m) => m.Play),
   },
   {
     path: 'endless/:mode',
-    title: 'Endless · Outlastle',
+    title: modeTitle('Endless'),
     loadComponent: () => import('./features/endless/endless').then((m) => m.Endless),
   },
   {
