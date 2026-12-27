@@ -65,6 +65,15 @@ export function buildPool<T extends GameItem>(
   };
 }
 
+/** The items not guessed yet: the only ones the guess box offers. */
+export function unguessed(
+  items: readonly GameItem[],
+  guessIds: readonly string[],
+): readonly GameItem[] {
+  const guessed = new Set(guessIds);
+  return items.filter((item) => !guessed.has(item.id));
+}
+
 /** What the play page and nav need to know about each mode before any data loads. */
 export const MODES: Record<ModeKey, { title: string; noun: string; ready: boolean }> = {
   character: { title: 'Character', noun: 'character', ready: true },

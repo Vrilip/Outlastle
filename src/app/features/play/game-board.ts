@@ -17,17 +17,15 @@ import { pickDaily } from '../../core/puzzle-day';
 import { GuessStorageService } from '../../data/guess-storage.service';
 import { ResultsService } from '../../data/results.service';
 import { GameItem } from '../../game/attribute-types';
-import { LoadedPool, MODES } from '../../game/modes/mode';
+import { LoadedPool, MODES, unguessed } from '../../game/modes/mode';
 import { AsyncState } from '../../shared/async-state/async-state';
 import { GuessInput } from '../../shared/guess-input/guess-input';
-import { GuessRow } from '../../shared/guess-row/guess-row';
+import { GuessTable } from '../../shared/guess-table/guess-table';
+import { HintBox } from '../../shared/hint-box/hint-box';
 import { resultText } from '../../game/share';
 import { ShareButton } from '../../shared/share-button/share-button';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
-
-/** Wrong guesses before the Show hint button appears. */
-export const HINT_AFTER = 5;
 
 /**
  * One day's puzzle for one mode: the guess box, the guess table, and the result.
@@ -35,7 +33,7 @@ export const HINT_AFTER = 5;
  */
 @Component({
   selector: 'app-game-board',
-  imports: [AsyncState, GuessInput, GuessRow, RouterLink, ShareButton],
+  imports: [AsyncState, GuessInput, GuessTable, HintBox, RouterLink, ShareButton],
   templateUrl: './game-board.html',
   styleUrl: './game-board.scss',
 })
@@ -50,7 +48,6 @@ export class GameBoard {
   private readonly auth = inject(AuthService);
   private readonly results = inject(ResultsService);
   private readonly storage = inject(GuessStorageService);
-  private readonly hintText = viewChild<ElementRef<HTMLElement>>('hintText');
   private readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
 
   /** The logged-in player's id, or undefined for a guest. Guesses are kept per account. */
@@ -65,24 +62,11 @@ export class GameBoard {
     this.storage.isHintShown(this.pool().key, this.date(), this.userId()),
   );
 
-  /** While unsolved, every guess so far is a wrong one. */
-  protected readonly guessesToHint = computed(() =>
-    Math.max(0, HINT_AFTER - this.guessIds().length),
-  );
-
-  /** Set when the player opens the hint, so focus can move to it. */
-  private readonly justShowedHint = signal(false);
-
-  protected readonly hint = computed(() => {
-    const answer = this.answer();
-    return answer ? this.pool().hint(answer.id) : null;
-  });
-
   protected readonly shareText = computed(() =>
     resultText(
       MODES[this.pool().key].title,
       this.date(),
-      [...this.rows()].reverse().map((r) => r.tiles),
+      this.guessIds().map((id) => this.pool().evaluate(id, this.answer()?.id ?? '')),
       this.hintShown(),
     ),
   );
@@ -97,33 +81,7 @@ export class GameBoard {
     return answer !== undefined && this.guessIds().includes(answer.id);
   });
 
-  /** Newest guess first, like the other -dle games. */
-  protected readonly rows = computed(() => {
-    const answer = this.answer();
-    if (!answer) return [];
-    const names = new Map(this.pool().items.map((item) => [item.id, item.name]));
-    return [...this.guessIds()].reverse().map((id) => ({
-      id,
-      name: names.get(id) ?? id,
-      tiles: this.pool().evaluate(id, answer.id),
-      correct: id === answer.id,
-    }));
-  });
-
-  /** Items not guessed yet: the autocomplete only offers these. */
-  protected readonly remaining = computed(() => {
-    const guessed = new Set(this.guessIds());
-    return this.pool().items.filter((item) => !guessed.has(item.id));
-  });
-
-  /** Screen-reader summary of the newest guess, read out by a live region. */
-  protected readonly lastGuessSummary = computed(() => {
-    const row = this.rows()[0];
-    if (!row) return '';
-    if (row.correct) return `${row.name} is correct!`;
-    const count = (state: string) => row.tiles.filter((t) => t.verdict.state === state).length;
-    return `${row.name}: ${count('correct')} correct, ${count('partial')} partial, ${count('wrong')} wrong.`;
-  });
+  protected readonly remaining = computed(() => unguessed(this.pool().items, this.guessIds()));
 
   /** The logged-in user's saved result for today (null if none). Idle for guests. */
   protected readonly saved = resource({
@@ -171,12 +129,6 @@ export class GameBoard {
       const heading = this.resultHeading();
       if (heading && this.justSolved()) heading.nativeElement.focus();
     });
-
-    // The button disappears when clicked, so move focus to the hint instead of losing it.
-    effect(() => {
-      const hint = this.hintText();
-      if (hint && this.justShowedHint()) hint.nativeElement.focus();
-    });
   }
 
   protected pick(item: GameItem): void {
@@ -189,7 +141,6 @@ export class GameBoard {
   protected showHint(): void {
     this.storage.markHintShown(this.pool().key, this.date(), this.userId());
     this.hintShown.set(true);
-    this.justShowedHint.set(true);
   }
 
   protected retrySave(): void {

@@ -9,7 +9,8 @@ import { ResultsService, SavedResult } from '../../data/results.service';
 import { buildPool } from '../../game/modes/mode';
 import { RigOption, rigMode, rigOptionId } from '../../game/modes/rig';
 import { GuessInput } from '../../shared/guess-input/guess-input';
-import { GameBoard, HINT_AFTER } from './game-board';
+import { HINT_AFTER } from '../../shared/hint-box/hint-box';
+import { GameBoard } from './game-board';
 
 const rig = (tier: number): RigOption => ({
   id: rigOptionId('stun', tier),

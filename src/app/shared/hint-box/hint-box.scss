@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.hint {
+  margin-top: 0.75rem;
+  font-family: var(--font-term);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+
+  p {
+    margin: 0;
+  }
+}
+
+.hint-later {
+  color: var(--text-muted);
+}
+
+.hint p:not(.hint-later) {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--partial);
+  border-radius: var(--radius);
+  background: var(--partial-bg);
+  color: var(--partial-text);
+}

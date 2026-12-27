@@ -26,10 +26,10 @@ import {
   resumeStreak,
   streakFromRow,
 } from '../../game/endless';
-import { LoadedPool, ModeKey } from '../../game/modes/mode';
+import { LoadedPool, ModeKey, unguessed } from '../../game/modes/mode';
 import { GuessInput } from '../../shared/guess-input/guess-input';
-import { GuessRow } from '../../shared/guess-row/guess-row';
-import { HINT_AFTER } from '../play/game-board';
+import { GuessTable } from '../../shared/guess-table/guess-table';
+import { HintBox } from '../../shared/hint-box/hint-box';
 
 /**
  * Endless rounds for one mode: a random answer each round, with guesses kept in memory.
@@ -39,7 +39,7 @@ import { HINT_AFTER } from '../play/game-board';
  */
 @Component({
   selector: 'app-endless-board',
-  imports: [GuessInput, GuessRow],
+  imports: [GuessInput, GuessTable, HintBox],
   templateUrl: './endless-board.html',
   styleUrl: '../play/game-board.scss',
 })
@@ -51,7 +51,6 @@ export class EndlessBoard {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
-  private readonly hintText = viewChild<ElementRef<HTMLElement>>('hintText');
   private readonly endlessStorage = inject(EndlessStorageService);
   private readonly endlessSync = inject(EndlessSyncService);
   private readonly auth = inject(AuthService);
@@ -107,7 +106,6 @@ export class EndlessBoard {
 
   protected readonly roundsSolved = signal(0);
   private readonly justSolved = signal(false);
-  private readonly justShowedHint = signal(false);
 
   protected readonly solved = computed(() => {
     const answer = this.answer();
@@ -133,51 +131,13 @@ export class EndlessBoard {
     computation: () => false,
   });
 
-  /** Newest guess first, like the daily board. */
-  protected readonly rows = computed(() => {
-    const answer = this.answer();
-    if (!answer) return [];
-    const names = new Map(this.pool().items.map((item) => [item.id, item.name]));
-    return [...this.guessIds()].reverse().map((id) => ({
-      id,
-      name: names.get(id) ?? id,
-      tiles: this.pool().evaluate(id, answer.id),
-      correct: id === answer.id,
-    }));
-  });
-
-  protected readonly remaining = computed(() => {
-    const guessed = new Set(this.guessIds());
-    return this.pool().items.filter((item) => !guessed.has(item.id));
-  });
-
-  protected readonly lastGuessSummary = computed(() => {
-    const row = this.rows()[0];
-    if (!row) return '';
-    if (row.correct) return `${row.name} is correct!`;
-    const count = (state: string) => row.tiles.filter((t) => t.verdict.state === state).length;
-    return `${row.name}: ${count('correct')} correct, ${count('partial')} partial, ${count('wrong')} wrong.`;
-  });
-
-  protected readonly guessesToHint = computed(() =>
-    Math.max(0, HINT_AFTER - this.guessIds().length),
-  );
-
-  protected readonly hint = computed(() => {
-    const answer = this.answer();
-    return answer ? this.pool().hint(answer.id) : null;
-  });
+  protected readonly remaining = computed(() => unguessed(this.pool().items, this.guessIds()));
 
   constructor() {
     // The guess box disappears on a win, so move focus to the result.
     effect(() => {
       const heading = this.resultHeading();
       if (heading && this.justSolved()) heading.nativeElement.focus();
-    });
-    // The hint button disappears when clicked, so move focus to the hint.
-    effect(() => {
-      const hint = this.hintText();
-      if (hint && this.justShowedHint()) hint.nativeElement.focus();
     });
   }
 
@@ -197,11 +157,6 @@ export class EndlessBoard {
     this.saveRound(false);
     this.gaveUp.set(true);
     this.justSolved.set(true); // reuses the focus move to the result heading
-  }
-
-  protected showHint(): void {
-    this.hintShown.set(true);
-    this.justShowedHint.set(true);
   }
 
   private setStreak(streak: EndlessStreak): void {
@@ -237,7 +192,6 @@ export class EndlessBoard {
   protected nextRound(): void {
     this.saveError.set(null);
     this.justSolved.set(false);
-    this.justShowedHint.set(false);
     this.answer.set(randomAnswer(this.pool().items, this.answer()?.id ?? null));
     // The result box (and its button) is gone, so put focus back in the guess box.
     afterNextRender(

@@ -56,44 +56,14 @@
     </section>
   } @else {
     <app-guess-input [label]="inputLabel()" [options]="remaining()" (picked)="pick($event)" />
-    <div class="hint">
-      @if (hintShown() && hint(); as h) {
-        <p #hintText tabindex="-1">
-          <strong>Hint:</strong> the answer's {{ h.label }} is {{ h.text }}.
-        </p>
-      } @else if (guessesToHint() === 0) {
-        <button type="button" class="link-button" (click)="showHint()">Show hint</button>
-      } @else {
-        <p class="hint-later">
-          A hint unlocks after {{ guessesToHint() }} more wrong
-          {{ guessesToHint() === 1 ? 'guess' : 'guesses' }}.
-        </p>
-      }
-    </div>
+    <app-hint-box
+      [pool]="pool()"
+      [answerId]="answer()?.id"
+      [wrongGuesses]="guessIds().length"
+      [shown]="hintShown()"
+      (shownChange)="showHint()"
+    />
   }
 </app-async-state>
 
-<p class="sr-only" role="status">{{ lastGuessSummary() }}</p>
-
-@if (rows().length) {
-  <div class="table-scroll" role="region" aria-label="Your guesses" tabindex="0">
-    <table class="guesses">
-      <caption class="sr-only">
-        Your guesses, newest first
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">{{ pool().nameLabel }}</th>
-          @for (label of pool().labels; track label) {
-            <th scope="col">{{ label }}</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of rows(); track row.id) {
-          <tr app-guess-row [name]="row.name" [tiles]="row.tiles" [correct]="row.correct"></tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
+<app-guess-table [pool]="pool()" [answerId]="answer()?.id" [guessIds]="guessIds()" />
