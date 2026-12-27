@@ -75,9 +75,9 @@ export function unguessed(
 }
 
 /** What the play page and nav need to know about each mode before any data loads. */
-export const MODES: Record<ModeKey, { title: string; noun: string; ready: boolean }> = {
-  character: { title: 'Character', noun: 'character', ready: true },
-  map: { title: 'Trials map', noun: 'map', ready: true },
-  rig: { title: 'Rig', noun: 'Rig upgrade', ready: true },
-  amp: { title: 'Amp', noun: 'Amp', ready: true },
+export const MODES: Record<ModeKey, { title: string; noun: string }> = {
+  character: { title: 'Character', noun: 'character' },
+  map: { title: 'Trials map', noun: 'map' },
+  rig: { title: 'Rig', noun: 'Rig upgrade' },
+  amp: { title: 'Amp', noun: 'Amp' },
 };

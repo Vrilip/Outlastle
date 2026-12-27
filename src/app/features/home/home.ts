@@ -137,7 +137,6 @@ export class Home {
     mode: ModeKey,
     savedGuesses: number | undefined,
   ): { status: ModeStatus; statusText: string } {
-    if (!MODES[mode].ready) return { status: 'soon', statusText: 'Coming soon' };
     const date = this.today.date;
     const userId = this.auth.user()?.id;
     const guesses = savedGuesses ?? this.storage.load(mode, date, userId).length;

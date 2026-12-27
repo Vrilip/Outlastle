@@ -33,14 +33,4 @@ describe('ModeCard', () => {
     expect(li.textContent).toContain('Solved in 3 guesses');
     expect(li.classList).toContain('mode-card--solved');
   });
-
-  it('has no link for a mode that is not ready', async () => {
-    const fixture = TestBed.createComponent(Host);
-    fixture.componentInstance.status.set('soon');
-    fixture.componentInstance.text.set('Coming soon');
-    await fixture.whenStable();
-    const li: HTMLElement = fixture.nativeElement.querySelector('li');
-    expect(li.querySelector('a')).toBeNull();
-    expect(li.textContent).toContain('Coming soon');
-  });
 });

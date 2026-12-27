@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
+export type ModeStatus = 'solved' | 'started' | 'new';
 
 /** A home-page card for one mode: its name, today's status, and Daily and Endless buttons. */
 @Component({
@@ -13,23 +13,21 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
       <span aria-hidden="true">{{ icon[status()] }}</span>
       {{ statusText() }}
     </p>
-    @if (status() !== 'soon') {
-      <!-- The labels start with the visible word, so voice control still finds them. -->
-      <div class="mode-actions">
-        <a
-          class="button-link"
-          [routerLink]="['/play', mode()]"
-          [attr.aria-label]="'Daily ' + title() + ' puzzle'"
-          >Daily</a
-        >
-        <a
-          class="button-link button-link--secondary"
-          [routerLink]="['/endless', mode()]"
-          [attr.aria-label]="'Endless ' + title()"
-          >Endless</a
-        >
-      </div>
-    }
+    <!-- The labels start with the visible word, so voice control still finds them. -->
+    <div class="mode-actions">
+      <a
+        class="button-link"
+        [routerLink]="['/play', mode()]"
+        [attr.aria-label]="'Daily ' + title() + ' puzzle'"
+        >Daily</a
+      >
+      <a
+        class="button-link button-link--secondary"
+        [routerLink]="['/endless', mode()]"
+        [attr.aria-label]="'Endless ' + title()"
+        >Endless</a
+      >
+    </div>
   `,
   styles: `
     :host {
@@ -66,9 +64,6 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
     :host(.mode-card--solved) .mode-status {
       color: var(--correct-text);
     }
-    :host(.mode-card--soon) .mode-status {
-      color: var(--text-muted);
-    }
     .mode-actions {
       display: flex;
       gap: 0.5rem;
@@ -81,7 +76,6 @@ export type ModeStatus = 'solved' | 'started' | 'new' | 'soon';
   `,
   host: {
     '[class.mode-card--solved]': "status() === 'solved'",
-    '[class.mode-card--soon]': "status() === 'soon'",
   },
 })
 export class ModeCard {
@@ -95,6 +89,5 @@ export class ModeCard {
     solved: '✓',
     started: '…',
     new: '○',
-    soon: '—',
   };
 }

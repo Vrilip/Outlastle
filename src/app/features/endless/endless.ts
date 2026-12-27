@@ -26,28 +26,24 @@ import { EndlessBoard } from './endless-board';
         </p>
       }
 
-      @if (info.ready) {
-        <app-async-state
-          [loading]="pool.isLoading()"
-          [error]="
-            pool.error() ? 'Could not load the ' + info.noun + 's. Check your connection.' : null
-          "
-          [empty]="empty()"
-          [emptyText]="'There are no ' + info.noun + 's in the database yet.'"
-          loadingText="Loading…"
-          (retry)="pool.reload()"
-        >
-          @if (pool.hasValue()) {
-            <app-endless-board
-              [mode]="info.key"
-              [pool]="pool.value()"
-              [inputLabel]="'Guess the ' + info.noun"
-            />
-          }
-        </app-async-state>
-      } @else {
-        <p>This mode isn't ready yet.</p>
-      }
+      <app-async-state
+        [loading]="pool.isLoading()"
+        [error]="
+          pool.error() ? 'Could not load the ' + info.noun + 's. Check your connection.' : null
+        "
+        [empty]="empty()"
+        [emptyText]="'There are no ' + info.noun + 's in the database yet.'"
+        loadingText="Loading…"
+        (retry)="pool.reload()"
+      >
+        @if (pool.hasValue()) {
+          <app-endless-board
+            [mode]="info.key"
+            [pool]="pool.value()"
+            [inputLabel]="'Guess the ' + info.noun"
+          />
+        }
+      </app-async-state>
     } @else {
       <h1>Unknown mode</h1>
       <p>There's no "{{ mode() }}" mode. Pick one from the menu.</p>
@@ -67,10 +63,7 @@ export class Endless {
   });
 
   protected readonly pool = resource({
-    params: () => {
-      const info = this.info();
-      return info?.ready ? info.key : undefined;
-    },
+    params: () => this.info()?.key,
     loader: ({ params }) => this.dataset.loadPool(params),
   });
 
